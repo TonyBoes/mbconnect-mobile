@@ -4,8 +4,8 @@ import { View } from 'react-native';
 import type { Freshness } from '../domain/alerts';
 import { splitCalendarEvents, type CalendarEvent } from '../domain/calendar';
 import { deviceTimeZone, eventDateBlock, formatEventWhen, groupByMonth, spanOf } from '../domain/calendarFormat';
-import { radii, spacing, useTheme } from '../theme';
-import { Card, Chip, FreshnessNotice, ListRow, Tabs, Text } from '../ui';
+import { hairline, radii, spacing, useTheme } from '../theme';
+import { Card, Chip, FreshnessNotice, ListRow, Screen, Tabs, Text } from '../ui';
 
 export const CALENDAR_SEGMENTS = ['Upcoming', 'Past'] as const;
 export type Segment = 0 | 1;
@@ -37,7 +37,20 @@ function DateBlock({ start }: { start: number }) {
   );
 }
 
+type Row = { kind: 'month'; key: string; label: string; first: boolean } | { kind: 'event'; key: string; event: CalendarEvent; first: boolean; last: boolean };
+
+/** One flat row per month header and per event, so the list can render only the rows near the screen. */
+function rowsOf(groups: ReturnType<typeof groupByMonth<CalendarEvent>>): Row[] {
+  return groups.flatMap((g, gi): Row[] => [
+    { kind: 'month', key: `m-${g.key}`, label: g.label, first: gi === 0 },
+    ...g.events.map((event, i): Row => ({ kind: 'event', key: event.id, event, first: i === 0, last: i === g.events.length - 1 })),
+  ]);
+}
+
+// Each event row draws its slice of the month's card (border, rounded ends, padding), so the rows still read as one card.
 export function CalendarFeed({
+  onBack,
+  onSegment,
   events,
   segment,
   category,
@@ -47,6 +60,8 @@ export function CalendarFeed({
   nowMs,
   onOpen,
 }: {
+  onBack: () => void;
+  onSegment: (i: Segment) => void;
   events: CalendarEvent[];
   segment: Segment;
   /** The chosen category filter, or null for All. */
@@ -64,8 +79,61 @@ export function CalendarFeed({
   const chosen = category !== null && categories.includes(category) ? category : null;
   const shown = chosen === null ? inSegment : inSegment.filter((e) => e.category === chosen);
   const groups = groupByMonth(shown);
+  const { colors } = useTheme();
+  const edge = { borderColor: colors.border, backgroundColor: colors.surface };
+  const renderItem = ({ item }: { item: Row }) => {
+    if (item.kind === 'month') {
+      return (
+        <Text v="headline" accessibilityRole="header" style={{ marginTop: item.first ? 0 : spacing.l, marginBottom: spacing.s }}>
+          {item.label}
+        </Text>
+      );
+    }
+    const e = item.event;
+    return (
+      <View
+        style={{
+          ...edge,
+          borderLeftWidth: hairline,
+          borderRightWidth: hairline,
+          borderTopWidth: item.first ? hairline : 0,
+          borderBottomWidth: item.last ? hairline : 0,
+          borderTopLeftRadius: item.first ? radii.m : 0,
+          borderTopRightRadius: item.first ? radii.m : 0,
+          borderBottomLeftRadius: item.last ? radii.m : 0,
+          borderBottomRightRadius: item.last ? radii.m : 0,
+          paddingHorizontal: spacing.l,
+          paddingTop: item.first ? spacing.l : 0,
+          paddingBottom: item.last ? spacing.l : 0,
+        }}
+      >
+        <ListRow
+          stack
+          bold
+          lines={3}
+          last={item.last}
+          leading={<DateBlock start={e.start} />}
+          meta={formatEventWhen(spanOf(e), { deviceTz })}
+          title={e.title}
+          subtitle={[e.location, e.summary].filter(Boolean).join('\n')}
+          chevron
+          onPress={() => onOpen(e.id)}
+        />
+      </View>
+    );
+  };
+  const empty =
+    groups.length === 0 && freshness === 'fresh' ? (
+      <Card>
+        <Text v="headline">{segment === 0 ? 'No upcoming events' : 'No past events'}</Text>
+      </Card>
+    ) : groups.length === 0 && freshness === 'checking' ? (
+      <Card>
+        <Text c="textSecondary">Loading events…</Text>
+      </Card>
+    ) : null;
   return (
-    <>
+    <Screen title="Calendar" onBack={onBack} headerExtra={<CalendarTabBar active={segment} onChange={onSegment} />} list={{ data: rowsOf(groups), renderItem, keyExtractor: (r) => r.key, footer: empty, itemGap: 0 }}>
       <FreshnessNotice state={freshness} syncedAt={syncedAt} noun="events" empty={events.length === 0} />
       {categories.length ? (
         <View accessibilityRole="radiogroup" accessibilityLabel="Filter by category" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.s }}>
@@ -75,38 +143,6 @@ export function CalendarFeed({
           })}
         </View>
       ) : null}
-      {groups.map((g) => (
-        <View key={g.key} style={{ gap: spacing.s }}>
-          <Text v="headline" accessibilityRole="header">{g.label}</Text>
-          <Card>
-            {g.events.map((e, i) => (
-              <ListRow
-                key={e.id}
-                stack
-                bold
-                lines={3}
-                last={i === g.events.length - 1}
-                leading={<DateBlock start={e.start} />}
-                meta={formatEventWhen(spanOf(e), { deviceTz })}
-                title={e.title}
-                subtitle={[e.location, e.summary].filter(Boolean).join('\n')}
-                chevron
-                onPress={() => onOpen(e.id)}
-              />
-            ))}
-          </Card>
-        </View>
-      ))}
-      {groups.length === 0 && freshness === 'fresh' ? (
-        <Card>
-          <Text v="headline">{segment === 0 ? 'No upcoming events' : 'No past events'}</Text>
-        </Card>
-      ) : null}
-      {groups.length === 0 && freshness === 'checking' ? (
-        <Card>
-          <Text c="textSecondary">Loading events…</Text>
-        </Card>
-      ) : null}
-    </>
+    </Screen>
   );
 }

@@ -2,8 +2,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 
 import { useCalendar } from '../../data/CalendarProvider';
-import { CalendarFeed, CalendarTabBar, type Segment } from '../../calendar/CalendarList';
-import { Screen } from '../../ui';
+import { CalendarFeed, type Segment } from '../../calendar/CalendarList';
 
 export default function CalendarScreen() {
   const router = useRouter();
@@ -18,8 +17,6 @@ export default function CalendarScreen() {
   }, []);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
-    <Screen title="Calendar" onBack={back} headerExtra={<CalendarTabBar active={segment} onChange={setSegment} />}>
-      <CalendarFeed events={events} segment={segment} category={category} onCategory={setCategory} freshness={freshness} syncedAt={syncedAt} nowMs={nowMs} onOpen={(id) => router.push(`/calendar/${encodeURIComponent(id)}`)} />
-    </Screen>
+    <CalendarFeed onBack={back} onSegment={setSegment} events={events} segment={segment} category={category} onCategory={setCategory} freshness={freshness} syncedAt={syncedAt} nowMs={nowMs} onOpen={(id) => router.push(`/calendar/${encodeURIComponent(id)}`)} />
   );
 }

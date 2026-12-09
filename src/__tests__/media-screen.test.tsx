@@ -157,3 +157,12 @@ describe('Media screen', () => {
     });
   });
 });
+
+describe('Media screen with a long archive', () => {
+  it('renders only a window of the 500 cards of a year', async () => {
+    await open(async () => Array.from({ length: 500 }, (_, i) => item(`Talk ${i}`, 2024, { priority: i })));
+    await screen.findByText('Talk 0');
+    expect(titles().length).toBeGreaterThan(0);
+    expect(titles().length).toBeLessThan(60);
+  });
+});

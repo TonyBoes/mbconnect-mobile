@@ -40,24 +40,27 @@ export default function MediaScreen() {
   const year = years[Math.min(Math.max(tab, 1), years.length) - 1];
   const list = searching ? (query.trim() ? searchMedia(all, query) : []) : all.filter((x) => x.year === year);
   const nothingPosted = all.length === 0;
+  // Only once we have checked: while checking or unavailable we don't know that nothing is posted.
+  const footer =
+    searching && !query.trim() ? (
+      <Text c="textSecondary">Type a title, speaker or year to search the archive.</Text>
+    ) : searching && list.length === 0 ? (
+      <Card style={{ gap: spacing.s }}>
+        <Text v="headline">{`No media found for "${query.trim()}".`}</Text>
+        <Text c="textSecondary">Try a different title, speaker or year.</Text>
+      </Card>
+    ) : !searching && nothingPosted && freshness === 'fresh' ? (
+      <Text v="headline">No media has been posted yet.</Text>
+    ) : null;
   return (
     <Screen
       title="Audio & Video Archive"
       onBack={back}
       headerExtra={<Tabs items={['Search', ...years.map(String)]} active={searching ? 0 : years.length ? Math.min(tab, years.length) : -1} onChange={setTab} />}
+      list={{ data: list, renderItem: ({ item }) => <MediaCard item={item} />, keyExtractor: (item) => item.id, footer }}
     >
       <FreshnessNotice state={freshness} syncedAt={syncedAt} noun="media" empty={nothingPosted} />
       {searching ? <SearchBox value={query} onChange={setQuery} /> : null}
-      {list.map((item) => <MediaCard key={item.id} item={item} />)}
-      {searching && !query.trim() ? <Text c="textSecondary">Type a title, speaker or year to search the archive.</Text> : null}
-      {searching && query.trim() && list.length === 0 ? (
-        <Card style={{ gap: spacing.s }}>
-          <Text v="headline">{`No media found for "${query.trim()}".`}</Text>
-          <Text c="textSecondary">Try a different title, speaker or year.</Text>
-        </Card>
-      ) : null}
-      {/* Only once we have checked: while checking or unavailable we don't know that nothing is posted. */}
-      {!searching && nothingPosted && freshness === 'fresh' ? <Text v="headline">No media has been posted yet.</Text> : null}
     </Screen>
   );
 }
