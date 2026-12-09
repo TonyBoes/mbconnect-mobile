@@ -2,6 +2,12 @@
 
 One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
 
+### 2026-12-09 `expo-audio` not used for now
+
+- Why: `expo-video` plays the mp3 links in the same full-screen player (as mbc-app does) and sets the iOS `.playback` session itself, so `expo-audio` added nothing. Removed to keep dependencies minimal; re-add (already approved) for background and lock-screen audio with the first development build.
+- Decided by: coordinator
+- Reversible: yes
+
 ### 2026-12-09 Dependencies approved: `expo-file-system`, `expo-video`, `expo-audio`
 
 - Why: open PDFs (download or copy, then the system viewer through `File.preview()`), play the stored Vimeo HLS videos, the livestream and audio. All Expo packages that run in Expo Go. Research: `docs/work/port-mbc-app/research/15-pdf-and-media.md`.
