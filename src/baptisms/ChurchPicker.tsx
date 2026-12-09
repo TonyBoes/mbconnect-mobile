@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { CITY_MAX, NAME_MAX, normalizeChurchCity, normalizeChurchName, searchChurches, type Church } from '../domain/churches';
-import { hairline, minTouch, radii, spacing, type, useTheme } from '../theme';
+import { hairline, layout, minTouch, radii, spacing, type, useTheme } from '../theme';
 import { Button, Card, Icon, ListRow, Text } from '../ui';
 
 /** What Confirm hands back. `orgId` is null for anything typed by hand, and is never shown. */
@@ -29,7 +29,7 @@ function Field({ label, value, onChange, max, multiline, autoFocus }: { label: s
         maxLength={max}
         multiline={multiline}
         autoCapitalize="words"
-        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, fontSize: type.body.fontSize * Math.min(fontScale, 1.5) }}
+        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, fontSize: type.body.fontSize * fontScale }}
       />
     </View>
   );
@@ -92,8 +92,8 @@ function Body({ churches, initial, onConfirm, onClose }: Omit<Props, 'visible'>)
   };
 
   return (
-    <View accessibilityViewIsModal style={{ flex: 1, justifyContent: 'center', padding: spacing.l, backgroundColor: colors.scrim }}>
-      <Card style={{ maxHeight: '92%', alignSelf: 'center', width: '100%', maxWidth: 560, gap: spacing.m }}>
+    <KeyboardAvoidingView accessibilityViewIsModal behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'center', padding: spacing.l, backgroundColor: colors.scrim }}>
+      <Card style={{ maxHeight: layout.dialogMaxHeight, alignSelf: 'center', width: '100%', maxWidth: layout.dialogMaxWidth, gap: spacing.m }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.s }}>
           <Text v="title" accessibilityRole="header" style={{ flex: 1 }}>Church Information</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={spacing.s} style={{ minWidth: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' }}>
@@ -101,9 +101,10 @@ function Body({ churches, initial, onConfirm, onClose }: Omit<Props, 'visible'>)
           </Pressable>
         </View>
 
-        {/* One body height for every state, so the dialog does not change shape: the search box stays put and only the region under it changes. */}
+        {/* One body height for every state, so the dialog does not change shape: the search box stays put and only the region under it changes.
+            The region shrinks (never below two rows) when text is large or the keyboard is open, so the buttons below stay on screen. */}
         {searchLayout ? (
-          <View style={{ gap: spacing.m }}>
+          <View style={{ flexShrink: 1, gap: spacing.m }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.s }}>
               <Icon name="search" size="m" c="textSecondary" />
               <TextInput
@@ -115,10 +116,10 @@ function Body({ churches, initial, onConfirm, onClose }: Omit<Props, 'visible'>)
                 autoFocus
                 autoCorrect={false}
                 returnKeyType="search"
-                style={{ flex: 1, minWidth: 0, minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, fontSize: type.body.fontSize * Math.min(fontScale, 1.5) }}
+                style={{ flex: 1, minWidth: 0, minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, fontSize: type.body.fontSize * fontScale }}
               />
             </View>
-            <View style={{ height: Math.round(height * 0.4) }}>
+            <View style={{ height: Math.round(height * layout.listHeightFraction), flexShrink: 1, minHeight: layout.listMinHeight }}>
               {loading ? (
                 <Text c="textSecondary">Loading churches…</Text>
               ) : query.trim() !== '' ? (
@@ -132,7 +133,7 @@ function Body({ churches, initial, onConfirm, onClose }: Omit<Props, 'visible'>)
                   <Text c="textSecondary">No matching churches.</Text>
                 )
               ) : name.trim() || city.trim() ? (
-                <View style={{ gap: spacing.m }}>
+                <ScrollView contentContainerStyle={{ gap: spacing.m }}>
                   <View>
                     <Text v="footnote" c="textSecondary">Church name</Text>
                     <Text v="headline">{selected?.name ?? name}</Text>
@@ -141,14 +142,14 @@ function Body({ churches, initial, onConfirm, onClose }: Omit<Props, 'visible'>)
                     <Text v="footnote" c="textSecondary">City</Text>
                     <Text v="headline">{selected?.city ?? city}</Text>
                   </View>
-                </View>
+                </ScrollView>
               ) : (
                 <Text c="textSecondary">Start typing to search for your church</Text>
               )}
             </View>
           </View>
         ) : (
-          <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }} contentContainerStyle={{ gap: spacing.m }}>
+          <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1, minHeight: layout.listMinHeight }} contentContainerStyle={{ gap: spacing.m }}>
             <Field label="Church name" value={name} onChange={(v) => { setName(v.replace(/[\r\n]+/g, ' ')); setOrgId(null); }} max={NAME_MAX} multiline autoFocus />
             <Field label="City" value={city} onChange={(v) => { setCity(v); setOrgId(null); }} max={CITY_MAX} />
           </ScrollView>
@@ -159,7 +160,7 @@ function Body({ churches, initial, onConfirm, onClose }: Omit<Props, 'visible'>)
           <Button label="Confirm" filled disabled={!canConfirm} onPress={confirm} />
         </View>
       </Card>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

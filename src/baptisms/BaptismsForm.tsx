@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Pressable, TextInput, View } from 'react-native';
 
 import { BAPTISM_EMAIL, buildBaptismEmailUrl } from '../domain/baptismSend';
 import { openSafeUrl } from '../html/openUrl';
@@ -17,6 +17,7 @@ export interface BaptismInput {
 }
 /** Sends one update; rejects with the message to show the user. */
 export type BaptismSend = (input: BaptismInput) => Promise<void>;
+const SENT_MESSAGE = 'Thank you! Your update has been received.';
 type TotalsState = { status: 'none' } | { status: 'loading' } | { status: 'error' } | { status: 'ready'; totals: Totals | null };
 
 function Input({ label, value, onChange, max, numeric, error }: { label: string; value: string; onChange: (v: string) => void; max?: number; numeric?: boolean; error?: string | null }) {
@@ -32,9 +33,9 @@ function Input({ label, value, onChange, max, numeric, error }: { label: string;
         keyboardType={numeric ? 'number-pad' : 'default'}
         autoCapitalize={numeric ? 'none' : 'words'}
         autoCorrect={false}
-        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: error ? colors.danger.text : colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, fontSize: type.body.fontSize * Math.min(fontScale, 1.5) }}
+        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: error ? colors.danger.text : colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, fontSize: type.body.fontSize * fontScale }}
       />
-      {error ? <Text v="footnote" c="danger">{error}</Text> : null}
+      {error ? <Text v="footnote" c="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">{error}</Text> : null}
     </View>
   );
 }
@@ -120,10 +121,15 @@ export function BaptismsForm({ churches, loadTotals, send, now = Date.now, onDon
     }
   };
 
+  const sent = emailUrl !== null;
+  useEffect(() => {
+    if (sent) AccessibilityInfo.announceForAccessibility(SENT_MESSAGE);
+  }, [sent]);
+
   if (emailUrl) {
     return (
       <Card style={{ gap: spacing.m }}>
-        <Text v="title" accessibilityRole="header">Thank you! Your update has been received.</Text>
+        <Text v="title" accessibilityRole="header" accessibilityLiveRegion="polite">{SENT_MESSAGE}</Text>
         <Text>If you have photos or videos of recent baptisms, we would love to see them.</Text>
         <Button label="Email photos & videos" filled onPress={() => openSafeUrl(emailUrl)} />
         <Button label="Done" onPress={() => onDone?.()} />
@@ -168,7 +174,7 @@ export function BaptismsForm({ churches, loadTotals, send, now = Date.now, onDon
         <Text v="footnote" c="textSecondary">Only include baptisms since your church&apos;s last update.</Text>
         {recent && last ? <Checkbox label="These baptisms are new." checked={confirmed} onChange={setConfirmed} /> : null}
         {failure ? <Text c="danger" accessibilityRole="alert">{failure}</Text> : null}
-        <Button label={sending ? 'Sending…' : 'Send update'} accessibilityLabel="Send update" filled disabled={!valid || sending} onPress={submit} />
+        <Button label={sending ? 'Sending…' : 'Send update'} filled disabled={!valid || sending} onPress={submit} />
       </Card>
 
       <ChurchPicker visible={picking} churches={churches} initial={church ?? undefined} onClose={() => setPicking(false)} onConfirm={choose} />

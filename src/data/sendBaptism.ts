@@ -2,21 +2,11 @@ import { signInAnonymously, type Auth } from 'firebase/auth';
 import { collection, doc, runTransaction, serverTimestamp, type DocumentData, type Firestore } from 'firebase/firestore';
 
 import type { BaptismInput, BaptismSend } from '../baptisms/BaptismsForm';
-import { assertCooldownElapsed, friendlySubmitError, TimeoutError, type BaptismUpdate } from '../domain/baptismSend';
+import { assertCooldownElapsed, friendlySubmitError, type BaptismUpdate } from '../domain/baptismSend';
 import { totalsDocId } from '../domain/baptisms';
 import { ensureSignedIn } from './ensureSignedIn';
 import { getAppAuth, getDb } from './firebase';
-
-const NETWORK_TIMEOUT_MS = 15000;
-
-function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new TimeoutError()), ms);
-  });
-  p.catch(() => {}); // a late failure after the timeout is not an unhandled rejection
-  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
-}
+import { withTimeout } from './withTimeout';
 
 const lastAtOf = (snap: { exists(): boolean; data(): DocumentData | undefined }): number | null =>
   snap.exists() ? (snap.data()?.lastAt?.toMillis?.() ?? null) : null;
@@ -48,23 +38,22 @@ export function writeBaptismUpdate(db: Firestore, updateId: string, update: Bapt
         });
       }
     }),
-    NETWORK_TIMEOUT_MS,
   );
 }
 
 /**
- * Signs in invisibly, then writes. The update id is kept after a failed attempt, so a retry of the same update
- * cannot count twice if the first one actually landed; it is dropped once the send succeeds.
+ * Signs in invisibly, then writes. Like mbc-app: one pending update id per sender (one sender per visit to the
+ * screen), minted on the first attempt and reused on every retry whatever the user edits, so a retry cannot
+ * count twice if an earlier attempt landed. It is dropped once a send succeeds; leaving the screen drops the sender.
  */
 export function createBaptismSender(deps: { db: Firestore; auth: Auth; signIn: () => Promise<{ user: { uid: string } }> }): BaptismSend {
-  let pending: { key: string; id: string } | null = null;
+  let pendingId: string | null = null;
   return async (input: BaptismInput) => {
     try {
-      const uid = await ensureSignedIn(deps.auth, deps.signIn);
-      const key = JSON.stringify(input);
-      if (pending?.key !== key) pending = { key, id: doc(collection(deps.db, 'baptismUpdates')).id };
-      await writeBaptismUpdate(deps.db, pending.id, {
-        uid,
+      const signedInUid = await ensureSignedIn(deps.auth, deps.signIn);
+      pendingId ??= doc(collection(deps.db, 'baptismUpdates')).id;
+      await writeBaptismUpdate(deps.db, pendingId, {
+        uid: deps.auth.currentUser?.uid ?? signedInUid, // the user as of now, right before the write
         orgId: input.church.orgId,
         churchName: input.church.name,
         churchCity: input.church.city,
@@ -73,12 +62,13 @@ export function createBaptismSender(deps: { db: Firestore; auth: Auth; signIn: (
         year: input.year,
         churchNotFound: !input.church.orgId,
       });
-      pending = null;
+      pendingId = null;
     } catch (err) {
       throw new Error(friendlySubmitError(err));
     }
   };
 }
 
-export const sendBaptismUpdate: BaptismSend = (input) =>
-  createBaptismSender({ db: getDb(), auth: getAppAuth(), signIn: () => signInAnonymously(getAppAuth()) })(input);
+/** A sender for one visit to the Baptisms screen: it holds that visit's pending update id. */
+export const createVisitSender = (): BaptismSend =>
+  createBaptismSender({ db: getDb(), auth: getAppAuth(), signIn: () => signInAnonymously(getAppAuth()) });

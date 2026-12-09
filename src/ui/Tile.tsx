@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, Pressable, View } from 'react-native';
 
-import { radii, sizes, spacing, useTheme } from '../theme';
+import { opacity, radii, sizes, spacing, useTheme } from '../theme';
 import { Icon, IconName } from './Icon';
 import { Text } from './Text';
 
@@ -19,7 +19,7 @@ export function Tile({ icon, label, image, disabled, note, onPress }: { icon: Ic
       accessibilityState={disabled ? { disabled: true } : undefined}
       disabled={disabled}
       onPress={onPress}
-      style={{ flex: 1, backgroundColor: colors.brandNavy, borderRadius: radii.m, minHeight: sizes.tileMin, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.6 : 1 }}
+      style={{ flex: 1, backgroundColor: colors.brandNavy, borderRadius: radii.m, minHeight: sizes.tileMin, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', opacity: disabled ? opacity.tileDisabled : 1 }}
     >
       {showImage ? (
         <Image testID="tile-image" accessibilityIgnoresInvertColors source={{ uri: image }} onError={() => setFailed(image)} style={{ width: '100%', height: sizes.tileMin }} resizeMode="cover" />

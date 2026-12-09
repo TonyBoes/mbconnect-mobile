@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
-import { Linking } from 'react-native';
+import { AccessibilityInfo, Linking, StyleSheet } from 'react-native';
 
 import { BaptismsForm, type BaptismSend, type LoadTotals } from '../baptisms/BaptismsForm';
 import type { Church } from '../domain/churches';
@@ -12,12 +12,12 @@ const list = [ch('9001', 'First Baptist Church', 'Arnold'), ch('9002', 'Grace Ba
 const NOW = Date.UTC(2026, 11, 9, 18, 0, 0); // 9 Dec 2026
 const daysAgo = (n: number) => new Date(NOW - n * 86_400_000);
 
-type P = { onDone?: () => void; loadTotals?: LoadTotals; send?: BaptismSend; churches?: React.ComponentProps<typeof BaptismsForm>['churches'] };
+type P = { fontScale?: number; onDone?: () => void; loadTotals?: LoadTotals; send?: BaptismSend; churches?: React.ComponentProps<typeof BaptismsForm>['churches'] };
 const show = async (p: P = {}) => {
   const loadTotals = p.loadTotals ?? jest.fn<LoadTotals>(async () => null);
   const send = p.send ?? jest.fn<BaptismSend>(async () => {});
   await render(
-    <ThemeProvider colors={light} fontScale={1}>
+    <ThemeProvider colors={light} fontScale={p.fontScale ?? 1}>
       <BaptismsForm churches={p.churches ?? { status: 'ready', list }} loadTotals={loadTotals} send={send} now={() => NOW} onDone={p.onDone} />
     </ThemeProvider>,
   );
@@ -212,6 +212,47 @@ describe('baptisms form', () => {
     await fireEvent.press(sendButton());
     expect(await screen.findByText('You need an internet connection to send this update.')).toBeTruthy();
     expect(disabled()).toBe(false);
+  });
+
+  describe('accessibility', () => {
+    it('announces a field error as an alert', async () => {
+      await show();
+      await type('Baptism Amount', '0');
+      expect(screen.getByText(/Enter a whole number/i).props.accessibilityRole).toBe('alert');
+    });
+
+    it('labels the button Sending… while the update is on its way', async () => {
+      let finish!: () => void;
+      const send = jest.fn<BaptismSend>(() => new Promise<void>((r) => (finish = r)));
+      await show({ send });
+      await pickTyped();
+      await type('Your name', 'Pat');
+      await type('Baptism Amount', '2');
+      await act(async () => {
+        fireEvent.press(sendButton());
+      });
+      const busy = screen.getByRole('button', { name: 'Sending…' });
+      expect(busy.props.accessibilityState.disabled).toBe(true);
+      await act(async () => finish());
+      expect(await screen.findByText('Thank you! Your update has been received.')).toBeTruthy();
+    });
+
+    it('announces the Sent step', async () => {
+      const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+      await show();
+      await pickTyped();
+      await type('Your name', 'Pat');
+      await type('Baptism Amount', '2');
+      await fireEvent.press(sendButton());
+      await screen.findByText('Thank you! Your update has been received.');
+      expect(announce).toHaveBeenCalledWith('Thank you! Your update has been received.');
+      announce.mockRestore();
+    });
+  });
+
+  it('typed text in the form grows with the text size', async () => {
+    await show({ fontScale: 2 });
+    expect(StyleSheet.flatten(screen.getByLabelText('Your name').props.style).fontSize).toBe(32);
   });
 
   describe('after a successful send', () => {

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { ChurchPicker, type ChurchInfo } from '../baptisms/ChurchPicker';
 import type { Church } from '../domain/churches';
@@ -7,6 +8,29 @@ import { light, ThemeProvider } from '../theme';
 
 const ch = (orgId: string, name: string, city: string): Church => ({ orgId, name, city, active: true });
 const list = [ch('9001', 'First Baptist Church', 'Arnold'), ch('9002', 'First Baptist Church', 'Joplin'), ch('9003', "O'Fallon Baptist", "O'Fallon")];
+
+type Node = { type: string; children?: (Node | string)[] | null };
+
+/** The text of everything inside a scrolling region (host RCTScrollView) of what is on screen. */
+const scrolledText = (): string => {
+  const out: string[] = [];
+  const text = (n: Node | string): string => (typeof n === 'string' ? n : (n.children ?? []).map(text).join(' '));
+  const walk = (n: Node | string | null) => {
+    if (!n || typeof n === 'string') return;
+    if (n.type === 'RCTScrollView') out.push(text(n));
+    (n.children ?? []).forEach(walk);
+  };
+  const json = screen.toJSON();
+  (Array.isArray(json) ? json : [json]).forEach(walk);
+  return out.join(' | ');
+};
+
+const showScaled = async (fontScale: number) =>
+  render(
+    <ThemeProvider colors={light} fontScale={fontScale}>
+      <ChurchPicker visible churches={{ status: 'ready', list }} onConfirm={jest.fn()} onClose={jest.fn()} />
+    </ThemeProvider>,
+  );
 
 type Props = Partial<React.ComponentProps<typeof ChurchPicker>>;
 const show = async (p: Props = {}) => {
@@ -124,5 +148,27 @@ describe('church picker', () => {
   it('starts in manual entry for a current church that is not listed', async () => {
     await show({ initial: { name: 'Home Church', city: 'Nowhere', orgId: null } });
     expect(screen.getByLabelText('Church name').props.value).toBe('Home Church');
+  });
+
+  describe('at 200% text with the keyboard open', () => {
+    it('keeps Confirm and Manual Entry outside any scrolling region', async () => {
+      await showScaled(2);
+      expect(screen.getByRole('button', { name: 'Confirm' })).toBeTruthy();
+      expect(scrolledText()).not.toMatch(/Confirm|Manual Entry/);
+    });
+
+    it('manual entry scrolls its fields but not Confirm or Church Search', async () => {
+      await showScaled(2);
+      await fireEvent.press(screen.getByRole('button', { name: 'Manual Entry' }));
+      expect(scrolledText()).toMatch(/Church name/);
+      expect(scrolledText()).not.toMatch(/Confirm|Church Search/);
+    });
+
+    it('typed text grows with the text size, like body text', async () => {
+      await showScaled(2);
+      expect(StyleSheet.flatten(screen.getByLabelText('Search for your church').props.style).fontSize).toBe(32);
+      await fireEvent.press(screen.getByRole('button', { name: 'Manual Entry' }));
+      expect(StyleSheet.flatten(screen.getByLabelText('City').props.style).fontSize).toBe(32);
+    });
   });
 });
