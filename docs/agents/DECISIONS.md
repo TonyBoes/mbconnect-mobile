@@ -2,6 +2,27 @@
 
 One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
 
+### 2026-12-09 Dependencies approved: `expo-file-system`, `expo-video`, `expo-audio`
+
+- Why: open PDFs (download or copy, then the system viewer through `File.preview()`), play the stored Vimeo HLS videos, the livestream and audio. All Expo packages that run in Expo Go. Research: `docs/work/port-mbc-app/research/15-pdf-and-media.md`.
+- Also: the large PDFs stay bundled in the app (a feature: packaged for the meeting); thumbnails come from the dashboard's upload, else Vimeo's default, as today; the livestream link is an HLS `.m3u8` (for years `resi.media`), so it plays in `expo-video`.
+- Instead of: in-browser PDFs (no offline), WebView or `react-native-pdf` (third party, dev build).
+- Decided by: owner
+- Reversible: yes
+
+### 2026-12-09 Replacing the live app: accept losing on-device Passport progress
+
+- Why: no release ships during a meeting hunt, and the old app's anonymous ID can't be read by the new one. Lost progress (an update mid-hunt, a deleted app) is acceptable; no migration code. Within 27.x the ID is kept on the phone, so restarts and updates keep progress.
+- Instead of: a native module that imports the old app's Passport blob.
+- Decided by: owner
+- Reversible: yes
+
+### 2026-12-09 Social buttons stay icon-only; foundation merged
+
+- Why: owner accepted icon-only (screen-reader labelled). `feature/app-foundation` merged to main with the owner's OK.
+- Decided by: owner
+- Reversible: yes
+
 ### 2026-12-09 Dependency approved: `@react-navigation/drawer`
 
 - Why: the Menu tab opens a drawer from the right; the package gives the gesture and screen-reader handling, and Expo Router's `expo-router/drawer` wraps it. Its required peers (gesture handler, Reanimated) come with it.

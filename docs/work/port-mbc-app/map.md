@@ -70,6 +70,8 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - Design round 1: Y1 Home without title + external-link badge, M1 with today's banner-then-sponsor carousel (autoplay on), news cards with Current/category tabs, slide-out drawer menu; four improvements kept → tickets/06-design-options.md
 - Builds on the owner's Mac, manually at release time; agents never build or submit; next version 27.0.0; 26.1.0 and 26.2.0 are live → tickets/11-builds-and-releases.md
 - Design round 2 inputs: carousel pauses only with Reduce Motion, link-only stories open directly with a badge, Menu tab opens a right-hand drawer → tickets/06-design-options.md
+- Replacing the live app: same store listings; accept losing on-device Passport progress; raise the update flag only after 27.0.0 is live → tickets/12-replacing-the-live-app.md
+- PDFs open in the system viewer via expo-file-system, big PDFs stay bundled; video, audio and the HLS livestream via expo-video/expo-audio → research/15-pdf-and-media.md
 - Design system: own typed tokens and a few shared primitives, no library; enforced by review rule and a test → tickets/14-design-system-approach.md
 
 ## Tickets
@@ -88,12 +90,10 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 | Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | in-progress |
 | Testing on real devices → tickets/10-real-device-testing.md | decision | 03 | done |
 | Native builds and store releases → tickets/11-builds-and-releases.md | decision | 04, 10 | done |
-| Replacing the live app → tickets/12-replacing-the-live-app.md | decision | none | ready |
+| Replacing the live app → tickets/12-replacing-the-live-app.md | decision | none | done |
 | Backend the release points at → tickets/13-release-backend.md | decision | owner | needs-owner |
 
 ## Not yet specified
-
-- Opening downloaded PDFs on the device (no Expo equivalent of the current file opener); likely a prototype ticket once scope confirms the docs screen stays.
 
 - Changes the app may need from the dashboard's data or rules. These will come out of the data contract and scope
   tickets, as questions for the owner.
