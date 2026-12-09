@@ -11,3 +11,4 @@ Behaviour 3: the form screen replacing the placeholder, with the totals card (on
 Jest; web screenshots.
 ## Notes
 Totals year is UTC (as mbc-app and the rules). Send is a stub (src/data/sendBaptism.ts) that rejects with the generic message until 04. Screenshots: scripts/screenshot-baptisms.mjs. Seed: baptismTotals/9001845_{year}, last update 3 days ago.
+- 1382815. Coordinator: 524 tests, typecheck, lint; viewed form (light) and picker (dark). Year is UTC to match the rules' request.time.year(), not Chicago (Dec 31 evening CT counts toward the next year, as in mbc-app).

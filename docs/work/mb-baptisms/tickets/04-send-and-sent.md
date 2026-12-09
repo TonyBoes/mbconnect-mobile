@@ -1,5 +1,5 @@
 # 04: Send the update
-Status: ready
+Status: in-progress
 Blocked by: 01, 03
 Spec: ../spec.md
 ## What to build
