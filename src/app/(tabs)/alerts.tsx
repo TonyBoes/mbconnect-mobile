@@ -1,9 +1,9 @@
 import { useFocusEffect } from 'expo-router';
 import React from 'react';
 
-import { AlertsList } from '../alerts/AlertsList';
-import { useAlerts } from '../data/AlertsProvider';
-import { Screen } from '../ui';
+import { AlertsList } from '../../alerts/AlertsList';
+import { useAlerts } from '../../data/AlertsProvider';
+import { Screen } from '../../ui';
 
 export default function AlertsScreen() {
   const { listed, freshness, syncedAt, markAllRead } = useAlerts();

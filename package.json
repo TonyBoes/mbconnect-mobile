@@ -54,6 +54,9 @@
     "modulePathIgnorePatterns": [
       "<rootDir>/prototype-design/",
       "<rootDir>/.pnpm-store/"
-    ]
+    ],
+    "moduleNameMapper": {
+      "^react-native-reanimated/mock$": "<rootDir>/src/test-support/reanimatedStub.js"
+    }
   }
 }

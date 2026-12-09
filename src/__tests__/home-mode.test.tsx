@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { act, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import HomeScreen from '../app/index';
+import HomeScreen from '../app/(tabs)/index';
 import { AlertsProvider } from '../data/AlertsProvider';
 import { AppModeProvider } from '../data/AppModeProvider';
 import { createContentCache, type KeyValueStore } from '../data/contentCache';

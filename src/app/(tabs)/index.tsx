@@ -1,6 +1,6 @@
-import { UnreadAlertsBanner } from '../alerts/UnreadAlertsBanner';
-import { Card, Screen, Text } from '../ui';
-import { useAppMode } from '../data/AppModeProvider';
+import { UnreadAlertsBanner } from '../../alerts/UnreadAlertsBanner';
+import { Card, Screen, Text } from '../../ui';
+import { useAppMode } from '../../data/AppModeProvider';
 
 // Placeholder: the real Home screens (year-round and meeting) come in later tickets.
 export default function HomeScreen() {

@@ -3,9 +3,10 @@ import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { Linking } from 'react-native';
 
-import AlertsScreen from '../app/alerts';
-import HomeScreen from '../app/index';
-import TabLayout from '../app/_layout';
+import AlertsScreen from '../app/(tabs)/alerts';
+import HomeScreen from '../app/(tabs)/index';
+import TabsLayout from '../app/(tabs)/_layout';
+import RootLayout from '../app/_layout';
 import type { AlertsSnapshot, AlertsSource } from '../data/alertsController';
 import { initFlags } from '../data/flags';
 import type { Alert } from '../domain/alerts';
@@ -35,7 +36,7 @@ const alert = (id: string | undefined, priority: number, extra: Partial<Alert> =
 const feed = (alerts: Alert[], fromCache = false) => act(() => mockPush!({ alerts, fromCache }));
 // Renders the app and waits until its alerts listener is open, so the first feed() can't miss it.
 const open = async () => {
-  await renderRouter({ _layout: TabLayout, index: HomeScreen, alerts: AlertsScreen, menu: () => null, dev: () => null }, { initialUrl: '/' });
+  await renderRouter({ _layout: RootLayout, '(tabs)/_layout': TabsLayout, '(tabs)/index': HomeScreen, '(tabs)/alerts': AlertsScreen, '(tabs)/menu': () => null, '(tabs)/dev': () => null, news: () => null, calendar: () => null, media: () => null, baptisms: () => null, meeting: () => null }, { initialUrl: '/' });
   await waitFor(() => expect(mockPush).not.toBeNull());
 };
 

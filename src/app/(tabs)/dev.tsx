@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
-import { spacing, ThemeProvider } from '../theme';
-import { Banner, Card, Chip, Grid, Icon, ListRow, Photo, Screen, Tabs, Text, Tile } from '../ui';
+import { spacing, ThemeProvider } from '../../theme';
+import { Banner, Card, Chip, Grid, Icon, ListRow, Photo, Screen, Tabs, Text, Tile } from '../../ui';
 
 // Dev-only screenshot page: every primitive on one screen. `?fs=2` simulates the phone's text size
 // (real devices use the real font scale). Renders nothing in a production build.
@@ -44,7 +44,7 @@ export default function DevPrimitives() {
         <Text v="title">List rows</Text>
         <Card>
           <ListRow title="Opening session" subtitle="Main hall, 9:00 AM" meta="Tuesday" chevron bold />
-          <ListRow title="Annual report" meta="Dec 8" leading={<Photo kind="thumb" src={require('../../assets/images/icon.png')} />} trailing={<Icon name="link" size="m" c="textSecondary" />} stack last />
+          <ListRow title="Annual report" meta="Dec 8" leading={<Photo kind="thumb" src={require('../../../assets/images/icon.png')} />} trailing={<Icon name="link" size="m" c="textSecondary" />} stack last />
         </Card>
 
         <Text v="title">Tiles</Text>
@@ -55,10 +55,10 @@ export default function DevPrimitives() {
         </Grid>
 
         <Text v="title">Photos</Text>
-        <Photo src={require('../../assets/images/icon.png')} />
+        <Photo src={require('../../../assets/images/icon.png')} />
         <View style={{ flexDirection: 'row', gap: spacing.m }}>
-          <Photo kind="logo" src={require('../../assets/images/icon.png')} />
-          <Photo kind="logo" round src={require('../../assets/images/icon.png')} />
+          <Photo kind="logo" src={require('../../../assets/images/icon.png')} />
+          <Photo kind="logo" round src={require('../../../assets/images/icon.png')} />
         </View>
       </Screen>
     </ThemeProvider>
