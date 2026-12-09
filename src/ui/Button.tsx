@@ -4,12 +4,12 @@ import { Pressable } from 'react-native';
 import { hairline, minTouch, radii, spacing, useTheme } from '../theme';
 import { Text } from './Text';
 
-// A full-width outlined button with a centred label, for in-app actions (go to a list).
-export function Button({ label, onPress, accessibilityLabel }: { label: string; onPress: () => void; accessibilityLabel?: string }) {
+// A full-width outlined button (filled = the main action of a dialog) with a centred label, for in-app actions (go to a list).
+export function Button({ label, onPress, accessibilityLabel, disabled, filled }: { label: string; onPress: () => void; accessibilityLabel?: string; disabled?: boolean; filled?: boolean }) {
   const { colors } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={{ minHeight: minTouch, alignItems: 'center', justifyContent: 'center', borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, backgroundColor: colors.surface, paddingHorizontal: spacing.l, paddingVertical: spacing.s }}>
-      <Text v="headline" c="primary" align="center">{label}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={{ opacity: disabled ? 0.5 : 1, minHeight: minTouch, alignItems: 'center', justifyContent: 'center', borderWidth: hairline, borderColor: filled ? colors.primary : colors.border, borderRadius: radii.m, backgroundColor: filled ? colors.primary : colors.surface, paddingHorizontal: spacing.l, paddingVertical: spacing.s }}>
+      <Text v="headline" c={filled ? 'onBrand' : 'primary'} align="center">{label}</Text>
     </Pressable>
   );
 }

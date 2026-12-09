@@ -29,4 +29,10 @@ describe('seed script', () => {
       expect(r.stdout).toContain(id);
     }
   });
+
+  it('plans the church list from the CSV: 1,691 churches, written in batches of 500', () => {
+    const r = run({ FIRESTORE_EMULATOR_HOST: '127.0.0.1:1' }, ['--dry-run']);
+    expect(r.stdout).toMatch(/churches\/\d+ - "[^"]+"/);
+    expect(r.stdout).toContain('churches: 1691 docs in batches of 500');
+  });
 });
