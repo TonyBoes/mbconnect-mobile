@@ -8,6 +8,7 @@ import { usePdfOpener } from '../documents/usePdfOpener';
 import { Grid, Tile } from '../ui';
 import type { IconName } from '../ui/Icon';
 import { openSafeUrl } from '../html/openUrl';
+import { playMedia } from '../media/playMedia';
 
 type Entry = { key: string; icon: IconName; label: string; image?: string; disabled?: boolean; note?: string; onPress?: () => void };
 
@@ -31,7 +32,7 @@ export function HomeTiles({ flags, meeting }: { flags: Pick<Flags, 'livestream' 
   const entries: Entry[] = [];
   if (flags.livestream === true) {
     const link = flags.livestreamLink ?? '';
-    entries.push({ key: 'live', icon: 'radio-outline', label: 'Watch Live', onPress: () => void openSafeUrl(link) });
+    entries.push({ key: 'live', icon: 'radio-outline', label: 'Watch Live', onPress: () => playMedia('video', link) });
   }
   if (flags.baptismUpdates === true) entries.push({ key: 'baptisms', icon: 'water-outline', label: 'MB Baptisms', onPress: () => router.push('/baptisms') });
   if (meeting) for (const r of meetingRoutes) entries.push({ key: r.label, icon: r.icon, label: r.label, onPress: () => router.push(r.href) });

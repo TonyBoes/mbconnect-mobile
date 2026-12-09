@@ -31,6 +31,7 @@ export default function RootLayout() {
                       <Drawer.Screen name="news" />
                       <Drawer.Screen name="calendar" />
                       <Drawer.Screen name="media" />
+                      <Drawer.Screen name="player" options={{ swipeEnabled: false }} />
                       <Drawer.Screen name="baptisms" />
                       <Drawer.Screen name="meeting" />
                       <Drawer.Screen name="schedule" />
