@@ -2,6 +2,13 @@
 
 One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
 
+### 2026-12-09 Design round 1 picks: Y1 Home, M1 meeting Home, card news with tabs, drawer menu
+
+- Why: the app carries a few important stories a week, not a news feed, so Home stays close to today's layout (Y1, no page title). The meeting carousel's large sponsor slide is sold to sponsors, so it stays one full-size slide per sponsor after the banner, autoplay on. News: "Current" tab with full cards, category tabs with compact rows. Menu becomes a slide-out drawer. Kept improvements: chip contrast, visited badge, 48-point chips, text scaling. Details: `docs/work/port-mbc-app/tickets/06-design-options.md`.
+- Instead of: Y2 news-first Home, M2 Now/Next card with 3-column tiles and separate sponsor strip, compact-row news only, grid-icon Menu tab, autoplay off by default.
+- Decided by: owner
+- Reversible: yes (no screens built yet)
+
 ### 2026-12-08 Firebase JS SDK, with an app-level content cache
 
 - Why: runs in Expo Go (the owner's testing path) and in the web build (the agent's testing path). React Native Firebase needs a development build and falls back to Firestore Lite (no listeners) on web. The JS SDK has no Firestore disk cache on React Native, so the app caches content itself in `expo-sqlite/kv-store`; listeners close in the background to keep read costs near today's. Details: `docs/work/port-mbc-app/tickets/08-firebase-access-offline.md`.

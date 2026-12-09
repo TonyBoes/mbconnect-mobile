@@ -19,6 +19,13 @@ Throwaway: per the prototyping skill, on its own branch `prototype/design-option
 ## Test seam
 Owner judgement on the screenshots.
 ## Notes
+- 2026-12-09 owner feedback on round 1 (picks):
+  - **Purpose:** not a newspaper. A few stories a week, each one that matters; quantity on screen is not a goal.
+  - **Year-round Home: Y1** (today tidied). Drop the "Home" page title. Stories that open somewhere else (Pathway, an event site) need a badge that says so, versus a full article in the app.
+  - **Meeting Home: M1.** No 3-column tiles, no Now/Next card. The sponsor carousel is today's: one swiper, slide 1 the app banner, then one full-size white card per sponsor (logo centred, level chip). The large sponsor image is part of what the sponsorship sells. Round 1 got this wrong: it split the banner out and showed three small logos per slide.
+  - **Carousel autoplay stays on** (a feature). Open: pause control / Reduce Motion (WCAG 2.2.2).
+  - **News list:** N1 cards, with tabs at the top: "Current" shows full cards; each category tab shows the compact rows (older items).
+  - **Improvements kept:** status chip contrast, visited booth badge, 48-point chip height, text follows phone text size. **Menu:** a slide-out drawer instead of the grid-icon Menu tab. **Carousel pause:** replaced by the autoplay note above.
 - 2026-12-08 design contract (coordinator):
   - **Job:** show the owner today's brand on one unified token set, plus options for the unsettled Home and news layouts.
   - **Tokens:** brand navy `#13314d` (dark `#315c82`), primary `#2e5a85` (dark `#5fa0f0`), cream `#f1e6d4`, tan `#d9a469`, secondary text `#566f84` (dark `#93a9bb`). Spacing 4/8/12/16/24/32. Type scale of 7 named styles. Radii 8/12/pill. 48-point minimum touch target. Every text/background pair at 4.5:1 or better, with a measured table.

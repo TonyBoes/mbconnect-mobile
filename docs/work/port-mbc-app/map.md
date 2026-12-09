@@ -67,6 +67,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - First release = snapshot main with all 2027 work, nothing dropped; this is the first 2027 version to ship. Passport stays meeting-only → tickets/07-first-release-scope.md
 - Owner tests in Expo Go on the iOS Simulator or an Android phone; development-build-only checks wait for the builds ticket → tickets/10-real-device-testing.md
 - Firebase JS SDK (approved); app-level content cache in expo-sqlite kv-store; listeners closed in background; rarely changing content re-fetched by age → tickets/08-firebase-access-offline.md
+- Design round 1: Y1 Home without title + external-link badge, M1 with today's banner-then-sponsor carousel (autoplay on), news cards with Current/category tabs, slide-out drawer menu; four improvements kept → tickets/06-design-options.md
 - Design system: own typed tokens and a few shared primitives, no library; enforced by review rule and a test → tickets/14-design-system-approach.md
 
 ## Tickets

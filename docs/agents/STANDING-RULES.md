@@ -2,6 +2,7 @@
 
 Rules the owner has set that always apply. One line each, in the owner's words, newest first. This file is loaded into every session, so keep it under 30 lines.
 
+- This isn't an app people open to browse the news: a few stories a week, the ones we consider more important; the quantity of articles is not important. The large sponsor slide on the meeting Home is part of what we sell to sponsors.
 - Everything needs to be standardized and unified: the same spacing, font sizes and rule set throughout. Don't treat the home page or how news stories are displayed as settled design: the port caught mbc-app mid-refresh of its front page. Design frameworks may be suggested, but no massive dependency lists; keep it simple to maintain.
 - No Expo account, EAS token or build credentials in this sandbox. Native builds and store releases are stop gates.
 - The Firestore data shapes and security rules belong to mbconnect-dashboard, the sibling port, which you can't see. Read them from the snapshot; don't change a stored shape or a rule here. If the app needs a change, write it up as a question for me.

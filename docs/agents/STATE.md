@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-08 20:10 CST. True when written; check branches and tickets before acting on it.
+Updated: 2026-12-09 CST. True when written; check branches and tickets before acting on it.
 
 ## Current work
 
@@ -15,7 +15,7 @@ Updated: 2026-12-08 20:10 CST. True when written; check branches and tickets bef
 
 ## Next action
 
-- Five research tickets running (current look added after the design reversal); in the background feature inventory, data contract, native capabilities, current release. When they land: check citations, record answers in the tickets, update the map, then bring the unblocked decisions to the owner as a batch.
+- Design round 2 on `prototype/design-options` once the owner answers the open design questions (carousel pause, drawer build, external-story rule): Y1 without title + external badge, M1 with today's carousel, news Current/category tabs, drawer menu.
 
 ## Waiting on the owner
 
