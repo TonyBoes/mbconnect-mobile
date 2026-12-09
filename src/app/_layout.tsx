@@ -11,11 +11,13 @@ import { AppPassportProvider } from '../data/PassportProvider';
 import { NewsProvider } from '../data/NewsProvider';
 import { MenuDrawer } from '../menu/MenuDrawer';
 import { ThemeProvider } from '../theme';
+import { FontGate } from '../theme/FontGate';
 
 // Drawer outside, tabs inside: the Menu tab opens the drawer from the right. Its items are routes beside (tabs).
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <FontGate>
       <ThemeProvider>
         <AppModeProvider>
           <AlertsProvider>
@@ -53,6 +55,7 @@ export default function RootLayout() {
           </AlertsProvider>
         </AppModeProvider>
       </ThemeProvider>
+      </FontGate>
     </GestureHandlerRootView>
   );
 }

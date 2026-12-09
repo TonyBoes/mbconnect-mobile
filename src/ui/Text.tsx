@@ -1,7 +1,7 @@
 import React from 'react';
-import { Text as RNText, TextProps } from 'react-native';
+import { StyleSheet, Text as RNText, TextProps } from 'react-native';
 
-import { Colors, fontFamily, type, TypeVariant, unclampAbove, useTheme } from '../theme';
+import { Colors, familyFor, type, TypeVariant, unclampAbove, useTheme } from '../theme';
 
 export type ColorName = Exclude<keyof Colors, 'success' | 'warning' | 'danger'> | 'success' | 'warning' | 'danger';
 
@@ -23,12 +23,13 @@ export function Text({ v = 'body', c = 'text', align, fixed, max, clamp, style, 
   const t = type[v];
   const k = fixed ? 1 : Math.min(fontScale, max ?? Infinity);
   const lines = clamp === undefined ? numberOfLines : fontScale > unclampAbove ? undefined : clamp;
+  const { fontWeight, ...extra } = StyleSheet.flatten(style) ?? {};
   return (
     <RNText
       {...rest}
       allowFontScaling={false} // scaling is done here, by the theme
       numberOfLines={lines}
-      style={[{ fontFamily, fontSize: t.fontSize * k, lineHeight: t.lineHeight * k, fontWeight: t.fontWeight, color: resolveColor(colors, c), textAlign: align }, style]}
+      style={[{ fontFamily: familyFor(fontWeight ?? t.fontWeight), fontSize: t.fontSize * k, lineHeight: t.lineHeight * k, color: resolveColor(colors, c), textAlign: align }, extra]}
     />
   );
 }

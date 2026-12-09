@@ -95,7 +95,17 @@ export const scaleCaps = {
 } as const;
 export const unclampAbove = 1.3; // titles lose their line limit, rows stack
 
-export const fontFamily = 'Roboto';
+// Roboto is bundled (assets/fonts, loaded by FontGate). React Native picks a face by family name, so each weight
+// is its own family; 600 has no file and uses Bold until the weight mapping is revisited.
+const families = { '300': 'Roboto_300Light', '400': 'Roboto_400Regular', '500': 'Roboto_500Medium', '700': 'Roboto_700Bold' } as const;
+export type FontFamily = (typeof families)[keyof typeof families];
+export function familyFor(weight: string | number | undefined): FontFamily {
+  const w = weight === undefined ? 400 : weight === 'bold' ? 700 : Number(weight) || 400;
+  if (w <= 300) return families['300'];
+  if (w <= 400) return families['400'];
+  if (w <= 500) return families['500'];
+  return families['700'];
+}
 export const type = {
   largeTitle: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
   title: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
