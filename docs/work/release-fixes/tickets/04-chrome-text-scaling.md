@@ -1,5 +1,5 @@
 # 04: Tab labels and titles at large text
-Status: ready
+Status: in-progress
 Blocked by: none
 Spec: ../spec.md
 ## What to build

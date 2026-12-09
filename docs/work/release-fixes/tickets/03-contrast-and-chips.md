@@ -12,3 +12,4 @@ Behaviour 5.
 Jest; web screenshots.
 ## Notes
 Tokens: inputBorder light #7b838c (3.44 page, 3.90 surface) dark #7a7a80 (4.92 page, 3.99 surface); onPrimary light #ffffff (7.20), dark #000000 (7.77). Screenshots viewed (baptisms form, Church Information dialog, light and dark).
+- 940d76b. Verifier green (800). onPrimary 7.2/7.77:1; inputBorder 3.44-4.92:1. Chip test not seen failing first. LinkButton and ChurchBox still on colors.border: review to judge.
