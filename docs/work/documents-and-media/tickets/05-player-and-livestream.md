@@ -1,5 +1,5 @@
 # 05: In-app player and livestream
-Status: ready
+Status: in-progress
 Blocked by: 04
 Spec: ../spec.md
 ## What to build

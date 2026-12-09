@@ -37,6 +37,7 @@ h1{font:700 clamp(30px,5vw,40px)/1.05 "Roboto Slab",Georgia,serif;letter-spacing
 .intro{color:var(--mute);font-size:15px;margin:0 0 14px}
 .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
 .q h3{font-size:18px;line-height:1.3;margin:0 0 6px}
+.qid{display:inline-block;font-weight:700;font-size:15px;color:var(--bg);background:var(--navy);border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:2px;font-variant-numeric:tabular-nums}
 .q p{margin:6px 0}
 .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-bottom:6px}
 .rec{border-left:3px solid var(--navy);padding:4px 0 4px 12px;margin:10px 0}
@@ -59,7 +60,7 @@ details.done li{margin:4px 0;color:var(--mute);font-size:15px}
 <body>
 <div class="wrap">
 <h1>MBC app: open questions</h1>
-<p class="sub">Updated <span id="upd">2026-12-09, morning</span>. Answer in the chat; I move each question as it's settled.</p>
+<p class="sub">Updated <span id="upd">2026-12-09, afternoon</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
 
 <section class="links" aria-label="Local links">
 <h2>Open the local versions</h2>
@@ -94,54 +95,54 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
-{tab:'blocking',title:'Sign-in for Passport and MB Baptisms',holds:'Passport and MB Baptisms',
+{id:'Q1',tab:'blocking',title:'Sign-in for Passport and MB Baptisms',holds:'Passport and MB Baptisms',
  body:'Reading anything in the app needs no sign-in. Passport visits and baptism updates do: the database accepts them only when they carry the ID of the phone that sent them. Today that ID comes from invisible anonymous sign-in, created the first time someone starts a hunt or sends an update.',
  opts:['Keep anonymous sign-in for both, as today. Nobody signs up; nothing changes on the dashboard.','Accounts you create for MB Baptisms, anonymous for Passport. Only if baptism updates should come from people you approved.','Accounts for everyone who uses Passport. Means an account per attendee who wants the hunt.'],
  rec:'Option 1, keep anonymous sign-in as today.',links:[]},
 
-{tab:'upcoming',title:'Which dashboard should the links at the top open?',holds:'nothing',
+{id:'Q2',tab:'upcoming',title:'Which dashboard should the links at the top open?',holds:'nothing',
  body:'The links above open the Firebase emulator console, where you can see and edit the sample data the app reads. If you meant mbconnect-dashboard itself running against these emulators: that repository is not in this sandbox, so I can’t run it here.',
  rec:'Use the emulator console for now. If you want mbconnect-dashboard here, add it to the sandbox and I’ll point it at the emulators.',links:[['Emulator console','http://100.83.0.115:8351/']]},
 
-{tab:'upcoming',title:'Design round 2 sign-off',holds:'nothing yet; later screens copy these patterns',
+{id:'Q3',tab:'upcoming',title:'Design round 2 sign-off',holds:'nothing yet; later screens copy these patterns',
  body:'Round 2 with the large-text fixes and the tab bar headroom is on the design page. The built app follows it; the overnight page shows the real screens.',
  rec:'Sign off, or tell me what still looks wrong.',links:[['Design options page','https://claude.ai/artifact/BSJWFPUyd2oP54CiRvy8NX'],['Overnight build screenshots','https://claude.ai/artifact/3xmZhsXEMgeQaDYKuQbKVk']]},
 
-{tab:'upcoming',title:'Check the foundation in Expo Go',holds:'nothing; finds phone-only problems early',
+{id:'Q4',tab:'upcoming',title:'Check the foundation in Expo Go',holds:'nothing; finds phone-only problems early',
  body:'Four things only a phone can show: times in Central Time, Reduce Motion stopping the meeting carousel, large text, and leaving the app and coming back.',
  rec:'When you have 15 minutes: Expo Go on the iOS Simulator or an Android phone, at the address below.',links:[['App, web build','http://100.83.0.115:8348/']],
  cmd:'exp://100.83.0.115:8348'},
 
-{tab:'upcoming',title:'Allow vimeo.com in the sandbox',holds:'checking real video thumbnails and playback here (tests use fakes meanwhile)',
+{id:'Q5',tab:'upcoming',title:'Allow vimeo.com in the sandbox',holds:'checking real video thumbnails and playback here (tests use fakes meanwhile)',
  body:'Research hit vimeo.com and left a pending approval on your host. The app’s own calls to Vimeo come from the phone, not the sandbox, so this only matters for testing here.',
  rec:'Approve it, plus player.vimeo.com and i.vimeocdn.com if you want real thumbnails in my screenshots.',links:[],
  cmd:'sbx policy approval ls'},
 
-{tab:'upcoming',title:'Ship date for 27.0.0 and when to raise the update prompt',holds:'nothing until release',
+{id:'Q6',tab:'upcoming',title:'Ship date for 27.0.0 and when to raise the update prompt',holds:'nothing until release',
  body:'Settled: same store listings, no shipping during a hunt, Passport progress on the old app may be lost. Still open: the date, and the date to raise flags/current to 270000. That must wait until 27.0.0 is live in both stores, or 26.x users get told to install something they can’t download.',
  rec:'Pick a date outside the meeting window once Passport and Baptisms are built.',links:[]},
 
-{tab:'upcoming',title:'Push REVIEW.md to GitHub',holds:'Claude Code’s built-in review reading the project’s review rules',
+{id:'Q7',tab:'upcoming',title:'Push REVIEW.md to GitHub',holds:'Claude Code’s built-in review reading the project’s review rules',
  body:'I never push. The built-in code review reads REVIEW.md from the default branch on GitHub, so it only applies after you push main.',
  rec:'Push main at your next convenient moment.',links:[]},
 
-{tab:'upcoming',title:'Allow docs.swmansion.com (optional)',holds:'nothing now',
+{id:'Q8',tab:'upcoming',title:'Allow docs.swmansion.com (optional)',holds:'nothing now',
  body:'Blocked once while building the drawer: documentation for the animation and gesture libraries. Not needed so far.',
  rec:'Leave it blocked unless I ask again.',links:[]},
 
-{tab:'upcoming',title:'Screenshots of the live app (optional)',holds:'nothing',
+{id:'Q9',tab:'upcoming',title:'Screenshots of the live app (optional)',holds:'nothing',
  body:'Light and dark iPhone screenshots of today’s store app would sharpen the comparison with the new look.',
  rec:'Only if it’s easy; the snapshot is enough to work from.',links:[]},
 
-{tab:'on-hold',title:'Hosting and backend for the release',holds:'the release build only',
+{id:'Q10',tab:'on-hold',title:'Hosting and backend for the release',holds:'the release build only',
  body:'Which Firebase project (or other backend) 27.0.0 points at. Until then everything runs against the local emulators.',
  rec:'Decide before the first release build.',links:[]},
 
-{tab:'on-hold',title:'Testing on your iPhone or with a development build',holds:'background audio and the real splash screen checks',
+{id:'Q11',tab:'on-hold',title:'Testing on your iPhone or with a development build',holds:'background audio and the real splash screen checks',
  body:'Expo Go on a physical iPhone needs an Expo account, which this sandbox doesn’t have. You test in the iOS Simulator or on Android meanwhile.',
  rec:'Revisit at the first release build on your Mac.',links:[]},
 
-{tab:'on-hold',title:'Move the big PDFs to downloads',holds:'nothing',
+{id:'Q12',tab:'on-hold',title:'Move the big PDFs to downloads',holds:'nothing',
  body:'You decided the big PDFs stay packaged in the app, mainly in the lead-up to the meeting. Revisit only if app size becomes a problem.',
  rec:'Keep them bundled.',links:[]}
 ];
@@ -155,13 +156,16 @@ const DONE=[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const keys=['blocking','upcoming','on-hold'];
 const panel=document.getElementById('panel');
-const card=q=>`<article class="q"><h3>${esc(q.title)}</h3><div class="meta"><span>Holds up: ${esc(q.holds)}</span></div><p>${esc(q.body)}</p>${q.opts?`<ol class="opts">${q.opts.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>`:''}<p class="rec"><b>Recommendation:</b> ${esc(q.rec)}</p>${q.cmd?`<div class="cmd"><code>${esc(q.cmd)}</code><button class="btn" type="button" data-copy="${esc(q.cmd)}">Copy</button></div>`:''}${q.links.length?`<div class="acts">${q.links.map(([t,u])=>`<a class="btn" href="${esc(u)}">${esc(t)} ↗</a>`).join('')}</div>`:''}</article>`;
+const card=q=>`<article class="q" id="${esc(q.id)}"><h3><span class="qid">${esc(q.id)}</span> ${esc(q.title)}</h3><div class="meta"><span>Holds up: ${esc(q.holds)}</span></div><p>${esc(q.body)}</p>${q.opts?`<ol class="opts">${q.opts.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>`:''}<p class="rec"><b>Recommendation:</b> ${esc(q.rec)}</p>${q.cmd?`<div class="cmd"><code>${esc(q.cmd)}</code><button class="btn" type="button" data-copy="${esc(q.cmd)}">Copy</button></div>`:''}${q.links.length?`<div class="acts">${q.links.map(([t,u])=>`<a class="btn" href="${esc(u)}">${esc(t)} ↗</a>`).join('')}</div>`:''}</article>`;
 function show(k){
+ const hit=Q.find(q=>q.id.toLowerCase()===String(k).toLowerCase());
+ if(hit)k=hit.tab;
  if(!keys.includes(k))k='blocking';
  for(const b of document.querySelectorAll('.tab')){const on=b.dataset.k===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;}
  panel.setAttribute('aria-labelledby','t-'+k);
  const list=Q.filter(q=>q.tab===k);
  panel.innerHTML=`<p class="intro">${intros[k]}</p>`+(list.length?list.map(card).join(''):'<p class="empty">Nothing here right now.</p>');
+ if(hit)document.getElementById(hit.id)?.scrollIntoView();
 }
 for(const b of document.querySelectorAll('.tab')){
  b.querySelector('.n').textContent=Q.filter(q=>q.tab===b.dataset.k).length;
