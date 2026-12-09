@@ -15,7 +15,8 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - Snapshot: `/var/home/tony/sbx-refs/mbc-app-935e971` (Angular 20, Ionic 8, Capacitor 8, `@angular/fire`). Store ids: iOS
   `org.mobaptist.2017mbc`, Android `org.mobaptist.mbc` (Capacitor's `org.mobaptist.mbc2017` is used by neither store). Display
   name "MBC 2026". Latest recorded release 26.2.0.
-- **"Today" is ambiguous.** The snapshot's main includes work built 2026-12-07 and awaiting review for the 2027 build:
+- **"Today" (settled 2026-12-08):** the snapshot's main including the 2027 work; see the first-release scope ticket.
+- **(Was) "Today" is ambiguous.** The snapshot's main includes work built 2026-12-07 and awaiting review for the 2027 build:
   meeting mode vs year-round mode, news, the calendar, and the Menu tab. That is more than the version in the stores now.
   The first-release scope ticket settles which baseline counts.
 - **Screens in the snapshot (routes):** home (meeting and year-round), meeting, menu, alerts, news and news detail,
@@ -63,6 +64,8 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - Every native capability has an in-stack Expo route that runs in Expo Go, except background audio and the real splash (dev build only); QR generation and the Firebase client need owner approval; PDF open needs a prototype → tickets/03-native-capabilities.md
 - Feature inventory recorded: stores run 26.x (tabs Alerts/Home/Schedule); snapshot main adds the unreleased 2027 modes, Menu, news and calendar → tickets/01-feature-inventory.md
 - Current look recorded (navy-led palette, Roboto, 3 tabs, 2-column navy tile Home) with measured improvement candidates; Ionic default colours corrected to 8.8.11 → tickets/05-current-look.md
+- First release = snapshot main with all 2027 work, nothing dropped; this is the first 2027 version to ship. Passport stays meeting-only → tickets/07-first-release-scope.md
+- Owner tests in Expo Go on the iOS Simulator or an Android phone; development-build-only checks wait for the builds ticket → tickets/10-real-device-testing.md
 
 ## Tickets
 
@@ -75,11 +78,11 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 | Current look of mbc-app → tickets/05-current-look.md | research | none | done |
 | Design system approach → tickets/14-design-system-approach.md | decision | none | ready |
 | Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01, 14 | blocked |
-| First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | ready |
+| First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | done |
 | Firebase access and offline → tickets/08-firebase-access-offline.md | decision | 02, 03 | ready |
 | Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | blocked |
-| Testing on real devices → tickets/10-real-device-testing.md | decision | 03 | ready |
-| Native builds and store releases → tickets/11-builds-and-releases.md | decision | 04, 10 | blocked |
+| Testing on real devices → tickets/10-real-device-testing.md | decision | 03 | done |
+| Native builds and store releases → tickets/11-builds-and-releases.md | decision | 04, 10 | ready |
 | Replacing the live app → tickets/12-replacing-the-live-app.md | decision | 04, 07, 11 | blocked |
 | Backend the release points at → tickets/13-release-backend.md | decision | owner | needs-owner |
 

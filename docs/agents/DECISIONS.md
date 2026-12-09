@@ -2,6 +2,20 @@
 
 One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
 
+### 2026-12-08 First release = mbc-app's 2027 work, nothing dropped; Passport meeting-only
+
+- Why: this app will be the first 2027 version to ship (the Angular 2027 build won't). Passport isn't needed in year-round mode.
+- Instead of: porting the 26.x store version first.
+- Decided by: owner
+- Reversible: with effort
+
+### 2026-12-08 Device testing: Expo Go on the iOS Simulator or an Android phone
+
+- Why: no Expo account, so no Expo Go on the iPhone. Development-build-only checks (background audio, the real splash) wait for the builds ticket.
+- Instead of: Expo Go on the iPhone with an account; a development build for day-to-day testing.
+- Decided by: owner
+- Reversible: easily
+
 ### 2026-12-08 One unified design system; Home and news layout not settled
 
 - Why: owner's direction. mbc-app was mid-refresh of its front page, so the Home, news listing and related layouts were never settled, and spacing, font sizes and rules are inconsistent across screens. The port standardizes all of it. "Look close to today" applies to the brand (colours, type, overall feel), not to the unsettled Home and news layouts or to the inconsistencies.

@@ -1,6 +1,6 @@
 # 11: Native builds and store releases
 Type: decision
-Status: blocked
+Status: ready
 Blocked by: 04, 10
 Spec: ../map.md
 ## What to build
