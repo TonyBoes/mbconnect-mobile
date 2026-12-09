@@ -1,5 +1,5 @@
 # 02: Church list and picker
-Status: ready
+Status: in-progress
 Blocked by: none
 Spec: ../spec.md
 ## What to build
