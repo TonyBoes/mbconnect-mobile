@@ -1,5 +1,5 @@
 # 04: Forced-update prompt
-Status: ready
+Status: in-progress
 Blocked by: 03
 Spec: ../spec.md
 ## What to build
