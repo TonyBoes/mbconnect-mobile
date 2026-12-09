@@ -1,5 +1,5 @@
 # 05: Scan by typing the code
-Status: ready
+Status: in-progress
 Blocked by: 04
 Spec: ../spec.md
 ## What to build
