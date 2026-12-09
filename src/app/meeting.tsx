@@ -1,6 +1,14 @@
-import Placeholder from '../menu/Placeholder';
+import { useRouter } from 'expo-router';
 
-// Placeholder until the real screen is built.
-export default function Screen() {
-  return <Placeholder title="Annual Meeting" />;
+import { MeetingHome } from '../home/MeetingHome';
+import { Screen } from '../ui';
+
+// Annual Meeting from the menu: the meeting Home under a header with a back button.
+export default function MeetingScreen() {
+  const router = useRouter();
+  return (
+    <Screen title="Annual Meeting" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+      <MeetingHome />
+    </Screen>
+  );
 }

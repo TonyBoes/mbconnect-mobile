@@ -1,20 +1,15 @@
-import { UnreadAlertsBanner } from '../../alerts/UnreadAlertsBanner';
 import { useAppMode } from '../../data/AppModeProvider';
+import { MeetingHome } from '../../home/MeetingHome';
 import { YearRoundHome } from '../../home/YearRoundHome';
-import { Card, Screen, Text } from '../../ui';
+import { Screen } from '../../ui';
 
-// Year-round Home is built (ticket 08). The meeting Home is still a placeholder until ticket 10.
+// Year-round Home (ticket 08) or meeting Home (ticket 10), by mode.
 export default function HomeScreen() {
   const { ready, mode } = useAppMode();
   return (
     <Screen>
       {!ready ? null : mode === 'meeting' ? (
-        <>
-          <UnreadAlertsBanner />
-          <Card>
-            <Text v="headline">Meeting mode</Text>
-          </Card>
-        </>
+        <MeetingHome />
       ) : (
         <YearRoundHome />
       )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { act, render, screen } from '@testing-library/react-native';
+import { act, render, screen, within } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import HomeScreen from '../app/(tabs)/index';
@@ -55,10 +55,25 @@ describe('Home by mode', () => {
     expect(screen.queryByText('Meeting mode')).toBeNull();
   });
 
-  it('keeps the meeting placeholder in meeting mode (ticket 10 builds it)', async () => {
+  it('shows the meeting Home in meeting mode: no year-round resources, meeting tiles in mbc-app order', async () => {
+    const cache = createContentCache(store());
+    await cache.set('flags', { ...initFlags, appMode: 'meeting', livestream: true, livestreamLink: 'https://example.org/live', baptismUpdates: true });
+    await renderHome(cache);
+    const grid = within(await screen.findByTestId('home-tiles'));
+    const labels = grid.getAllByRole('button').map((b) => within(b).getAllByText(/\w/).at(-1)!.props.children);
+    expect(labels).toEqual(['Watch Live', 'MB Baptisms', 'Schedule', 'Documents', 'Maps', 'Events', 'Speakers', 'Media', 'Sponsors']);
+    expect(screen.getByTestId('carousel')).toBeTruthy();
+    expect(screen.queryByText('Looking for more resources?')).toBeNull();
+  });
+
+  it('leaves out Watch Live and MB Baptisms when their flags are off, and Scavenger Hunts always (no Passport data yet)', async () => {
     const cache = createContentCache(store());
     await cache.set('flags', { ...initFlags, appMode: 'meeting' });
     await renderHome(cache);
-    expect(await screen.findByText('Meeting mode')).toBeTruthy();
+    const grid = within(await screen.findByTestId('home-tiles'));
+    expect(grid.queryByText('Watch Live')).toBeNull();
+    expect(grid.queryByText('MB Baptisms')).toBeNull();
+    expect(grid.queryByText('Scavenger Hunts')).toBeNull();
+    expect(grid.getByText('Schedule')).toBeTruthy();
   });
 });

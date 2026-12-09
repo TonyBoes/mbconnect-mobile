@@ -29,6 +29,12 @@ export default function RootLayout() {
                     <Drawer.Screen name="media" />
                     <Drawer.Screen name="baptisms" />
                     <Drawer.Screen name="meeting" />
+                    <Drawer.Screen name="schedule" />
+                    <Drawer.Screen name="documents" />
+                    <Drawer.Screen name="maps" />
+                    <Drawer.Screen name="events" />
+                    <Drawer.Screen name="speakers" />
+                    <Drawer.Screen name="sponsors" />
                   </Drawer>
                 </MenuButtonsProvider>
               </CalendarProvider>
