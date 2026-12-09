@@ -14,3 +14,4 @@ Jest with expo-file-system/expo-asset mocked; web screenshot.
 - No connectivity package is approved, so "offline and uncached" is detected by the download failing (it fails quickly offline), not by a pre-check. A cached copy is opened without a download, as mbc-app does.
 - Maps shows only Facility Layout; the Directions card is ticket 03. Screenshot: screenshots/maps-light.png, maps-dark.png (gitignored).
 - Not tested here (on-device list): real Quick Look / Android intent, 18 MB copy time.
+- eed3a4a. Verified: 395 tests, typecheck, lint (6 warnings in the two new test files, to clean in ticket 02). Only the four approved packages added. Offline is detected by the download failing (no connectivity package). Device checks: Quick Look, Android intent, 18 MB copy time.
