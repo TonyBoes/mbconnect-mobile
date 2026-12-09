@@ -60,7 +60,7 @@ details.done li{margin:4px 0;color:var(--mute);font-size:15px}
 <body>
 <div class="wrap">
 <h1>MBC app: open questions</h1>
-<p class="sub">Updated <span id="upd">2026-12-09, afternoon</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
+<p class="sub">Updated <span id="upd">2026-12-09, evening</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
 
 <section class="links" aria-label="Local links">
 <h2>Open the local versions</h2>
@@ -95,6 +95,10 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
+{id:'Q13',tab:'blocking',title:'Merge Documents, Maps and Media into main?',holds:'starting the next feature on a clean main',
+ body:'Built and reviewed on feature/documents-and-media: PDFs open in the phone\u2019s viewer (all eight bundled), PDF links work in news, alerts and menu buttons, Documents with bulletins, Maps with directions, the media archive with search and thumbnails, and an in-app player for video, audio and the livestream. 469 tests pass; two reviews found nothing that had to be fixed, and the should-fix items are fixed.',
+ rec:'Yes, merge.',links:[['App, web build','http://100.83.0.115:8348/']]},
+
 {id:'Q1',tab:'blocking',title:'Sign-in for Passport and MB Baptisms',holds:'Passport and MB Baptisms',
  body:'Reading anything in the app needs no sign-in. Passport visits and baptism updates do: the database accepts them only when they carry the ID of the phone that sent them. Today that ID comes from invisible anonymous sign-in, created the first time someone starts a hunt or sends an update.',
  opts:['Keep anonymous sign-in for both, as today. Nobody signs up; nothing changes on the dashboard.','Accounts you create for MB Baptisms, anonymous for Passport. Only if baptism updates should come from people you approved.','Accounts for everyone who uses Passport. Means an account per attendee who wants the hunt.'],
@@ -108,9 +112,9 @@ const Q=[
  body:'Round 2 with the large-text fixes and the tab bar headroom is on the design page. The built app follows it; the overnight page shows the real screens.',
  rec:'Sign off, or tell me what still looks wrong.',links:[['Design options page','https://claude.ai/artifact/BSJWFPUyd2oP54CiRvy8NX'],['Overnight build screenshots','https://claude.ai/artifact/3xmZhsXEMgeQaDYKuQbKVk']]},
 
-{id:'Q4',tab:'upcoming',title:'Check the foundation in Expo Go',holds:'nothing; finds phone-only problems early',
- body:'Four things only a phone can show: times in Central Time, Reduce Motion stopping the meeting carousel, large text, and leaving the app and coming back.',
- rec:'When you have 15 minutes: Expo Go on the iOS Simulator or an Android phone, at the address below.',links:[['App, web build','http://100.83.0.115:8348/']],
+{id:'Q4',tab:'upcoming',title:'Check the app in Expo Go',holds:'nothing; finds phone-only problems early',
+ body:'Things only a phone can show: times in Central Time, Reduce Motion stopping the meeting carousel, large text, leaving the app and coming back; and now a PDF opening (Documents or Maps), a video, an audio talk and the livestream playing, with the silent switch on.',
+ rec:'When you have 20 minutes: Expo Go on the iOS Simulator or an Android phone, at the address below.',links:[['App, web build','http://100.83.0.115:8348/']],
  cmd:'exp://100.83.0.115:8348'},
 
 {id:'Q5',tab:'upcoming',title:'Allow vimeo.com in the sandbox',holds:'checking real video thumbnails and playback here (tests use fakes meanwhile)',
