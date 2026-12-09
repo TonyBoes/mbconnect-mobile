@@ -1,6 +1,6 @@
 # 06: Design: today's look and proposed improvements
 Type: prototype
-Status: ready
+Status: in-progress
 Blocked by: 05, 01, 14
 Spec: ../map.md
 ## What to build
@@ -10,14 +10,19 @@ Show the owner how the new app will look. Two parts:
 Both are web-build screenshots, with no real screen built in the repo. The same small set of screens, chosen from the
 feature inventory: likely Home, a list (news or schedule), a detail page and the passport scan. Light and dark, phone
 size. The owner picks which improvements go in, and the result is recorded as the design decision.
-Throwaway: built outside the repo, deleted after. Only the approved stack (Expo's web support is part of its own setup).
+Throwaway: per the prototyping skill, on its own branch `prototype/design-options` (folder `prototype-design/`), never merged to main; kept there as the record. Only the approved stack (Expo's web support is part of its own setup).
 ## Acceptance criteria
 - [ ] Baseline screenshots, light and dark at 390x844, shown to the owner beside the matching current-app screenshots if available
 - [ ] Each proposed improvement shown as a before/after pair with its reason (guideline or measurement)
 - [ ] The owner's choices recorded in Notes and in `docs/agents/DECISIONS.md`
-- [ ] Throwaway deleted
+- [ ] Prototype left on its branch, not merged; main untouched
 ## Test seam
 Owner judgement on the screenshots.
 ## Notes
+- 2026-12-08 design contract (coordinator):
+  - **Job:** show the owner today's brand on one unified token set, plus options for the unsettled Home and news layouts.
+  - **Tokens:** brand navy `#13314d` (dark `#315c82`), primary `#2e5a85` (dark `#5fa0f0`), cream `#f1e6d4`, tan `#d9a469`, secondary text `#566f84` (dark `#93a9bb`). Spacing 4/8/12/16/24/32. Type scale of 7 named styles. Radii 8/12/pill. 48-point minimum touch target. Every text/background pair at 4.5:1 or better, with a measured table.
+  - **Screens:** unified baseline for Alerts, Schedule, Passport hunt and News detail. Options: year-round Home ×3, meeting Home ×2, News list ×2. Improvement before/after pairs for chip contrast, the visited booth state, touch targets, text scaling, the Menu tab icon and the carousel pause.
+  - **Reject:** the generated look (gradients, heavy shadows, uniform grids for their own sake) and any value outside the tokens.
 - 2026-12-08 (owner): Home, the news listing and related layouts were mid-refresh and are **not settled**; don't reproduce them as the baseline. Show options for them instead, built from the unified system. Elsewhere, "close to today" means the brand and overall feel, rebuilt on one consistent spacing and type scale; the inconsistencies are not carried over.
 - 2026-12-08: reworked after the owner dropped matching the dashboard's design.

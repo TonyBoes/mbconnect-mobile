@@ -202,7 +202,7 @@ Native-only behaviour (keyboard, safe areas, gestures, fonts, deep links, push, 
 ### System packages
 
 ```bash
-sudo apt-get install -y --no-install-recommends chromium fonts-noto-core
+sudo apt-get install -y --no-install-recommends chromium fonts-noto-core fonts-roboto
 chromium --headless --version
 ```
 
