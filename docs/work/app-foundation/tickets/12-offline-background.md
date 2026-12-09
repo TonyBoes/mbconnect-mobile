@@ -1,5 +1,5 @@
 # 12: Background, resume and read costs
-Status: ready
+Status: in-progress
 Blocked by: 05, 07, 09
 Spec: ../spec.md
 ## What to build
