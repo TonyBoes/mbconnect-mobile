@@ -9,13 +9,13 @@ import { tabBarScreenOptions, tabOptions } from '../../ui/tabBar';
 
 export default function TabsLayout() {
   const { ready, flags } = useAppMode();
-  const { colors } = useTheme();
+  const { colors, fontScale } = useTheme();
   const { unread } = useAlerts();
   const bottom = useSafeAreaInsets().bottom;
   return (
     <>
       {ready && <UpdatePrompt flags={flags} />}
-      <Tabs screenOptions={tabBarScreenOptions(colors, bottom)}>
+      <Tabs screenOptions={tabBarScreenOptions(colors, bottom, fontScale)}>
         <Tabs.Screen name="alerts" options={tabOptions('alerts', 'Alerts', unread)} />
         <Tabs.Screen name="index" options={tabOptions('home', 'Home')} />
         <Tabs.Screen

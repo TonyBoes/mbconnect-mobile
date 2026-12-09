@@ -22,7 +22,7 @@ export function Screen({ title, large, onBack, backLabel, children, padded = tru
             <Icon name="chevron-back" c="primary" max={cap} />
             {backLabel ? <Text c="primary" max={cap}>{backLabel}</Text> : null}
           </Pressable>
-          <Text v="headline" align="center" max={cap} numberOfLines={1} accessibilityRole="header" style={{ flex: 1 }}>{title}</Text>
+          <Text v="headline" align="center" max={cap} clamp={1} accessibilityRole="header" style={{ flex: 1 }}>{title}</Text>
           <View style={{ minWidth: minTouch * 2 }} />
         </View>
       ) : null}

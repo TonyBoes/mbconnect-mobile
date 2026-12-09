@@ -98,7 +98,7 @@ export const qrColors = { dark: '#000000', light: '#FFFFFF' } as const;
 // Text-size rules (round 2).
 export const scaleCaps = {
   header: 1.5, // header titles, back label, segment tabs
-  fixed: 1, // tab bar labels and badge
+  tabLabel: 1.3, // tab bar labels: follow the text size up to here so three tabs still fit
 } as const;
 export const unclampAbove = 1.3; // titles lose their line limit, rows stack
 
