@@ -1,0 +1,93 @@
+# Port mbc-app to React Native
+
+## Destination
+
+A spec for a first release that replaces mbc-app for its current users on iOS and Android, on the decided stack
+(Expo SDK 58, TypeScript, Expo Router, pnpm). It carries every feature mbc-app has today unless a ticket here
+decides to drop one. Because mbc-app is in use, the spec includes how the new app runs alongside the old one and
+takes over: one piece of use at a time, verified, and the old one retired only when nothing relies on it.
+
+## Notes
+
+- Standing rules apply to every ticket (`docs/agents/STANDING-RULES.md`). In particular: the snapshot is a reference for
+  behaviour, data shapes and rules only, never design. No new dependency without the owner's approval. Develop against
+  the emulators. The dashboard owns shapes and rules. No Expo account or build credentials here.
+- Snapshot: `/var/home/tony/sbx-refs/mbc-app-935e971` (Angular 20, Ionic 8, Capacitor 8, `@angular/fire`). App id
+  `org.mobaptist.mbc2017`, display name "MBC 2026".
+- **"Today" is ambiguous.** The snapshot's main includes work built 2026-12-07 and awaiting review for the 2027 build:
+  meeting mode vs year-round mode, news, the calendar, and the Menu tab. That is more than the version in the stores now.
+  The first-release scope ticket settles which baseline counts.
+- **Screens in the snapshot (routes):** home (meeting and year-round), meeting, menu, alerts, news and news detail,
+  calendar and calendar detail, schedule, events, speakers, maps, media (video/audio), docs (PDFs), sponsors, baptisms
+  (submission), passport (hunt, booth, QR scan, completion QR).
+- **Native capabilities in use:** QR scanning (ML Kit), PDF download and open, native video/audio streaming, haptics,
+  external links and in-app browser, network status, local key-value storage (passport state and outbox), splash and
+  status bar, keyboard. Plus a sponsor carousel and bundled offline data (events, schedule, speakers, maps, media,
+  sponsors, initial flags).
+- **Sign-in today:** Firebase anonymous auth only, used by the passport and baptisms. No user accounts in the app.
+  Admin, worker and former-staff roles exist in the rules but are used by the dashboard, not the app.
+- **Push notifications:** mbc-app has none. There's no push plugin. "Alerts" is a Firestore collection the app reads.
+  So push isn't a ticket; it's out of scope unless the owner adds it.
+- **Collections the app touches** (from the snapshot source; the data-contract research confirms fields, queries and rules):
+
+  | Collection | App access |
+  |---|---|
+  | `flags` (doc `current`) | read |
+  | `alerts` | read |
+  | `bulletins` | read |
+  | `media` | read |
+  | `menuButtons` | read |
+  | `news` | read |
+  | `newsCategories` | read |
+  | `calendarEvents` | read |
+  | `churches` | read |
+  | `hunts` | read (query `active == true`, live listener) |
+  | `booths` | read (live listener) |
+  | `runs` | write (passport outbox, deterministic id) |
+  | `scans` | write (passport outbox, deterministic id) |
+  | `baptismUpdates` | read + write (transaction) |
+  | `baptismSubmitters` | read + write (transaction, cooldown) |
+  | `baptismTotals` | read + write (transaction) |
+
+  In the rules but not used by the app: `admins`, `workers`, `formerStaff`, `boothCodes`, `redemptions`, `newsDrafts`.
+- Agent testing is device-free: Jest, the web build in headless Chromium, and emulator tests. On-device checks are the
+  real-device ticket's question.
+
+## Decisions so far
+
+- (none yet)
+
+## Tickets
+
+| Ticket | Type | Blocked by | Status |
+|---|---|---|---|
+| Feature inventory → tickets/01-feature-inventory.md | research | none | in-progress |
+| Data contract → tickets/02-data-contract.md | research | none | in-progress |
+| Native capabilities on Expo SDK 58 → tickets/03-native-capabilities.md | research | none | in-progress |
+| How mbc-app ships today → tickets/04-current-release.md | research | none | in-progress |
+| Dashboard design philosophy → tickets/05-dashboard-design-philosophy.md | task | owner | needs-owner |
+| Design options → tickets/06-design-options.md | prototype | 05, 01 | blocked |
+| First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | blocked |
+| Firebase access and offline → tickets/08-firebase-access-offline.md | decision | 02, 03 | blocked |
+| Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | blocked |
+| Testing on real devices → tickets/10-real-device-testing.md | decision | 03 | blocked |
+| Native builds and store releases → tickets/11-builds-and-releases.md | decision | 04, 10 | blocked |
+| Replacing the live app → tickets/12-replacing-the-live-app.md | decision | 04, 07, 11 | blocked |
+| Backend the release points at → tickets/13-release-backend.md | decision | owner | needs-owner |
+
+## Not yet specified
+
+- Changes the app may need from the dashboard's data or rules. These will come out of the data contract and scope
+  tickets, as questions for the owner.
+- Seed data for the emulators. The snapshot has seeding scripts; whether to reuse their content depends on the data
+  contract.
+- Store listing, privacy policy and data-disclosure changes, which depend on the scope, sign-in and release tickets.
+- Accessibility and performance targets for the release audit.
+
+## Out of scope
+
+- Building any screen before the design decision.
+- Push notifications (mbc-app has none), unless the owner adds them.
+- The dashboard (mbconnect-dashboard) and any change to stored shapes or rules.
+- Executing native builds or store submissions (stop gates, outside this sandbox).
+- Features mbc-app doesn't have.

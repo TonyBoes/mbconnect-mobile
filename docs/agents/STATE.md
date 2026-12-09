@@ -1,11 +1,11 @@
 # State
 
-Updated: 2026-12-08 19:45 CST. True when written; check branches and tickets before acting on it.
+Updated: 2026-12-08 20:10 CST. True when written; check branches and tickets before acting on it.
 
 ## Current work
 
-- Feature: none (toolchain and solo-crew set up; app not scaffolded)
-- Spec: none
+- Feature: port-mbc-app (phase: wayfinding)
+- Spec: none yet; map at `docs/work/port-mbc-app/map.md`
 - Branch: main
 
 ## Done since the last report
@@ -15,9 +15,11 @@ Updated: 2026-12-08 19:45 CST. True when written; check branches and tickets bef
 
 ## Next action
 
-- Owner to start the port; first step is scaffolding the Expo SDK 58 app (TypeScript, Expo Router, pnpm), then re-running solo-crew setup to fill the profile's commands.
+- Four research tickets running in the background (feature inventory, data contract, native capabilities, current release). When they land: check citations, record answers in the tickets, update the map, then bring the unblocked decisions to the owner as a batch.
 
 ## Waiting on the owner
+
+- Dashboard design philosophy (blocks the design options prototype).
 
 - Hosting and backend decision (open).
 - On-device testing path (Expo account for the iPhone, or iOS Simulator on the Mac): deferred.
