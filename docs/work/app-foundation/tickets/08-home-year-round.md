@@ -1,5 +1,5 @@
 # 08: Year-round Home (Y1)
-Status: ready
+Status: in-progress
 Blocked by: 05, 07
 Spec: ../spec.md
 ## What to build
