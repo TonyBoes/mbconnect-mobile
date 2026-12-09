@@ -13,6 +13,13 @@ describe('firebase setup', () => {
     expect(firebaseSetup({ dev: true, platform: 'web', hostUri: '100.83.0.115:8348' }).emulatorHost).toBe('127.0.0.1');
   });
 
+  it('web: uses the address the page was loaded from, so a browser on another machine reaches the emulator', () => {
+    // A page from 100.83.0.115 may not call 127.0.0.1 (the viewer's own machine): browsers refuse it as a CORS error.
+    expect(firebaseSetup({ dev: true, platform: 'web', hostUri: undefined, pageHost: '100.83.0.115' }).emulatorHost).toBe('100.83.0.115');
+    expect(firebaseSetup({ dev: true, platform: 'web', hostUri: undefined, pageHost: 'localhost' }).emulatorHost).toBe('localhost');
+    expect(firebaseSetup({ dev: true, platform: 'web', hostUri: undefined, pageHost: '' }).emulatorHost).toBe('127.0.0.1');
+  });
+
   it("native: the emulator is on the dev server's host", () => {
     expect(firebaseSetup({ dev: true, platform: 'ios', hostUri: '100.83.0.115:8348' }).emulatorHost).toBe('100.83.0.115');
     expect(firebaseSetup({ dev: true, platform: 'android', hostUri: '192.168.1.20:8081' }).emulatorHost).toBe('192.168.1.20');
