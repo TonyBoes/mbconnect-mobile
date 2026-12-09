@@ -1,6 +1,6 @@
 # 10: Testing on real devices
 Type: decision
-Status: blocked
+Status: ready
 Blocked by: 03
 Spec: ../map.md
 ## What to build

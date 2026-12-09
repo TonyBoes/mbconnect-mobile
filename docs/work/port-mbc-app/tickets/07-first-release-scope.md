@@ -1,6 +1,6 @@
 # 07: First-release scope
 Type: decision
-Status: blocked
+Status: ready
 Blocked by: 01, 03
 Spec: ../map.md
 ## What to build
@@ -14,3 +14,4 @@ Which feature set does the first release carry? Three questions:
 ## Test seam
 Owner's recorded answer.
 ## Notes
+- From the feature inventory: if the 2027 modes are in, the Passport has no entry point in year-round mode, which strands unsynced passport progress. The owner should decide whether that is intended.

@@ -1,6 +1,6 @@
 # 08: Firebase access and offline
 Type: decision
-Status: blocked
+Status: ready
 Blocked by: 02, 03
 Spec: ../map.md
 ## What to build

@@ -21,9 +21,9 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - **Screens in the snapshot (routes):** home (meeting and year-round), meeting, menu, alerts, news and news detail,
   calendar and calendar detail, schedule, events, speakers, maps, media (video/audio), docs (PDFs), sponsors, baptisms
   (submission), passport (hunt, booth, QR scan, completion QR).
-- **Native capabilities in use:** QR scanning (ML Kit), PDF download and open, native video/audio streaming, haptics,
-  external links and in-app browser, network status, local key-value storage (passport state and outbox), splash and
-  status bar, keyboard. Plus a sponsor carousel and bundled offline data (events, schedule, speakers, maps, media,
+- **Native capabilities in use:** QR scanning (ML Kit), PDF download and open, native video/audio streaming,
+  external links and in-app browser, network status, local key-value storage (passport state and outbox), splash.
+  (Haptics, keyboard and status-bar plugins are installed but never imported.) Plus a sponsor carousel and bundled offline data (events, schedule, speakers, maps, media,
   sponsors, initial flags).
 - **Sign-in today:** Firebase anonymous auth only, used by the passport and baptisms. No user accounts in the app.
   Admin, worker and former-staff roles exist in the rules but are used by the dashboard, not the app.
@@ -60,21 +60,22 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - mbc-app ships from Tony's Mac; ids, versions and update-in-place constraints are recorded → tickets/04-current-release.md
 - Data contract recorded: reads need no sign-in; writes need the same anonymous uid that's in the payload → tickets/02-data-contract.md
 - Every native capability has an in-stack Expo route that runs in Expo Go, except background audio and the real splash (dev build only); QR generation and the Firebase client need owner approval; PDF open needs a prototype → tickets/03-native-capabilities.md
+- Feature inventory recorded: stores run 26.x (tabs Alerts/Home/Schedule); snapshot main adds the unreleased 2027 modes, Menu, news and calendar → tickets/01-feature-inventory.md
 
 ## Tickets
 
 | Ticket | Type | Blocked by | Status |
 |---|---|---|---|
-| Feature inventory → tickets/01-feature-inventory.md | research | none | in-progress |
+| Feature inventory → tickets/01-feature-inventory.md | research | none | done |
 | Data contract → tickets/02-data-contract.md | research | none | done |
 | Native capabilities on Expo SDK 58 → tickets/03-native-capabilities.md | research | none | done |
 | How mbc-app ships today → tickets/04-current-release.md | research | none | done |
 | Current look of mbc-app → tickets/05-current-look.md | research | none | in-progress |
 | Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01 | blocked |
-| First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | blocked |
-| Firebase access and offline → tickets/08-firebase-access-offline.md | decision | 02, 03 | blocked |
+| First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | ready |
+| Firebase access and offline → tickets/08-firebase-access-offline.md | decision | 02, 03 | ready |
 | Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | blocked |
-| Testing on real devices → tickets/10-real-device-testing.md | decision | 03 | blocked |
+| Testing on real devices → tickets/10-real-device-testing.md | decision | 03 | ready |
 | Native builds and store releases → tickets/11-builds-and-releases.md | decision | 04, 10 | blocked |
 | Replacing the live app → tickets/12-replacing-the-live-app.md | decision | 04, 07, 11 | blocked |
 | Backend the release points at → tickets/13-release-backend.md | decision | owner | needs-owner |

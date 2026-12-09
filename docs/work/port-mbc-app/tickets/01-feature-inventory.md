@@ -1,6 +1,6 @@
 # 01: Feature inventory
 Type: research
-Status: in-progress
+Status: done
 Blocked by: none
 Spec: ../map.md
 ## What to build
@@ -18,3 +18,7 @@ re-raised.
 ## Test seam
 The cited note; the coordinator spot-checks three citations.
 ## Notes
+- 2026-12-08 done: `../research/01-feature-inventory.md`. Spot-checked: haptics, keyboard and status-bar plugins are never imported; the tab bar is Alerts/Home/Menu; the hunt card shows only on the meeting Home (`home-base.ts:146`).
+- Stores line is 26.x (latest recorded 26.2.0; which of 26.0.1–26.2.0 are live is unknown). The unreleased 2027 work is the modes, the Menu tab, news and categories, and the calendar; its rules and indexes aren't deployed either. The store version's tabs were Alerts/Home/Schedule.
+- **Undecided consequence of the 2027 modes:** in year-round mode there's no way into the Passport. An attendee with unsynced passport progress has no entry point and no upload retry outside the meeting window. Raised for the first-release scope decision.
+- Docs vs code: code trusted. Notable: nothing reads `flags.alerts`; the Senior Care PDF is bundled; offline video taps now show an alert.
