@@ -87,4 +87,16 @@ describe('Sponsors screen', () => {
     expect(openURL).toHaveBeenCalledWith('https://bcaministries.com/');
     expect(screen.getAllByText('Platinum Level Sponsor').length).toBeGreaterThan(0);
   });
+
+  it("shows each sponsor's logo before its description, as a full-width contained image", async () => {
+    await open('sponsors', SponsorsScreen);
+    const logo = await screen.findByLabelText('Bethlehem Christian Academy', { exact: true });
+    expect(logo.props.resizeMode).toBe('contain');
+    expect(logo.props.style.width).toBe('100%');
+    expect(logo.parent!.props.style.width).toBe('100%'); // the backing spans the card, not a thumbnail square
+    const text = JSON.stringify(screen.toJSON());
+    expect(text.indexOf('"accessibilityLabel":"Bethlehem Christian Academy"')).toBeGreaterThan(-1);
+    expect(text.indexOf('"accessibilityLabel":"Bethlehem Christian Academy"')).toBeLessThan(text.indexOf('Bethlehem Christian Academy shares the hope'));
+  });
 });
+

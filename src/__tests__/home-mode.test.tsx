@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { act, render, screen, within } from '@testing-library/react-native';
+import { act, cleanup, render, screen, within } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import HomeScreen from '../app/(tabs)/index';
@@ -86,7 +86,7 @@ describe('Home by mode', () => {
       return grid.children.map((row) => (typeof row === 'string' ? 0 : row.children.length));
     };
     expect((await rowSizes(1)).slice(0, 3)).toEqual([2, 2, 2]);
-    await screen.unmountAsync?.();
+    await cleanup();
     expect((await rowSizes(2)).every((n) => n === 1)).toBe(true);
   });
 });
