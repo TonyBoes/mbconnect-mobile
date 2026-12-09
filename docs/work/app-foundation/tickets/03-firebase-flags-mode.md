@@ -1,5 +1,5 @@
 # 03: Firebase client, emulator seed, flags and app mode
-Status: ready
+Status: in-progress
 Blocked by: 01
 Spec: ../spec.md
 ## What to build
