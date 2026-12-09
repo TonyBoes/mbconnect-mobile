@@ -68,6 +68,8 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - Owner tests in Expo Go on the iOS Simulator or an Android phone; development-build-only checks wait for the builds ticket → tickets/10-real-device-testing.md
 - Firebase JS SDK (approved); app-level content cache in expo-sqlite kv-store; listeners closed in background; rarely changing content re-fetched by age → tickets/08-firebase-access-offline.md
 - Design round 1: Y1 Home without title + external-link badge, M1 with today's banner-then-sponsor carousel (autoplay on), news cards with Current/category tabs, slide-out drawer menu; four improvements kept → tickets/06-design-options.md
+- Builds on the owner's Mac, manually at release time; agents never build or submit; next version 27.0.0; 26.1.0 and 26.2.0 are live → tickets/11-builds-and-releases.md
+- Design round 2 inputs: carousel pauses only with Reduce Motion, link-only stories open directly with a badge, Menu tab opens a right-hand drawer → tickets/06-design-options.md
 - Design system: own typed tokens and a few shared primitives, no library; enforced by review rule and a test → tickets/14-design-system-approach.md
 
 ## Tickets
@@ -80,13 +82,13 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 | How mbc-app ships today → tickets/04-current-release.md | research | none | done |
 | Current look of mbc-app → tickets/05-current-look.md | research | none | done |
 | Design system approach → tickets/14-design-system-approach.md | decision | none | done |
-| Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01, 14 | ready |
+| Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01, 14 | in-progress |
 | First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | done |
 | Firebase access and offline → tickets/08-firebase-access-offline.md | decision | 02, 03 | done |
-| Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | ready |
+| Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | in-progress |
 | Testing on real devices → tickets/10-real-device-testing.md | decision | 03 | done |
-| Native builds and store releases → tickets/11-builds-and-releases.md | decision | 04, 10 | ready |
-| Replacing the live app → tickets/12-replacing-the-live-app.md | decision | 04, 07, 11 | blocked |
+| Native builds and store releases → tickets/11-builds-and-releases.md | decision | 04, 10 | done |
+| Replacing the live app → tickets/12-replacing-the-live-app.md | decision | none | ready |
 | Backend the release points at → tickets/13-release-backend.md | decision | owner | needs-owner |
 
 ## Not yet specified

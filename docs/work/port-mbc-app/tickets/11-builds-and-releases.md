@@ -1,6 +1,6 @@
 # 11: Native builds and store releases
 Type: decision
-Status: ready
+Status: done
 Blocked by: 04, 10
 Spec: ../map.md
 ## What to build
@@ -17,3 +17,4 @@ This sandbox only prepares the source.
 ## Test seam
 Owner's recorded answer.
 ## Notes
+- 2026-12-09 owner decision: all builds on the owner's Mac. At release time the owner clones the repo locally and builds and submits manually where the credentials live. Agents work between releases and never build, sign or submit. Next version 27.0.0 (Android versionCode above 12; update-gate value per ticket 04's mapping). Same store ids.

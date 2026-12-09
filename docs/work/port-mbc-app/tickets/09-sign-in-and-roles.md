@@ -1,6 +1,6 @@
 # 09: Sign-in and roles
 Type: decision
-Status: ready
+Status: in-progress
 Blocked by: 02, 08
 Spec: ../map.md
 ## What to build
@@ -14,3 +14,4 @@ goes to the owner as a question.
 ## Test seam
 Owner's recorded answer.
 ## Notes
+- 2026-12-09 owner: doesn't want anonymous sign-in. Wants people to sign in with accounts the owner creates in the admin tool (mbconnect-dashboard). Today anonymous sign-in is invisible and used only for writes: Passport (`runs`, `scans`) and MB Baptisms (`baptismUpdates`, `baptismSubmitters` cooldown, `baptismTotals`); all reads need no sign-in. The write rules check `request.auth.uid == data.uid`, not the sign-in method, so they would accept account users unchanged; creating Auth users is the dashboard's work. Open: which features require an account (Passport for every attendee?), and what happens to reading without one.

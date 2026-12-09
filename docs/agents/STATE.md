@@ -15,7 +15,8 @@ Updated: 2026-12-09 CST. True when written; check branches and tickets before ac
 
 ## Next action
 
-- Design round 2 on `prototype/design-options` once the owner answers the open design questions (carousel pause, drawer build, external-story rule): Y1 without title + external badge, M1 with today's carousel, news Current/category tabs, drawer menu.
+- Design round 2 on `prototype/design-options` once the drawer package is approved: Y1 without title + external badge, M1 with today's carousel (Reduce Motion pause only), news Current/category tabs, right-hand drawer from the Menu tab.
+- Sign-in: owner wants admin-created accounts instead of anonymous; settle which features need an account, then write the dashboard question.
 
 ## Waiting on the owner
 

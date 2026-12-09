@@ -2,6 +2,20 @@
 
 One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
 
+### 2026-12-09 Builds and releases: the owner's Mac, manual, at release time
+
+- Why: the owner clones the repo locally and builds and submits where the credentials live; agents work between releases. Next version 27.0.0 (26.1.0 and 26.2.0 are live). Details: `docs/work/port-mbc-app/tickets/11-builds-and-releases.md`.
+- Instead of: EAS Build in Expo's cloud.
+- Decided by: owner
+- Reversible: yes
+
+### 2026-12-09 Design round 2 inputs: no carousel pause button, direct-open stories, right-hand drawer
+
+- Why: the carousel autoplays and stops only with Reduce Motion on (owner accepts the gap against WCAG 2.2.2). A story with a link and no body opens the link directly, with a badge, so no stored shape changes. The Menu tab button stays bottom right and opens a drawer from the right.
+- Instead of: a pause button on the slide; a new story field; a top-left menu button.
+- Decided by: owner
+- Reversible: yes
+
 ### 2026-12-09 Design round 1 picks: Y1 Home, M1 meeting Home, card news with tabs, drawer menu
 
 - Why: the app carries a few important stories a week, not a news feed, so Home stays close to today's layout (Y1, no page title). The meeting carousel's large sponsor slide is sold to sponsors, so it stays one full-size slide per sponsor after the banner, autoplay on. News: "Current" tab with full cards, category tabs with compact rows. Menu becomes a slide-out drawer. Kept improvements: chip contrast, visited badge, 48-point chips, text scaling. Details: `docs/work/port-mbc-app/tickets/06-design-options.md`.

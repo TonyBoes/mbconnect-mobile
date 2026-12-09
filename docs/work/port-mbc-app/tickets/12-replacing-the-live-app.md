@@ -1,7 +1,7 @@
 # 12: Replacing the live app
 Type: decision
-Status: blocked
-Blocked by: 04, 07, 11
+Status: ready
+Blocked by: none (11 done)
 Spec: ../map.md
 ## What to build
 How the new app takes over from mbc-app while both are in use. Questions:
@@ -15,3 +15,4 @@ How the new app takes over from mbc-app while both are in use. Questions:
 ## Test seam
 Owner's recorded answer.
 ## Notes
+- 2026-12-09: unblocked; builds and releases decided (ticket 11).

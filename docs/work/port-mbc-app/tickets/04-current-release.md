@@ -23,3 +23,4 @@ The cited note.
 - Latest recorded: 26.2.0 (iOS build 1, Android versionCode 12, update-gate `262000`). Only iOS 26.0.0 is recorded as live; whether 26.1.0/26.2.0 reached the stores is unknown (owner to confirm).
 - Builds on Tony's Mac; native projects aren't in the snapshot. Android uses Play App Signing (local keystore is the upload key). Keystore location and iOS cert custody are not recorded.
 - Review risks: an active hunt and a reviewer booth code during review, the privacy policy rewrite still a draft, no background-audio mode without real background playback, and the update prompt must stay dismissible.
+- 2026-12-09 owner: 26.1.0 and 26.2.0 both reached the stores. Next update is 27.0.0, the one this port ships.
