@@ -20,3 +20,15 @@ Medium (owner, Q21; rules/backend belong to mbconnect-dashboard):
 Low (noted): production config throws until hosting is chosen (Q10), then restrict the API key and enable App Check;
 no bundle identifier / Android package yet (owner's build); confirm cleartext traffic off in release.
 Could not judge: rules tests, App Check, key restrictions, rate limits, privacy text (no backend here).
+
+## Accessibility (auditor, whole app)
+High:
+- A1 Filled buttons in dark mode: white on #5fa0f0 is 2.7:1 (needs 4.5:1). Fix: dark text on filled buttons in dark mode.
+Medium:
+- A2 Carousel autoplays with a screen reader on (WCAG 2.2.2). Owner decided "pauses only with Reduce Motion": Q21.
+- A3 Filter chips don't announce which is selected. Fix: selected state and label.
+- A4 Text-field borders 1.2-1.8:1 (needs 3:1). Fix: an input-border token >= 3:1.
+Low: tab labels fixed at 12 px; screen title capped at 1.5x and one line (truncates at 200%).
+Passed: other colour pairs >= 4.5:1; touch targets >= 48; roles/labels/states; headings, live regions, dialog;
+status never colour alone; Reduce Motion handled.
+Could not judge: real VoiceOver/TalkBack order, Hermes at large text (Q4 device list).
