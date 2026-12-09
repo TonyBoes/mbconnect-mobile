@@ -35,4 +35,9 @@ describe('seed script', () => {
     expect(r.stdout).toMatch(/churches\/\d+ - "[^"]+"/);
     expect(r.stdout).toContain('churches: 1691 docs in batches of 500');
   });
+
+  it('plans one baptismTotals doc, for a listed church, id {orgId}_{year}', () => {
+    const r = run({ FIRESTORE_EMULATOR_HOST: '127.0.0.1:1' }, ['--dry-run']);
+    expect(r.stdout).toContain(`baptismTotals/9001845_${new Date().getUTCFullYear()}`);
+  });
 });

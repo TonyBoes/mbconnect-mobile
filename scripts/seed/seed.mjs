@@ -8,7 +8,7 @@
  *   FIRESTORE_EMULATOR_HOST=127.0.0.1:8349 node scripts/seed/seed.mjs [--dry-run] [--set-mode auto|meeting|yearRound]
  */
 import { buildAlerts, buildBulletins, buildFlags, buildMedia, buildMenuButtons } from './app-content.mjs';
-import { buildChurches } from './churches.mjs';
+import { buildBaptismTotals, buildChurches } from './churches.mjs';
 import { buildCalendar, buildNews, buildNewsCategories } from './content.mjs';
 
 const host = process.env.FIRESTORE_EMULATOR_HOST;
@@ -21,7 +21,7 @@ if (!host) {
 }
 
 const PROJECT_ID = 'demo-mbc';
-const TIME_FIELDS = new Set(['publishAt', 'expiresAt', 'start', 'end']);
+const TIME_FIELDS = new Set(['publishAt', 'expiresAt', 'start', 'end', 'lastUpdatedAt']);
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
@@ -54,7 +54,8 @@ const plan = [
   ['media', buildMedia()],
   ['newsCategories', buildNewsCategories()],
   ['news', buildNews(now)],
-  ['calendarEvents', buildCalendar(now)]
+  ['calendarEvents', buildCalendar(now)],
+  ['baptismTotals', buildBaptismTotals(now)]
 ];
 
 const churches = buildChurches();

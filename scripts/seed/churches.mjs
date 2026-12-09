@@ -45,3 +45,16 @@ export function buildChurches(csvText = readFileSync(new URL('./church-list.csv'
   }
   return out;
 }
+
+/**
+ * One `baptismTotals` doc, exactly the shape firestore.rules requires (orgId, year, total, updateCount, lastUpdatedAt,
+ * lastUpdateId; id "{orgId}_{year}"), for First Baptist Church Adrian. Its last update was 3 days ago, so the app's
+ * "Recent update received" warning shows for that church.
+ */
+export function buildBaptismTotals(now = Date.now()) {
+  const orgId = '9001845';
+  const year = new Date(now).getUTCFullYear();
+  return {
+    [`${orgId}_${year}`]: { orgId, year, total: 12, updateCount: 2, lastUpdatedAt: now - 3 * 86_400_000, lastUpdateId: 'seed-baptism-update-2' },
+  };
+}

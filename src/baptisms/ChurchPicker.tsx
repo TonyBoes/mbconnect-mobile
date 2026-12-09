@@ -115,7 +115,7 @@ function Body({ churches, initial, onConfirm, onClose }: Omit<Props, 'visible'>)
                 autoFocus
                 autoCorrect={false}
                 returnKeyType="search"
-                style={{ flex: 1, minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, fontSize: type.body.fontSize * Math.min(fontScale, 1.5) }}
+                style={{ flex: 1, minWidth: 0, minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, fontSize: type.body.fontSize * Math.min(fontScale, 1.5) }}
               />
             </View>
             <View style={{ height: Math.round(height * 0.4) }}>
