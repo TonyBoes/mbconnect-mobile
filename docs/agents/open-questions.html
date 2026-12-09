@@ -95,6 +95,11 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
+{id:'Q14',tab:'blocking',title:'Approve two packages for Passport: expo-camera and qrcode-generator',holds:'Passport booth scanning and the completion code (MB Baptisms and the rest of Passport go ahead meanwhile)',
+ body:'Passport scans booth QR codes and, once a hunt is complete, shows a QR code for the prize desk. expo-camera is Expo\u2019s own camera package (runs in Expo Go) and replaces today\u2019s ML Kit scanner. qrcode-generator is a small pure-JavaScript library with no dependencies that turns the completion text into a QR pattern, which the app draws itself; today\u2019s app uses the similar qrcode library. Typing a booth code by hand works without either.',
+ opts:['Approve both.','Approve expo-camera only: completion shows the 6-character code and no QR (the prize desk types the code).','Neither for now: booth codes typed by hand, completion code only.'],
+ rec:'Option 1, approve both.',links:[]},
+
 {id:'Q4',tab:'upcoming',title:'Check the app in Expo Go',holds:'nothing; finds phone-only problems early',
  body:'Things only a phone can show: times in Central Time, Reduce Motion stopping the meeting carousel, large text, leaving the app and coming back; and now a PDF opening (Documents or Maps), a video, an audio talk and the livestream playing, with the silent switch on.',
  rec:'Until Expo Go works, open the web build in any browser for a general look (phone-only behaviour won\u2019t show there). Narrow the window or use the browser\u2019s phone view. When Expo Go works: the address below.',links:[['Open the app in your browser','http://100.83.0.115:8348/']],
