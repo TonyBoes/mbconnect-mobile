@@ -1,0 +1,31 @@
+{
+  "emulators": {
+    "singleProjectMode": true,
+    "firestore": {
+      "host": "0.0.0.0",
+      "port": 8349,
+      "websocketPort": 8354
+    },
+    "auth": {
+      "host": "0.0.0.0",
+      "port": 8350
+    },
+    "storage": {
+      "host": "0.0.0.0",
+      "port": 8355
+    },
+    "ui": {
+      "host": "0.0.0.0",
+      "port": 8351,
+      "enabled": true
+    },
+    "hub": {
+      "host": "0.0.0.0",
+      "port": 8352
+    },
+    "logging": {
+      "host": "0.0.0.0",
+      "port": 8353
+    }
+  }
+}
