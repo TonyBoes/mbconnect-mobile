@@ -75,6 +75,11 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - Sign-in: invisible anonymous sign-in for Passport and Baptisms, as today; no accounts → tickets/09-sign-in-and-roles.md
 - Design system: own typed tokens and a few shared primitives, no library; enforced by review rule and a test → tickets/14-design-system-approach.md
 
+## Built (all merged to main by 2026-12-09)
+
+Every screen of the first-release scope is built: app-foundation, documents-and-media, design-followups, mb-baptisms,
+passport, fonts (each in `docs/work/<feature>/`). Now: release audit (`docs/work/release-audit/report.md`).
+
 ## Tickets
 
 | Ticket | Type | Blocked by | Status |
@@ -85,7 +90,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 | How mbc-app ships today → tickets/04-current-release.md | research | none | done |
 | Current look of mbc-app → tickets/05-current-look.md | research | none | done |
 | Design system approach → tickets/14-design-system-approach.md | decision | none | done |
-| Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01, 14 | in-progress |
+| Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01, 14 | done |
 | First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | done |
 | Firebase access and offline → tickets/08-firebase-access-offline.md | decision | 02, 03 | done |
 | Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | done |
@@ -101,7 +106,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - Seed data for the emulators. The snapshot has seeding scripts; whether to reuse their content depends on the data
   contract.
 - Store listing, privacy policy and data-disclosure changes, which depend on the scope, sign-in and release tickets.
-- Accessibility and performance targets for the release audit.
+- Accessibility and performance targets: settled by the release audit's checklists.
 
 ## Out of scope
 
