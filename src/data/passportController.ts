@@ -2,8 +2,8 @@
 // background, like every other listener here) and the outbox flush. Screens change the record through `change`, which
 // saves it and sends what is waiting. Same shape as alertsController: a plain controller over injected source and store.
 import {
-  applyBooths, applyHunts, dueItems, emptyState, isPermanentError, recordFailure, removeSent,
-  type Booth, type Hunt, type OutboxItem, type PassportLocalState,
+  applyBooths, applyHunts, dueItems, emptyState, HuntUnavailableError, isPermanentError, recordFailure, removeSent, startRun,
+  type Attendee, type Booth, type Hunt, type OutboxItem, type PassportLocalState,
 } from '../domain/passport';
 import type { PassportStore } from './passportStore';
 
@@ -13,6 +13,8 @@ export interface PassportSource {
   watchHunts(onSnapshot: (s: { hunts: Hunt[]; fromCache: boolean }) => void): () => void;
   /** The whole booths collection. Returns the unsubscribe function. */
   watchBooths(onSnapshot: (s: { booths: Booth[]; fromCache: boolean }) => void): () => void;
+  /** The whole booths collection once, with a time limit. Rejects with the Firestore error when it cannot be reached. */
+  fetchBooths(): Promise<Booth[]>;
   /** The signed-in uid, signing in anonymously first if needed. Rejects when the device looks offline. */
   ensureSignedIn(): Promise<string>;
   /** Writes one outbox item to its deterministic id, with a time limit. Rejects with the Firestore error. */
@@ -102,6 +104,14 @@ export function createPassportController(deps: { source: PassportSource; store: 
     } while (flushAgain);
   }
 
+  /** Applies a change from a screen (it may throw: nothing is changed then), saves it, opens the booths listener if a run now exists, and sends. */
+  async function change(fn: (s: PassportLocalState) => PassportLocalState): Promise<void> {
+    commit(fn(current.state));
+    if (huntsOff) openBooths();
+    await saving;
+    void flush('change');
+  }
+
   return {
     getState: () => current,
     subscribe(listener: () => void) {
@@ -118,12 +128,19 @@ export function createPassportController(deps: { source: PassportSource; store: 
       openBooths();
       void flush('start');
     },
-    /** Applies a change from a screen (it may throw: nothing is changed then), saves it, opens the booths listener if a run now exists, and sends. */
-    async change(fn: (s: PassportLocalState) => PassportLocalState): Promise<void> {
-      commit(fn(current.state));
-      if (huntsOff) openBooths();
-      await saving;
-      void flush('change');
+    change,
+    /**
+     * Signs in, reads the booths once and saves the run (its write is queued). Needs a connection: rejects, changing
+     * nothing, so the start screen can say so. A hunt that is not published rejects with HuntUnavailableError;
+     * starting a hunt that already has a run does nothing.
+     */
+    async startHunt(huntId: string, attendee: Attendee, shareConsent: boolean): Promise<void> {
+      if (!current.state.availableHunts.some((h) => h.id === huntId)) throw new HuntUnavailableError();
+      if (current.state.hunts[huntId]) return;
+      const uid = await deps.source.ensureSignedIn();
+      const booths = await deps.source.fetchBooths();
+      const startedAt = new Date(now());
+      await change((s) => startRun(s, { huntId, uid, attendee, booths, shareConsent, now: startedAt }));
     },
     flush,
     /** App went to the background: stop listening, so no reads are spent while nobody looks. */

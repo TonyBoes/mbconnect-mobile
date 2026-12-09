@@ -24,7 +24,7 @@ const NOW = new Date('2026-10-26T15:00:00Z');
 const started = (booths: Booth[] = [b1, b2]): PassportLocalState =>
   startRun(applyHunts(emptyState(), [hunt], false), { huntId: 'h1', uid: 'u1', attendee, booths, shareConsent: false, now: NOW });
 
-function setup(opts: { saved?: PassportLocalState; writeFails?: (item: OutboxItem, n: number) => unknown; signInFails?: boolean } = {}) {
+function setup(opts: { saved?: PassportLocalState; writeFails?: (item: OutboxItem, n: number) => unknown; signInFails?: boolean; fetched?: Booth[]; fetchFails?: unknown } = {}) {
   const map = new Map<string, string>();
   if (opts.saved) map.set(PASSPORT_STORAGE_KEY, JSON.stringify(opts.saved));
   const kv = { getItem: async (k: string) => map.get(k) ?? null, setItem: async (k: string, v: string) => void map.set(k, v), removeItem: async (k: string) => void map.delete(k) };
@@ -33,6 +33,7 @@ function setup(opts: { saved?: PassportLocalState; writeFails?: (item: OutboxIte
   let pushHunts: (s: { hunts: Hunt[]; fromCache: boolean }) => void = () => {};
   let pushBooths: (s: { booths: Booth[]; fromCache: boolean }) => void = () => {};
   const source: PassportSource = {
+    async fetchBooths() { if (opts.fetchFails) throw opts.fetchFails; return opts.fetched ?? [b1, b2]; },
     watchHunts(cb) { log.huntsOpen++; pushHunts = cb; return () => void log.huntsClosed++; },
     watchBooths(cb) { log.boothsOpen++; pushBooths = cb; return () => void log.boothsClosed++; },
     async ensureSignedIn() { log.signIns++; if (opts.signInFails) throw new Error('offline'); return 'u1'; },
@@ -209,7 +210,7 @@ describe('passport controller: sending', () => {
     let release: () => void = () => {};
     const t = setup();
     const slow: PassportSource = {
-      watchHunts: () => () => {}, watchBooths: () => () => {},
+      fetchBooths: async () => [], watchHunts: () => () => {}, watchBooths: () => () => {},
       ensureSignedIn: async () => 'u1',
       write: () => new Promise<void>((r) => (release = r)),
     };
@@ -229,5 +230,48 @@ describe('passport controller: sending', () => {
     await t.controller.start();
     t.controller.stop();
     expect(t.log).toMatchObject({ huntsClosed: 1, boothsClosed: 1 });
+  });
+});
+
+describe('passport controller: startHunt', () => {
+  const withHunt = () => setup({ saved: applyHunts(emptyState(), [hunt], false) });
+
+  it('signs in, fetches the booths and saves the run with a queued run write', async () => {
+    const t = withHunt();
+    await t.controller.start();
+    await t.controller.startHunt('h1', attendee, false);
+    const s = t.controller.getState().state;
+    expect(s.uid).toBe('u1');
+    expect(s.hunts.h1.booths.map((b) => b.id)).toEqual(['b1', 'b2']);
+    expect(s.attendee?.name).toBe('Pat');
+    await settle();
+    expect(t.log.written).toEqual(['h1_u1']);
+  });
+
+  it('refuses a hunt that is not published, with the hunt-unavailable code', async () => {
+    const t = setup();
+    await t.controller.start();
+    await expect(t.controller.startHunt('h1', attendee, false)).rejects.toMatchObject({ code: 'hunt-unavailable' });
+  });
+
+  it('changes nothing when sign-in fails or the booths cannot be fetched', async () => {
+    const a = setup({ saved: applyHunts(emptyState(), [hunt], false), signInFails: true });
+    await a.controller.start();
+    await expect(a.controller.startHunt('h1', attendee, false)).rejects.toThrow();
+    expect(a.controller.getState().state.hunts).toEqual({});
+    const b = setup({ saved: applyHunts(emptyState(), [hunt], false), fetchFails: { code: 'unavailable' } });
+    await b.controller.start();
+    await expect(b.controller.startHunt('h1', attendee, false)).rejects.toMatchObject({ code: 'unavailable' });
+    expect(b.controller.getState().state.hunts).toEqual({});
+  });
+
+  it('is a no-op when the hunt already has a run', async () => {
+    const t = setup({ saved: started() });
+    await t.controller.start();
+    await settle();
+    const before = t.controller.getState().state;
+    await t.controller.startHunt('h1', attendee, false);
+    expect(t.controller.getState().state).toBe(before);
+    expect(t.log.signIns).toBe(1); // only the start-up flush
   });
 });

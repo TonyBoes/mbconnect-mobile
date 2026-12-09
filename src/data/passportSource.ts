@@ -1,5 +1,5 @@
 import { signInAnonymously, type Auth } from 'firebase/auth';
-import { collection, doc, onSnapshot, query, setDoc, where, type Firestore } from 'firebase/firestore';
+import { collection, doc, getDocs, onSnapshot, query, setDoc, where, type Firestore } from 'firebase/firestore';
 
 import type { Booth, Hunt } from '../domain/passport';
 import { listenerReads, reportFirestoreError } from './diagnostics';
@@ -12,6 +12,10 @@ import { withTimeout } from './withTimeout';
 export function createFirestorePassportSource(deps: { db: Firestore; auth: Auth; signIn: () => Promise<{ user: { uid: string } }> }): PassportSource {
   const { db } = deps;
   return {
+    async fetchBooths() {
+      const snap = await withTimeout(getDocs(collection(db, 'booths')));
+      return snap.docs.map((d) => ({ ...(d.data() as Omit<Booth, 'id'>), id: d.id }));
+    },
     watchHunts(onHunts) {
       const count = listenerReads('hunts');
       return onSnapshot(
@@ -51,6 +55,7 @@ const app = (): PassportSource => {
   return appSource;
 };
 export const passportSource: PassportSource = {
+  fetchBooths: () => app().fetchBooths(),
   watchHunts: (cb) => app().watchHunts(cb),
   watchBooths: (cb) => app().watchBooths(cb),
   ensureSignedIn: () => app().ensureSignedIn(),
