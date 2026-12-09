@@ -95,19 +95,6 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
-{id:'Q16',tab:'blocking',title:'Merge MB Baptisms into main?',holds:'starting Passport on a clean main',
- body:'Built and reviewed on feature/mb-baptisms: invisible anonymous sign-in, the church search (all 1,690 churches, kept on the phone for 24 hours), the form with this year\u2019s totals and the recent-update warning, sending with today\u2019s retry protection and 10-minute wait, and the thank-you screen with the email button. Tested against the local database with the real security rules; 547 tests pass. Two reviews: the one must-fix (a retry could count twice) and every should-fix are fixed. This branch also contains the two design fixes, so yes here answers Q15 too.',
- rec:'Yes, merge (with Q15).',links:[['MB Baptisms in your browser','http://100.83.0.115:8348/baptisms']]},
-
-{id:'Q15',tab:'blocking',title:'Merge the two design fixes into main?',holds:'nothing urgent; keeps main matching what you see',
- body:'Meeting Home tiles switch to one full-width column at large text, so labels stay inside their tiles. Sponsors show each logo large in a white box above the description. Look at them in the browser with the buttons below. The sample data is switched to meeting mode for now, so Home shows the meeting layout; ?fs=2 at the end of any address shows 200% text.',
- rec:'Yes, merge.',links:[['Sponsors in your browser','http://100.83.0.115:8348/sponsors'],['Meeting Home at 200% text','http://100.83.0.115:8348/?fs=2']]},
-
-{id:'Q14',tab:'blocking',title:'Approve two packages for Passport: expo-camera and qrcode-generator',holds:'Passport booth scanning and the completion code (MB Baptisms and the rest of Passport go ahead meanwhile)',
- body:'Passport scans booth QR codes and, once a hunt is complete, shows a QR code for the prize desk. expo-camera is Expo\u2019s own camera package (runs in Expo Go) and replaces today\u2019s ML Kit scanner. qrcode-generator is a small pure-JavaScript library with no dependencies that turns the completion text into a QR pattern, which the app draws itself; today\u2019s app uses the similar qrcode library. Typing a booth code by hand works without either.',
- opts:['Approve both.','Approve expo-camera only: completion shows the 6-character code and no QR (the prize desk types the code).','Neither for now: booth codes typed by hand, completion code only.'],
- rec:'Option 1, approve both.',links:[]},
-
 {id:'Q17',tab:'upcoming',title:'Passport: must people tick the sharing box to join a hunt that shares with booths?',holds:'nothing now; only the wording or one rule changes',
  body:'Today\u2019s app, and the new one, refuse to start a hunt in \u201cshare with booths\u201d mode until the box \u201cI agree to share my name, email and church with the booths I visit\u201d is ticked. But the sample disclaimer text in today\u2019s seed script says \u201cYou may still play without checking the box\u201d. One of them is wrong. The real disclaimer text comes from the dashboard, so this may only affect sample data.',
  opts:['Ticking is required (keep the rule; I fix the sample text).','Ticking is optional (people can play without sharing; booths just don\u2019t get their details).'],
@@ -143,6 +130,9 @@ const Q=[
  rec:'Keep them bundled.',links:[]}
 ];
 const DONE=[
+ '2026-12-09 Q16: merge MB Baptisms: yes, merged (works in your browser after the emulator address fix)',
+ '2026-12-09 Q15: merge the design fixes: yes, merged with Q16',
+ '2026-12-09 Q14: expo-camera and qrcode-generator approved for Passport',
  '2026-12-09 Q13: merge Documents, Maps and Media: yes, merged',
  '2026-12-09 Q1: sign-in: keep invisible anonymous sign-in for Passport and Baptisms',
  '2026-12-09 Q2: top links: the app preview and the emulator console, as they are',

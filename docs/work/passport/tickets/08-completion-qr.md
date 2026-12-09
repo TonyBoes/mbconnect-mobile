@@ -1,6 +1,6 @@
 # 08: Completion QR code
-Status: needs-owner
-Blocked by: 06, Q14 (qrcode-generator approval)
+Status: ready
+Blocked by: 06
 Spec: ../spec.md
 ## What to build
 The QR image of the completion payload (error correction M), drawn by the app.
@@ -9,3 +9,4 @@ The QR image of the completion payload (error correction M), drawn by the app.
 ## Test seam
 Jest.
 ## Notes
+- 2026-12-09 owner approved the package (Q14).
