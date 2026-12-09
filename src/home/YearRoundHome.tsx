@@ -7,6 +7,7 @@ import { useNews } from '../data/NewsProvider';
 import { openStory } from '../news/openStory';
 import { ResourcesCard, SocialCard } from './ContactCards';
 import { HomeTiles } from './HomeTiles';
+import { FreshnessNotice } from '../ui';
 import { LatestNews } from './LatestNews';
 
 /** Year-round Home (round-2 Y1): no title; the Screen around it scrolls. */
@@ -18,6 +19,7 @@ export function YearRoundHome() {
   return (
     <>
       <UnreadAlertsBanner />
+      <FreshnessNotice state={news.freshness} syncedAt={news.syncedAt} noun="news" empty={top.length === 0} />
       <LatestNews
         items={top}
         categories={news.categories}

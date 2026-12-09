@@ -1,7 +1,8 @@
-import { collection, getDocs, query, Timestamp, where, type DocumentData, type QueryDocumentSnapshot } from 'firebase/firestore';
+import { collection, getDocsFromServer, query, Timestamp, where, type DocumentData, type QueryDocumentSnapshot } from 'firebase/firestore';
 
 import { calendarEndBound, compareCalendarEvents, type CalendarEvent } from '../domain/calendar';
 import type { CalendarSource } from './calendarController';
+import { countReads, reportFirestoreError } from './diagnostics';
 import { getDb } from './firebase';
 
 const ms = (v: unknown): number | undefined => (v instanceof Timestamp ? v.toMillis() : undefined);
@@ -30,7 +31,12 @@ function toEvent(d: QueryDocumentSnapshot<DocumentData>): CalendarEvent {
 export const firestoreCalendarSource: CalendarSource = {
   async fetch() {
     const ref = query(collection(getDb(), 'calendarEvents'), where('active', '==', true), where('end', '>=', Timestamp.fromMillis(calendarEndBound(Date.now()))));
-    const snap = await getDocs(ref);
+    // From the server, never the device: offline, getDocs answers "no documents", which would wipe the saved copy.
+    const snap = await getDocsFromServer(ref).catch((e) => {
+      reportFirestoreError('calendar', e);
+      throw e;
+    });
+    countReads('calendar', snap.size, false);
     return snap.docs.map(toEvent).sort(compareCalendarEvents);
   },
 };

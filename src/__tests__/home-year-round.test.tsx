@@ -55,15 +55,15 @@ const tilesFind = async (text: string) => within(await screen.findByTestId('home
 const routes = { _layout: RootLayout, '(tabs)/_layout': TabsLayout, '(tabs)/index': HomeScreen, '(tabs)/alerts': () => null, '(tabs)/menu': () => null, '(tabs)/dev': () => null, 'news/_layout': NewsLayout, 'news/index': () => null, 'news/[id]': () => null, calendar: () => null, media: () => null, baptisms: () => null, meeting: () => null };
 
 // Renders the app at Home, then answers the news listeners and (optionally) the flags.
-const openHome = async ({ news = [] as NewsItem[], flags = {} as Partial<Flags>, buttons = [] as MenuButton[] } = {}) => {
+const openHome = async ({ news = [] as NewsItem[], fromCache = false, flags = {} as Partial<Flags>, buttons = [] as MenuButton[] } = {}) => {
   mockButtons = buttons;
   await renderRouter(routes, { initialUrl: '/' });
   await waitFor(() => expect(mockLive.filter((l) => l.q.kind === 'recent')).toHaveLength(1));
   await act(async () => {
     mockFlags?.({ ...initFlags, ...flags });
     mockCats?.({ categories: [], fromCache: false });
-    mockLive.find((l) => l.q.kind === 'recent')!.data({ items: news, fromCache: false });
-    mockLive.find((l) => l.q.kind === 'pinned')!.data({ items: [], fromCache: false });
+    mockLive.find((l) => l.q.kind === 'recent')!.data({ items: news, fromCache });
+    mockLive.find((l) => l.q.kind === 'pinned')!.data({ items: [], fromCache });
   });
 };
 
@@ -101,6 +101,18 @@ describe('Year-round Home: latest news', () => {
     expect(screen.getByText('Story 3')).toBeTruthy();
     expect(screen.queryByText('Story 4')).toBeNull();
     expect(screen.getByText('Summary 1')).toBeTruthy();
+  });
+
+  it('shows no freshness notice when the news is fresh', async () => {
+    await openHome({ news: [story(1)] });
+    await screen.findByText('Story 1');
+    expect(screen.queryByText(/Reconnect to check for updates/)).toBeNull();
+  });
+
+  it('shows saved news with the stale notice when offline', async () => {
+    await openHome({ news: [story(1)], fromCache: true });
+    expect(await screen.findByText('Story 1')).toBeTruthy();
+    expect(screen.getByText('Showing saved news. Reconnect to check for updates.')).toBeTruthy();
   });
 
   it('opens a story detail on tap', async () => {

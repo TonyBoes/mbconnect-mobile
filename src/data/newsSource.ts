@@ -1,6 +1,7 @@
 import { collection, limit, onSnapshot, orderBy, query, Timestamp, where, type DocumentData, type QueryDocumentSnapshot } from 'firebase/firestore';
 
 import { NEWS_PINNED_LIMIT, NEWS_RECENT_LIMIT, type NewsCategory, type NewsItem } from '../domain/news';
+import { listenerReads, reportFirestoreError } from './diagnostics';
 import { getDb } from './firebase';
 import type { NewsSource } from './newsController';
 
@@ -38,21 +39,40 @@ export const firestoreNewsSource: NewsSource = {
         : q.kind === 'pinned'
           ? query(news, where('pinned', '==', true), at, orderBy('publishAt', 'desc'), limit(NEWS_PINNED_LIMIT))
           : query(news, where('category', '==', q.id), at, orderBy('publishAt', 'desc'), limit(NEWS_RECENT_LIMIT));
-    return onSnapshot(ref, { includeMetadataChanges: true }, (snap) => onData({ items: snap.docs.map(toItem), fromCache: snap.metadata.fromCache }), onError);
+    const label = q.kind === 'category' ? 'news.category' : `news.${q.kind}`;
+    const count = listenerReads(label);
+    return onSnapshot(
+      ref,
+      { includeMetadataChanges: true },
+      (snap) => {
+        count(snap);
+        onData({ items: snap.docs.map(toItem), fromCache: snap.metadata.fromCache });
+      },
+      (e) => {
+        reportFirestoreError(label, e);
+        onError(e);
+      },
+    );
   },
   listenCategories(onData, onError) {
+    const count = listenerReads('news.categories');
     return onSnapshot(
       collection(getDb(), 'newsCategories'),
       { includeMetadataChanges: true },
-      (snap) =>
+      (snap) => {
+        count(snap);
         onData({
           fromCache: snap.metadata.fromCache,
           categories: snap.docs.map((d): NewsCategory => {
             const x = d.data();
             return { id: d.id, name: String(x.name ?? ''), image: String(x.image ?? ''), order: Number(x.order ?? 0), active: x.active === true };
           }),
-        }),
-      onError,
+        });
+      },
+      (e) => {
+        reportFirestoreError('news.categories', e);
+        onError(e);
+      },
     );
   },
 };
