@@ -12,8 +12,9 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - Standing rules apply to every ticket (`docs/agents/STANDING-RULES.md`). In particular: the snapshot is the reference for
   behaviour, data shapes, rules and look: the new app looks close to mbc-app today, with improvements I suggest and the owner approves. No new dependency without the owner's approval. Develop against
   the emulators. The dashboard owns shapes and rules. No Expo account or build credentials here.
-- Snapshot: `/var/home/tony/sbx-refs/mbc-app-935e971` (Angular 20, Ionic 8, Capacitor 8, `@angular/fire`). App id
-  `org.mobaptist.mbc2017`, display name "MBC 2026".
+- Snapshot: `/var/home/tony/sbx-refs/mbc-app-935e971` (Angular 20, Ionic 8, Capacitor 8, `@angular/fire`). Store ids: iOS
+  `org.mobaptist.2017mbc`, Android `org.mobaptist.mbc` (Capacitor's `org.mobaptist.mbc2017` is used by neither store). Display
+  name "MBC 2026". Latest recorded release 26.2.0.
 - **"Today" is ambiguous.** The snapshot's main includes work built 2026-12-07 and awaiting review for the 2027 build:
   meeting mode vs year-round mode, news, the calendar, and the Menu tab. That is more than the version in the stores now.
   The first-release scope ticket settles which baseline counts.
@@ -55,7 +56,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 
 ## Decisions so far
 
-- (none yet)
+- mbc-app ships from Tony's Mac; ids, versions and update-in-place constraints are recorded → tickets/04-current-release.md
 
 ## Tickets
 
@@ -64,7 +65,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 | Feature inventory → tickets/01-feature-inventory.md | research | none | in-progress |
 | Data contract → tickets/02-data-contract.md | research | none | in-progress |
 | Native capabilities on Expo SDK 58 → tickets/03-native-capabilities.md | research | none | in-progress |
-| How mbc-app ships today → tickets/04-current-release.md | research | none | in-progress |
+| How mbc-app ships today → tickets/04-current-release.md | research | none | done |
 | Current look of mbc-app → tickets/05-current-look.md | research | none | in-progress |
 | Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01 | blocked |
 | First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | blocked |
