@@ -52,7 +52,7 @@ export function createMenuButtonsController(deps: { source: MenuButtonsSource; c
     },
     async start() {
       const cached = await deps.cache.get<MenuButton[]>(KEY);
-      if (cached) set({ buttons: cached.value, fetchedAt: cached.fetchedAt });
+      if (cached && state.fetchedAt === null) set({ buttons: cached.value, fetchedAt: cached.fetchedAt });
       await refreshIfStale();
     },
     /** App came back: fetch again only when the saved copy is past its max age. */

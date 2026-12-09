@@ -11,14 +11,18 @@ const NOTICE_MS = 5000;
 export function usePdfOpener() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const opening = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const open = useCallback(async (source: PdfSource) => {
+    if (opening.current) return; // one open at a time
+    opening.current = true;
     clearTimeout(timer.current);
     setError(null);
     setBusy(true);
     const result = await openPdf(source);
+    opening.current = false;
     setBusy(false);
     if (!result.ok) {
       setError(result.message);

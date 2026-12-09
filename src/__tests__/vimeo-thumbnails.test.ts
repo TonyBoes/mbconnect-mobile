@@ -50,4 +50,14 @@ describe('vimeo thumbnails', () => {
     const good = jest.fn<(url: string) => Promise<Response>>().mockResolvedValue(reply([{ thumbnail_large: 'https://i.vimeocdn.com/u.jpg' }]));
     expect(await createVimeoThumbnails({ fetch: good, cache: createContentCache(s) }).resolve('5')).toBe('https://i.vimeocdn.com/u.jpg');
   });
+  it('never rejects when the cache cannot be read, and still fetches', async () => {
+    const cache = { get: async () => { throw new Error('disk'); }, set: async () => {}, remove: async () => {} };
+    const fetch = jest.fn<(url: string) => Promise<Response>>().mockResolvedValue(reply([{ thumbnail_large: 'https://i.vimeocdn.com/g.jpg' }]));
+    expect(await createVimeoThumbnails({ fetch, cache }).resolve('3')).toBe('https://i.vimeocdn.com/g.jpg');
+  });
+  it('still returns the good URL when saving it fails', async () => {
+    const cache = { get: async () => null, set: async () => { throw new Error('full'); }, remove: async () => {} };
+    const fetch = jest.fn<(url: string) => Promise<Response>>().mockResolvedValue(reply([{ thumbnail_large: 'https://i.vimeocdn.com/g.jpg' }]));
+    expect(await createVimeoThumbnails({ fetch, cache }).resolve('4')).toBe('https://i.vimeocdn.com/g.jpg');
+  });
 });

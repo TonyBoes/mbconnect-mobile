@@ -41,7 +41,10 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-const thumbUri = (title: string) => (screen.getByLabelText(`Thumbnail for ${title}`).props.source as { uri?: string });
+// The pictures are decorative (no accessible label); cards are in the order of the titles.
+type Json = { type: string; props: Record<string, unknown>; children?: (Json | string)[] | null };
+const images = (n: Json | Json[] | null): Json[] => (n === null ? [] : Array.isArray(n) ? n.flatMap(images) : [...(n.type === 'Image' ? [n] : []), ...((n.children ?? []).filter((c) => typeof c !== 'string') as Json[]).flatMap(images)]);
+const thumbUri = (title: string) => (images(screen.toJSON() as Json | Json[] | null)[titles().indexOf(title)].props.source as { uri?: string });
 
 describe('Media screen', () => {
   it('shows the newest year by default, ordered, without held items', async () => {
@@ -102,16 +105,30 @@ describe('Media screen', () => {
   it('has a Video button and an Audio button only for the links an item has, and plays them', async () => {
     await open(async () => [item('Both', 2024, { videoLink: 'https://v.test/external/1.m3u8', audioLink: 'https://a.test/a.mp3' }), item('Audio only', 2023, { audioLink: 'https://a.test/b.mp3' })]);
     await screen.findByText('Both');
-    await fireEvent.press(screen.getByRole('button', { name: 'Video' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Play video/ }));
     expect(playMedia).toHaveBeenCalledWith('video', 'https://v.test/external/1.m3u8');
-    await fireEvent.press(screen.getByRole('button', { name: 'Audio' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Play audio/ }));
     expect(playMedia).toHaveBeenCalledWith('audio', 'https://a.test/a.mp3');
     await fireEvent.press(screen.getByRole('tab', { name: '2023' }));
-    expect(screen.queryByRole('button', { name: 'Video' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Audio' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Play video/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Play audio/ })).toBeTruthy();
+  });
+
+  it('labels each Video and Audio button with the item title, and hides the thumbnail from screen readers', async () => {
+    await open(async () => [item('Opening talk', 2024, { videoLink: 'https://v.test/external/1.m3u8', audioLink: 'https://a.test/a.mp3' })]);
+    await screen.findByText('Opening talk');
+    expect(screen.getByRole('button', { name: 'Play video: Opening talk' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play audio: Opening talk' })).toBeTruthy();
+    expect(screen.queryByLabelText(/Thumbnail/)).toBeNull();
   });
 
   describe('thumbnails', () => {
+    it('ignores a thumb that is not https', async () => {
+      await open(async () => [item('Plain', 2024, { thumb: 'http://img.test/t.jpg' })]);
+      await screen.findByText('Plain');
+      expect(thumbUri('Plain').uri).toBeUndefined();
+    });
+
     it('uses the uploaded thumb and never asks Vimeo', async () => {
       await open(async () => [item('Has thumb', 2024, { videoLink: 'https://p.test/external/111.m3u8' })]);
       await screen.findByText('Has thumb');

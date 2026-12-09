@@ -59,6 +59,29 @@ describe('openPdf (remote)', () => {
     expect(fake.previewed).toHaveLength(0);
   });
 
+  it('gives up on a download that hangs and says it could not reach the document', async () => {
+    fake.hangDownloads = true;
+    expect(await openPdf({ url: URL_A }, { downloadTimeoutMs: 20 })).toEqual({ ok: false, message: CANT_REACH });
+    expect(fake.previewed).toHaveLength(0);
+  });
+
+  it('refuses a URL that is not https before downloading', async () => {
+    expect(await openPdf({ url: 'http://example.org/a.pdf' })).toEqual({ ok: false, message: CANT_OPEN });
+    expect(fake.downloads).toEqual([]);
+  });
+
+  it.each([
+    ['a download that fails part-way', 'partialThenFail'],
+    ['a download that times out', 'hangDownloads'],
+  ] as const)('leaves nothing in the cache after %s, so the next open downloads again', async (_n, flag) => {
+    fake[flag] = true;
+    await openPdf({ url: URL_A }, { downloadTimeoutMs: 20 });
+    expect([...fake.files.keys()].filter((k) => k.startsWith('file:///cache/pdf/'))).toEqual([]);
+    fake[flag] = false;
+    expect(await openPdf({ url: URL_A })).toEqual({ ok: true });
+    expect(fake.files.get(fake.previewed[0].uri)).toBe(`downloaded:${URL_A}`);
+  });
+
   it('says it could not open the document when no viewer is available', async () => {
     fake.canPreview = false;
     expect(await openPdf({ url: URL_A })).toEqual({ ok: false, message: CANT_OPEN });

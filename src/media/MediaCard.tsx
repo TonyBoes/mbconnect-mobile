@@ -15,7 +15,7 @@ export function MediaCard({ item }: { item: Media }) {
   const { videoLink, audioLink } = item;
   return (
     <Card flush>
-      <Photo src={thumb ? { uri: thumb } : placeholder} label={`Thumbnail for ${item.title}`} />
+      <Photo src={thumb ? { uri: thumb } : placeholder} label="" />
       <View style={{ padding: spacing.l, gap: spacing.s }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.s, rowGap: spacing.xs }}>
           <Chip label={mediaEventLabel(item.event)} tone="selected" />
@@ -25,8 +25,8 @@ export function MediaCard({ item }: { item: Media }) {
         <Text testID="media-title" c="textSecondary">{item.title}</Text>
         {videoLink || audioLink ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s }}>
-            {videoLink ? <View style={{ flexGrow: 1, flexBasis: '40%' }}><Button label="Video" onPress={() => playMedia('video', videoLink)} /></View> : null}
-            {audioLink ? <View style={{ flexGrow: 1, flexBasis: '40%' }}><Button label="Audio" onPress={() => playMedia('audio', audioLink)} /></View> : null}
+            {videoLink ? <View style={{ flexGrow: 1, flexBasis: '40%' }}><Button label="Video" accessibilityLabel={`Play video: ${item.title}`} onPress={() => playMedia('video', videoLink)} /></View> : null}
+            {audioLink ? <View style={{ flexGrow: 1, flexBasis: '40%' }}><Button label="Audio" accessibilityLabel={`Play audio: ${item.title}`} onPress={() => playMedia('audio', audioLink)} /></View> : null}
           </View>
         ) : null}
       </View>

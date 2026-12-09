@@ -40,16 +40,45 @@ function filenameFromUrl(url: string): string {
 }
 
 class DownloadFailed extends Error {}
+class NotHttps extends Error {}
 
-async function remoteFile(url: string, revision?: string): Promise<File> {
+/** How long an uncached download may take before we give up. */
+export const DOWNLOAD_TIMEOUT_MS = 20_000;
+export interface OpenPdfOptions {
+  downloadTimeoutMs?: number;
+}
+
+async function remoteFile(url: string, revision: string | undefined, timeoutMs: number): Promise<File> {
+  if (!/^https:\/\//i.test(url)) throw new NotHttps(url);
   const dir = new Directory(Paths.cache, 'pdf', pdfCacheFolder(url, revision));
-  const file = new File(dir, filenameFromUrl(url));
+  const name = filenameFromUrl(url);
+  const file = new File(dir, name);
   if (file.exists) return file;
+  // Download beside the final name and move into place after success, so a failed or partial download never looks cached.
+  const tmp = new File(dir, `${name}.part`);
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     dir.create({ intermediates: true, idempotent: true });
-    await File.downloadFileAsync(url, file, { idempotent: true });
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new Error('download timed out'));
+      }, timeoutMs);
+    });
+    const download = File.downloadFileAsync(url, tmp, { idempotent: true, signal: controller.signal });
+    download.catch(() => {}); // when the timeout wins, its late rejection is expected
+    await Promise.race([download, timeout]);
+    tmp.move(file);
   } catch (e) {
+    try {
+      if (tmp.exists) tmp.delete();
+    } catch {
+      // nothing more to clean up
+    }
     throw new DownloadFailed(String(e));
+  } finally {
+    clearTimeout(timer);
   }
   return file;
 }
@@ -67,7 +96,7 @@ async function bundledFile(module: number, name: string): Promise<File> {
 }
 
 /** The one way the app opens a PDF. Never throws: the result carries the text to show. */
-export async function openPdf(source: PdfSource): Promise<PdfResult> {
+export async function openPdf(source: PdfSource, options: OpenPdfOptions = {}): Promise<PdfResult> {
   try {
     if (Platform.OS === 'web') {
       // New tab. A posted link goes through the safe-open helper; the bundled file is our own same-origin asset.
@@ -75,7 +104,7 @@ export async function openPdf(source: PdfSource): Promise<PdfResult> {
       else (globalThis as { open?: (url: string, target: string) => unknown }).open?.(Asset.fromModule(source.bundled).uri, '_blank');
       return { ok: true };
     }
-    const file = 'url' in source ? await remoteFile(source.url, source.revision) : await bundledFile(source.bundled, source.name);
+    const file = 'url' in source ? await remoteFile(source.url, source.revision, options.downloadTimeoutMs ?? DOWNLOAD_TIMEOUT_MS) : await bundledFile(source.bundled, source.name);
     if (!(await file.canPreview({ mimeType: 'application/pdf' }))) return { ok: false, message: CANT_OPEN };
     await file.preview({ mimeType: 'application/pdf' });
     return { ok: true };

@@ -12,15 +12,19 @@ export function createVimeoThumbnails(deps: { fetch: (url: string) => Promise<Re
 
   async function load(id: string): Promise<string | null> {
     const key = `vimeoThumb.${id}`;
-    const saved = await deps.cache.get<string>(key);
-    if (saved) return saved.value;
     try {
+      const saved = await deps.cache.get<string>(key).catch(() => null); // an unreadable cache is a miss
+      if (saved) return saved.value;
       const res = await deps.fetch(`https://vimeo.com/api/v2/video/${id}.json`);
       if (!res.ok) return null;
       const body = (await res.json()) as unknown;
       const url = Array.isArray(body) ? (body[0] as { thumbnail_large?: unknown } | undefined)?.thumbnail_large : undefined;
       if (typeof url !== 'string' || !url.startsWith('https://')) return null;
-      await deps.cache.set(key, url);
+      try {
+        await deps.cache.set(key, url);
+      } catch {
+        // not saved: asked again next launch, but this run has its picture
+      }
       return url;
     } catch {
       return null; // a failure is remembered for this run only, so the next launch tries again

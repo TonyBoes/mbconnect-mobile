@@ -58,4 +58,15 @@ describe('bulletins controller', () => {
     expect(c.getState().freshness).toBe('stale');
     expect(c.getState().bulletins).toEqual([bulletin]);
   });
+
+  it('does not let the saved copy overwrite a fresher fetch that finished while it was being read', async () => {
+    let release!: (v: { value: unknown; fetchedAt: number }) => void;
+    const slow = { get: () => new Promise<never>((resolve) => (release = resolve as never)), set: async () => {}, remove: async () => {} };
+    const c = createBulletinsController({ source: { fetch: async () => [bulletin] }, cache: slow });
+    const starting = c.start();
+    await c.resume(); // the app came back while the saved copy was still loading
+    release({ value: [{ ...bulletin, id: 'old' }], fetchedAt: Date.now() + 1000 });
+    await starting;
+    expect(c.getState().bulletins).toEqual([bulletin]);
+  });
 });

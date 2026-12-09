@@ -66,7 +66,7 @@ export function createBulletinsController(deps: { source: BulletinsSource; cache
     },
     async start() {
       const cached = await deps.cache.get<Bulletin[]>(KEY);
-      if (cached) {
+      if (cached && fetchedAt === null) { // a fetch that already finished is fresher than the saved copy
         bulletins = cached.value;
         fetchedAt = cached.fetchedAt;
         publish();

@@ -78,4 +78,15 @@ describe('menu buttons controller', () => {
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(c.getState().buttons).toHaveLength(1);
   });
+
+  it('does not let the saved copy overwrite a fresher fetch that finished while it was being read', async () => {
+    let release!: (v: { value: unknown; fetchedAt: number }) => void;
+    const slow = { get: () => new Promise<never>((resolve) => (release = resolve as never)), set: async () => {}, remove: async () => {} };
+    const c = createMenuButtonsController({ source: { fetch: async () => [btn("Give")] }, cache: slow });
+    const starting = c.start();
+    await c.resume(); // the app came back while the saved copy was still loading
+    release({ value: [btn("Old")], fetchedAt: Date.now() + 1000 });
+    await starting;
+    expect(c.getState().buttons).toEqual([btn("Give")]);
+  });
 });

@@ -5,7 +5,8 @@ import { vimeoThumbnails } from './vimeoDefault';
 
 /** The picture URL for a media item: its own `thumb`, else Vimeo's default for its video; null while unknown or when there is none. */
 export function useThumbnail(item: Media): string | null {
-  const id = item.thumb || !item.videoLink ? '' : vimeoId(item.videoLink);
+  const own = item.thumb && item.thumb.startsWith('https://') ? item.thumb : '';
+  const id = own || !item.videoLink ? '' : vimeoId(item.videoLink);
   const [fetched, setFetched] = useState<{ id: string; url: string | null } | null>(null);
   useEffect(() => {
     if (!id) return;
@@ -15,6 +16,6 @@ export function useThumbnail(item: Media): string | null {
       live = false;
     };
   }, [id]);
-  if (item.thumb) return item.thumb;
+  if (own) return own;
   return fetched && fetched.id === id ? fetched.url : null;
 }

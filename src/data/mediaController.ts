@@ -66,7 +66,7 @@ export function createMediaController(deps: { source: MediaSource; cache: Conten
     },
     async start() {
       const cached = await deps.cache.get<Media[]>(KEY);
-      if (cached) {
+      if (cached && fetchedAt === null) { // a fetch that already finished is fresher than the saved copy
         media = cached.value;
         fetchedAt = cached.fetchedAt;
         publish();
