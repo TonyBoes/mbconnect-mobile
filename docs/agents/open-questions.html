@@ -95,6 +95,10 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
+{id:'Q20',tab:'blocking',title:'Merge the font fix into main?',holds:'nothing urgent; keeps main matching what you see',
+ body:'Roboto now ships with the app (regular, medium, bold, plus italics), so every phone and browser shows the same font, typed text and the alert badge included. Text weights follow today\u2019s app (details in Q19). The branch is built on Passport, so merging it also merges Passport (Q18). 782 tests and the 14 database tests pass; the review\u2019s must-fix and should-fixes are fixed.',
+ rec:'Yes, merge (with Q18). Q19 adjustments, if any, can follow as a small change.',links:[['App in your browser','http://100.83.0.115:8348/']]},
+
 {id:'Q18',tab:'blocking',title:'Merge Passport into main?',holds:'starting the font fix on a clean main',
  body:'Built and reviewed on feature/passport: the Scavenger Hunts tile on the meeting Home, hunt list, sign-up with the church search and the required sharing tick, hunt and booth pages, checking off booths by camera or typed code with today\u2019s seven result messages, the completion screen with the 6-character code and the prize-desk QR code (decoded and checked), and offline progress that syncs when the connection returns. 760 tests plus 14 tests against the local database with the real security rules pass (database tests run twice). Two reviews: no must-fix; every should-fix fixed. In your browser, booth codes to type are in screenshots/booth-codes.csv in the repo folder; the camera only works on a phone.',
  rec:'Yes, merge.',links:[['Scavenger Hunts in your browser','http://100.83.0.115:8348/passport']]},
