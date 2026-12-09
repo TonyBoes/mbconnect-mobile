@@ -1,5 +1,5 @@
 # 02: Large sponsor logos
-Status: ready
+Status: in-progress
 Blocked by: none
 Spec: ../spec.md
 ## What to build

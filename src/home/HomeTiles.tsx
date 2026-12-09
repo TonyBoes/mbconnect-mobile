@@ -5,6 +5,7 @@ import { useMenuButtons } from '../data/MenuButtonsProvider';
 import type { Flags } from '../data/flags';
 import { menuButtonIcon } from '../domain/menuButtons';
 import { usePdfOpener } from '../documents/usePdfOpener';
+import { unclampAbove, useTheme } from '../theme';
 import { Grid, Tile } from '../ui';
 import type { IconName } from '../ui/Icon';
 import { openSafeUrl } from '../html/openUrl';
@@ -27,6 +28,7 @@ const meetingRoutes: { href: Href; icon: IconName; label: string }[] = [
  */
 export function HomeTiles({ flags, meeting }: { flags: Pick<Flags, 'livestream' | 'livestreamLink' | 'baptismUpdates'>; meeting?: boolean }) {
   const router = useRouter();
+  const { fontScale } = useTheme();
   const buttons = useMenuButtons();
   const pdf = usePdfOpener();
   const entries: Entry[] = [];
@@ -50,7 +52,7 @@ export function HomeTiles({ flags, meeting }: { flags: Pick<Flags, 'livestream' 
   return (
     <>
       {pdf.status}
-      <Grid cols={2} spanLast testID="home-tiles">
+      <Grid cols={fontScale > unclampAbove ? 1 : 2} spanLast testID="home-tiles">
         {entries.map(({ key, ...tile }) => (
           <Tile key={key} {...tile} />
         ))}
