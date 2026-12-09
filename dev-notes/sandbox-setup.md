@@ -87,10 +87,12 @@ EOF
 Check from a new shell:
 
 ```bash
-bash -c 'echo "$NO_UPDATE_NOTIFIER|$JAVA_HOME|$REACT_NATIVE_PACKAGER_HOSTNAME"'
+bash -c 'echo "$NO_UPDATE_NOTIFIER|$JAVA_HOME|$REACT_NATIVE_PACKAGER_HOSTNAME"; command -v pnpm firebase'
 ```
 
-Expected: `1|/usr/lib/jvm/java-21-openjdk-amd64|100.83.0.115`.
+Expected: `1|/usr/lib/jvm/java-21-openjdk-amd64|100.83.0.115`, then `/usr/local/share/npm-global/bin/pnpm` and
+`.../firebase`. The image sets the npm prefix and its `PATH` entry in the container's process environment, not in a
+profile file, so every session inherits them, but `env -i bash -l` strips them. Don't check with `env -i`.
 
 `REACT_NATIVE_PACKAGER_HOSTNAME` is what makes Metro advertise the Tailscale address instead of the VM's eth0 address.
 
