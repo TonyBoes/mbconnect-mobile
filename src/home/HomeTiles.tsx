@@ -1,14 +1,13 @@
 import { useRouter, type Href } from 'expo-router';
 import React from 'react';
-import { Linking } from 'react-native';
 
 import { useMenuButtons } from '../data/MenuButtonsProvider';
 import type { Flags } from '../data/flags';
 import { menuButtonIcon } from '../domain/menuButtons';
-import { isSafeUrl } from '../html/parseHtml';
 import { PDF_UNAVAILABLE_NOTE } from '../news/openStory';
 import { Grid, Tile } from '../ui';
 import type { IconName } from '../ui/Icon';
+import { openSafeUrl } from '../html/openUrl';
 
 type Entry = { key: string; icon: IconName; label: string; image?: string; disabled?: boolean; note?: string; onPress?: () => void };
 
@@ -31,7 +30,7 @@ export function HomeTiles({ flags, meeting }: { flags: Pick<Flags, 'livestream' 
   const entries: Entry[] = [];
   if (flags.livestream === true) {
     const link = flags.livestreamLink ?? '';
-    entries.push({ key: 'live', icon: 'radio-outline', label: 'Watch Live', onPress: () => isSafeUrl(link) && void Linking.openURL(link) });
+    entries.push({ key: 'live', icon: 'radio-outline', label: 'Watch Live', onPress: () => void openSafeUrl(link) });
   }
   if (flags.baptismUpdates === true) entries.push({ key: 'baptisms', icon: 'water-outline', label: 'MB Baptisms', onPress: () => router.push('/baptisms') });
   if (meeting) for (const r of meetingRoutes) entries.push({ key: r.label, icon: r.icon, label: r.label, onPress: () => router.push(r.href) });
@@ -45,7 +44,7 @@ export function HomeTiles({ flags, meeting }: { flags: Pick<Flags, 'livestream' 
       image: b.image,
       disabled: pdf,
       note: pdf ? PDF_UNAVAILABLE_NOTE : undefined,
-      onPress: () => isSafeUrl(b.link) && void Linking.openURL(b.link),
+      onPress: () => void openSafeUrl(b.link),
     });
   }
   if (meeting) entries.push({ key: 'sponsors', icon: 'ribbon-outline', label: 'Sponsors', onPress: () => router.push('/sponsors') });

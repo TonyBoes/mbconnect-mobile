@@ -1,11 +1,12 @@
 import React from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { minTouch, spacing } from '../theme';
 import { Card, Icon, ListRow, Text } from '../ui';
 import { RESOURCE_LINKS, SOCIAL_LINKS } from './links';
+import { openSafeUrl } from '../html/openUrl';
 
-const open = (url: string) => void Linking.openURL(url);
+const open = (url: string) => void openSafeUrl(url);
 
 export function SocialCard() {
   return (

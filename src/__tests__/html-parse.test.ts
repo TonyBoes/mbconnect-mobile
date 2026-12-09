@@ -94,3 +94,24 @@ describe('parseHtml', () => {
     expect(parseHtml('<li>loose</li>')).toEqual([{ k: 'p', inlines: [t('loose')] }]);
   });
 });
+
+describe('parseHtml hostile links', () => {
+  const hrefOf = (html: string) => {
+    const p = parseHtml(html)[0];
+    return p && p.k === 'p' ? p.inlines.map((i) => (i.t === 'text' ? i.href : null)) : [];
+  };
+  it.each([
+    ['hex entity', '<a href="&#x6a;avascript:alert(1)">x</a>'],
+    ['decimal entity', '<a href="&#106;avascript:alert(1)">x</a>'],
+    ['named colon', '<a href="javascript&colon;alert(1)">x</a>'],
+    ['double encoded', '<a href="&amp;#106;avascript:alert(1)">x</a>'],
+    ['double encoded hex', '<a href="&amp;#x6a;avascript:alert(1)">x</a>'],
+    ['tab inside', '<a href="java&#9;script:alert(1)">x</a>'],
+    ['entity-hidden http', '<a href="&#104;ttp://x.org">x</a>'],
+  ])('drops the href: %s', (_n, html) => {
+    expect(hrefOf(html)).toEqual([null]);
+  });
+  it('still keeps an entity-encoded https link, decoded', () => {
+    expect(hrefOf('<a href="&#x68;ttps://x.org/?a=1&amp;b=2">x</a>')).toEqual(['https://x.org/?a=1&b=2']);
+  });
+});

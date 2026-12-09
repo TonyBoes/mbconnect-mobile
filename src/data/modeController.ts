@@ -25,6 +25,7 @@ export function createModeController(deps: { cache: ContentCache; source: FlagsS
   let latest: Flags = initFlags;
   let awaitingFirstAnswer = true;
   let unsubscribe: (() => void) | null = null;
+  let epoch = 0; // bumped by pause, so a start() that was waiting on the cache can tell
   let state: ModeState = snapshot(false);
   const listeners = new Set<() => void>();
 
@@ -55,13 +56,16 @@ export function createModeController(deps: { cache: ContentCache; source: FlagsS
       return () => void listeners.delete(listener);
     },
     async start() {
+      const startedAt = epoch;
       const cached = await deps.cache.get<Flags>(CACHE_KEY);
       if (cached) latest = cached.value;
       evaluate();
+      if (epoch !== startedAt || unsubscribe) return; // paused (or resumed) while the cache was read
       open();
     },
     /** App went to the background: stop listening, so no reads are spent while nobody looks. */
     pause() {
+      epoch++;
       unsubscribe?.();
       unsubscribe = null;
     },

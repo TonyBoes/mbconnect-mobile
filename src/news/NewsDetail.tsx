@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Freshness } from '../domain/alerts';
 import { categoryLabel, type NewsCategory, type NewsItem } from '../domain/news';
@@ -8,6 +8,8 @@ import { Card, Chip, FreshnessNotice, LinkButton, Text } from '../ui';
 import { formatNewsDate } from './format';
 import { NewsBody } from './NewsBody';
 import { NewsImage } from './NewsImage';
+import { openSafeUrl } from '../html/openUrl';
+import { isSafeUrl } from '../html/parseHtml';
 
 /** One story: image, title, category and date, the body, and its link button. */
 export function NewsDetail({ item, categories }: { item: NewsItem; categories: NewsCategory[] }) {
@@ -38,8 +40,8 @@ function StoryLink({ item }: { item: NewsItem }) {
     );
   }
   // Only links the body format would also open: https, mailto, tel.
-  if (!/^(https:|mailto:|tel:)/i.test(item.link!)) return null;
-  return <LinkButton label={item.linkLabel || 'Read more'} icon="open-outline" onPress={() => void Linking.openURL(item.link!)} />;
+  if (!isSafeUrl(item.link!)) return null;
+  return <LinkButton label={item.linkLabel || 'Read more'} icon="open-outline" onPress={() => void openSafeUrl(item.link)} />;
 }
 
 /** The story is not in the feed: expired, never existed, or the first answer has not arrived yet. */

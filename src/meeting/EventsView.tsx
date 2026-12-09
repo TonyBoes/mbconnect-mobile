@@ -1,11 +1,12 @@
 import React from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 
 import { events } from '../data/events';
 import { splitEvents, type EventItem } from '../domain/events';
 import { HtmlContent } from '../html/HtmlContent';
 import { spacing } from '../theme';
 import { Card, Chip, LinkButton, Photo, Text } from '../ui';
+import { openSafeUrl } from '../html/openUrl';
 
 export type EventsSegment = 'open' | 'committee' | 'past';
 
@@ -50,7 +51,7 @@ function EventCard({ e }: { e: EventItem }) {
           </View>
         ) : null}
         {e.details ? <HtmlContent html={e.details} /> : null}
-        {e.url ? <LinkButton label={e.registration ? 'Register / More Info' : 'More Information'} icon="open-outline" onPress={() => void Linking.openURL(e.url!)} /> : null}
+        {e.url ? <LinkButton label={e.registration ? 'Register / More Info' : 'More Information'} icon="open-outline" onPress={() => void openSafeUrl(e.url)} /> : null}
       </View>
     </Card>
   );

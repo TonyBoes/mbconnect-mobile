@@ -124,3 +124,23 @@ describe('alerts controller', () => {
     expect(t.count()).toEqual({ opened: 2, closed: 1 });
   });
 });
+
+describe('alerts controller lifecycle races', () => {
+  it('stop() while start() reads storage opens no listener', async () => {
+    const t = setup();
+    const started = t.controller.start();
+    t.controller.stop();
+    await started;
+    expect(t.count().opened).toBe(0);
+  });
+
+  it('pause() while start() reads storage opens no listener; resume opens one', async () => {
+    const t = setup();
+    const started = t.controller.start();
+    t.controller.pause();
+    await started;
+    expect(t.count().opened).toBe(0);
+    t.controller.resume();
+    expect(t.count().opened).toBe(1);
+  });
+});

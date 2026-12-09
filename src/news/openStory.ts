@@ -1,5 +1,4 @@
-import { Linking } from 'react-native';
-
+import { openSafeUrl } from '../html/openUrl';
 import { isLinkOnly, type NewsItem } from '../domain/news';
 
 /** Said under anything that is a PDF, until PDF opening is built. */
@@ -20,6 +19,6 @@ export function storyAction(item: NewsItem): StoryAction {
 /** Does what `storyAction` says: opens the link, or goes to the detail page through `goToDetail`. */
 export function openStory(item: NewsItem, goToDetail: (id: string) => void): void {
   const a = storyAction(item);
-  if (a.kind === 'link') void Linking.openURL(a.url);
+  if (a.kind === 'link') void openSafeUrl(a.url);
   else if (a.kind === 'detail') goToDetail(a.id);
 }

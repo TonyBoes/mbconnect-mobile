@@ -40,6 +40,7 @@ export function createAlertsController(deps: {
   let state: AlertsState = { alerts: [], seen: [], seenLoaded: false, sync: { fromCache: true, lastSyncedAt: null }, graceElapsed: false };
   let unsubscribe: (() => void) | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let epoch = 0; // bumped by pause/stop, so a start() that was waiting on storage can tell
   const listeners = new Set<() => void>();
 
   function set(patch: Partial<AlertsState>) {
@@ -66,6 +67,7 @@ export function createAlertsController(deps: {
       return () => void listeners.delete(listener);
     },
     async start() {
+      const startedAt = epoch;
       timer = setTimeout(() => set({ graceElapsed: true }), deps.graceMs ?? FRESHNESS_GRACE_MS);
       let seen: string[] = [];
       try {
@@ -76,6 +78,7 @@ export function createAlertsController(deps: {
       }
       const cached = await deps.cache.get<Alert[]>(ALERTS_KEY);
       set({ seen, seenLoaded: true, ...(cached ? { alerts: cached.value, sync: { fromCache: true, lastSyncedAt: cached.fetchedAt } } : {}) });
+      if (epoch !== startedAt || unsubscribe) return; // stopped or paused (or resumed) while storage was read
       open();
     },
     /** Reads every alert in `read` as seen and remembers it. */
@@ -91,11 +94,13 @@ export function createAlertsController(deps: {
     },
     /** App went to the background: stop listening, so no reads are spent while nobody looks. */
     pause() {
+      epoch++;
       unsubscribe?.();
       unsubscribe = null;
     },
     /** Provider unmounted: stop listening and drop the timer. */
     stop() {
+      epoch++;
       if (timer) clearTimeout(timer);
       unsubscribe?.();
       unsubscribe = null;

@@ -1,9 +1,10 @@
 import React from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 
 import { spacing } from '../theme';
 import { Text } from '../ui';
 import { Block, Inline, parseHtml } from './parseHtml';
+import { openSafeUrl } from './openUrl';
 
 function Runs({ inlines, v }: { inlines: Inline[]; v: 'body' | 'headline' }) {
   return (
@@ -17,7 +18,7 @@ function Runs({ inlines, v }: { inlines: Inline[]; v: 'body' | 'headline' }) {
             v={v}
             c={i.href ? 'primary' : 'text'}
             accessibilityRole={i.href ? 'link' : undefined}
-            onPress={i.href ? () => void Linking.openURL(i.href!) : undefined}
+            onPress={i.href ? () => void openSafeUrl(i.href) : undefined}
             style={{ fontWeight: i.bold ? '700' : undefined, fontStyle: i.italic ? 'italic' : undefined, textDecorationLine: i.href ? 'underline' : undefined }}
           >
             {i.s}

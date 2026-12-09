@@ -1,11 +1,11 @@
 import React from 'react';
-import { AccessibilityInfo, Image, Linking, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { AccessibilityInfo, Image, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { sponsors, type Sponsor } from '../data/sponsors';
-import { isSafeUrl } from '../html/parseHtml';
 import { hairline, light, radii, ratio, spacing, ThemeProvider, useTheme } from '../theme';
 import { Chip } from '../ui';
 import type { IconName } from '../ui/Icon';
+import { openSafeUrl } from '../html/openUrl';
 
 const AUTOPLAY_MS = 5000;
 const banner = require('../../assets/images/branding/app-banner.jpg');
@@ -96,7 +96,7 @@ function SponsorSlide({ sponsor, w, h, fontScale }: { sponsor: Sponsor; w: numbe
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${sponsor.name}, ${sponsor.level} level sponsor. Opens website`}
-      onPress={() => isSafeUrl(sponsor.link) && void Linking.openURL(sponsor.link)}
+      onPress={() => void openSafeUrl(sponsor.link)}
       style={{ width: w, height: h, backgroundColor: light.logoBg, borderWidth: hairline, borderColor: light.border, borderRadius: radii.m, alignItems: 'center', justifyContent: 'center' }}
     >
       <View style={{ width: '70%', height: '60%' }}>

@@ -1,9 +1,10 @@
 import React from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 
 import { parseBody, type Inline } from '../domain/bodyFormat';
 import { spacing } from '../theme';
 import { Text } from '../ui';
+import { openSafeUrl } from '../html/openUrl';
 
 type Style = { bold?: boolean; italic?: boolean };
 
@@ -20,7 +21,7 @@ function Runs({ nodes, v, style = {} }: { nodes: Inline[]; v: 'body' | 'headline
           );
         if (n.type === 'link')
           return (
-            <Text key={i} v={v} c="primary" accessibilityRole="link" onPress={() => void Linking.openURL(n.href)} style={{ textDecorationLine: 'underline' }}>
+            <Text key={i} v={v} c="primary" accessibilityRole="link" onPress={() => void openSafeUrl(n.href)} style={{ textDecorationLine: 'underline' }}>
               <Runs nodes={n.children} v={v} style={style} />
             </Text>
           );

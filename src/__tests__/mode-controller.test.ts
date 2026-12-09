@@ -121,3 +121,16 @@ describe('mode controller', () => {
     expect(seen).toContain('yearRound');
   });
 });
+
+describe('mode controller lifecycle races', () => {
+  it('pause() while start() reads the cache opens no listener; resume opens one', async () => {
+    const f = fakeSource();
+    const c = createModeController({ cache: createContentCache(store()), source: f.source });
+    const started = c.start();
+    c.pause();
+    await started;
+    expect(f.opened()).toBe(0);
+    c.resume();
+    expect(f.opened()).toBe(1);
+  });
+});

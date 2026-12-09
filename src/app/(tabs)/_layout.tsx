@@ -29,8 +29,9 @@ export default function TabsLayout() {
             },
           })}
         />
-        {/* dev-only screenshot page: reachable by URL (/dev), no tab button */}
-        <Tabs.Screen name="dev" options={{ tabBarButton: () => null, tabBarItemStyle: { display: 'none' } }} />
+        {/* Dev-only screenshot page, reachable by URL (/dev) with no tab button. Expo Router adds every file in the folder as a
+            tab unless told otherwise, so outside dev builds it is registered with no href: no tab and no route. */}
+        <Tabs.Screen name="dev" options={__DEV__ ? { tabBarButton: () => null, tabBarItemStyle: { display: 'none' } } : { href: null }} />
       </Tabs>
     </>
   );

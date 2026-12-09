@@ -57,3 +57,21 @@ describe('tab layout', () => {
     expect(screen).toHavePathname('/news');
   });
 });
+
+describe('tab layout in production', () => {
+  it('registers exactly Alerts, Home and Menu when not a dev build', async () => {
+    const g = globalThis as { __DEV__?: boolean };
+    const before = g.__DEV__;
+    g.__DEV__ = false;
+    try {
+      await renderRouter(routes);
+      await screen.findByText('Alerts');
+      expect(screen.getByRole('button', { name: 'Home' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Menu' })).toBeTruthy();
+      expect(screen.queryByText('dev')).toBeNull();
+      expect(screen.queryByRole('button', { name: /dev/i })).toBeNull();
+    } finally {
+      g.__DEV__ = before;
+    }
+  });
+});

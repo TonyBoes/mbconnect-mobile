@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Freshness } from '../domain/alerts';
 import { safeHttpsUrl, type CalendarEvent } from '../domain/calendar';
@@ -7,6 +7,7 @@ import { deviceTimeZone, formatEventWhen, spanOf } from '../domain/calendarForma
 import { NewsBody } from '../news/NewsBody';
 import { spacing } from '../theme';
 import { Button, Card, Chip, FreshnessNotice, LinkButton, Photo, Text } from '../ui';
+import { openSafeUrl } from '../html/openUrl';
 
 /** One event: image, title, category and when, place, summary, details, and its buttons. */
 export function CalendarDetail({ event, meetingAvailable, onMeeting }: { event: CalendarEvent; meetingAvailable: boolean; onMeeting: () => void }) {
@@ -29,8 +30,8 @@ export function CalendarDetail({ event, meetingAvailable, onMeeting }: { event: 
         ) : null}
         <Text>{event.summary}</Text>
         {event.details ? <NewsBody source={event.details} /> : null}
-        {register ? <LinkButton label="Register" icon="open-outline" onPress={() => void Linking.openURL(register)} /> : null}
-        {more ? <LinkButton label="More info" icon="open-outline" onPress={() => void Linking.openURL(more)} /> : null}
+        {register ? <LinkButton label="Register" icon="open-outline" onPress={() => void openSafeUrl(register)} /> : null}
+        {more ? <LinkButton label="More info" icon="open-outline" onPress={() => void openSafeUrl(more)} /> : null}
         {event.category === 'Annual Meeting' && meetingAvailable ? <Button label="Annual Meeting" onPress={onMeeting} /> : null}
       </View>
     </Card>

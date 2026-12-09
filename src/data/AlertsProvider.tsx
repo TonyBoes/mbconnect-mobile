@@ -51,17 +51,18 @@ export function useAlerts(): AlertsView {
   const controller = useContext(AlertsContext);
   if (!controller) throw new Error('useAlerts needs an AlertsProvider');
   const state = useSyncExternalStore(controller.subscribe, controller.getState);
-  const year = useAppMode().flags.year ?? initFlags.year!;
+  const { ready, flags } = useAppMode();
+  const year = flags.year ?? initFlags.year!;
   return useMemo(() => {
     const listed = listedAlerts(state.alerts, year);
     const result = freshnessOf(state.sync, listed.length > 0);
-    const waiting = !state.seenLoaded || (result === 'unavailable' && !state.graceElapsed);
+    const waiting = !ready || !state.seenLoaded || (result === 'unavailable' && !state.graceElapsed);
     return {
       listed,
-      unread: state.seenLoaded ? countUnread(listed, new Set(state.seen)) : 0,
+      unread: ready && state.seenLoaded ? countUnread(listed, new Set(state.seen)) : 0,
       freshness: waiting ? 'checking' : result,
       syncedAt: state.sync.lastSyncedAt,
       markAllRead: () => void controller.markSeen(listed),
     };
-  }, [state, year, controller]);
+  }, [state, year, ready, controller]);
 }

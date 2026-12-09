@@ -1,11 +1,12 @@
 import React from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Alert } from '../domain/alerts';
 import { isSafeUrl } from '../html/parseHtml';
 import { HtmlContent } from '../html/HtmlContent';
 import { spacing, useTheme } from '../theme';
 import { Card, Icon, LinkButton, Photo, Text } from '../ui';
+import { openSafeUrl } from '../html/openUrl';
 
 const tones = ['success', 'warning', 'danger'] as const;
 
@@ -26,7 +27,7 @@ export function AlertCard({ alert }: { alert: Alert }) {
         </View>
         <HtmlContent html={alert.content} />
         {alert.webLink && isSafeUrl(alert.webLink) ? (
-          <LinkButton label={alert.webLabel || 'Open link'} icon="open-outline" onPress={() => void Linking.openURL(alert.webLink!)} />
+          <LinkButton label={alert.webLabel || 'Open link'} icon="open-outline" onPress={() => void openSafeUrl(alert.webLink)} />
         ) : null}
         {alert.pdfLink ? (
           <View style={{ gap: spacing.xs }}>

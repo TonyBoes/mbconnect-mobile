@@ -1,5 +1,6 @@
-import { Alert, Linking, Platform } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
+import { openSafeUrl } from '../html/openUrl';
 import type { Flags } from '../data/flags';
 import { APP_VERSION_CODE } from './version';
 
@@ -25,7 +26,7 @@ export function askToUpdate(): Promise<boolean> {
 }
 
 const openStore = async (url: string) => {
-  await Linking.openURL(url);
+  await openSafeUrl(url, { httpsOnly: true });
 };
 
 /** Plain-digit strings and non-negative whole numbers (Firestore may store either) count; anything else never prompts. */

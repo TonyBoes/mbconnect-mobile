@@ -54,19 +54,39 @@ export function createNewsController(deps: { source: NewsSource; cache: ContentC
   function listen(query: NewsQuery, onData: (s: NewsSnapshot) => void, onFail: (e: { code?: string }) => void): () => void {
     let unsubscribe: (() => void) | null = null;
     let closed = false;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
     const attach = (attempt: number) => {
       const bound = newsBound(now(), attempt)!;
-      unsubscribe = deps.source.listen(query, bound, onData, (e) => {
-        unsubscribe?.();
-        unsubscribe = null;
+      let attaching = true;
+      let early: { code?: string } | null = null;
+      const handle = (e: { code?: string }) => {
         if (closed) return;
         if (e.code === 'permission-denied' && newsBound(now(), attempt + 1) !== null) attach(attempt + 1);
         else onFail(e);
+      };
+      const mine = deps.source.listen(query, bound, onData, (e) => {
+        if (attaching) {
+          // The source failed before handing back its unsubscribe: remember, and handle it once the handle is ours.
+          early = e;
+          return;
+        }
+        unsubscribe?.();
+        unsubscribe = null;
+        handle(e);
       });
+      attaching = false;
+      unsubscribe = mine;
+      if (early) {
+        mine();
+        unsubscribe = null;
+        const e: { code?: string } = early;
+        retryTimer = setTimeout(() => handle(e), 0); // never inside the source's own call
+      }
     };
     attach(0);
     return () => {
       closed = true;
+      if (retryTimer) clearTimeout(retryTimer);
       unsubscribe?.();
     };
   }
@@ -77,6 +97,7 @@ export function createNewsController(deps: { source: NewsSource; cache: ContentC
   const watches = new Set<{ w: Watch; close: (() => void) | null }>();
   let timer: ReturnType<typeof setInterval> | null = null;
   let running = false;
+  let epoch = 0; // bumped by every halt, so a start() that was waiting on the cache can tell it was stopped
 
   const openAll = () => {
     for (const entry of watches) {
@@ -105,6 +126,7 @@ export function createNewsController(deps: { source: NewsSource; cache: ContentC
     timer = setInterval(openAll, REATTACH_INTERVAL_MS);
   }
   function halt() {
+    epoch++;
     running = false;
     if (timer) clearInterval(timer);
     timer = null;
@@ -114,6 +136,7 @@ export function createNewsController(deps: { source: NewsSource; cache: ContentC
   let graceTimer: ReturnType<typeof setTimeout> | null = null;
   let recent: NewsSnapshot | null = null;
   let pinned: NewsSnapshot | null = null;
+  let pinnedFailed = false;
   function merge() {
     if (!recent || !pinned) return;
     const items = mergeNews(recent.items, pinned.items, now());
@@ -123,7 +146,8 @@ export function createNewsController(deps: { source: NewsSource; cache: ContentC
       set({ sync: { fromCache: true, lastSyncedAt: state.sync.lastSyncedAt }, items: state.sync.lastSyncedAt === null ? items : state.items });
       return;
     }
-    void deps.cache.set(NEWS_KEY, items);
+    // With pinned failing, `items` lacks the pinned stories: keep the cached list that has them.
+    if (!pinnedFailed) void deps.cache.set(NEWS_KEY, items);
     if (graceTimer) clearTimeout(graceTimer);
     set({ items, sync: { fromCache: false, lastSyncedAt: now() }, graceElapsed: true });
   }
@@ -136,9 +160,10 @@ export function createNewsController(deps: { source: NewsSource; cache: ContentC
   });
   add({
     open: () =>
-      listen({ kind: 'pinned' }, (s) => ((pinned = s), merge()), () => {
+      listen({ kind: 'pinned' }, (s) => ((pinned = s), (pinnedFailed = false), merge()), () => {
         // Pinned needs its own index; if it fails, recent news must still show.
-        pinned = { items: [], fromCache: false };
+        pinned ??= { items: [], fromCache: false };
+        pinnedFailed = true;
         merge();
       }),
   });
@@ -165,12 +190,14 @@ export function createNewsController(deps: { source: NewsSource; cache: ContentC
       return () => void listeners.delete(listener);
     },
     async start() {
+      const startedAt = epoch;
       graceTimer = setTimeout(() => set({ graceElapsed: true }), deps.graceMs ?? NEWS_GRACE_MS);
       const [items, categories] = await Promise.all([deps.cache.get<NewsItem[]>(NEWS_KEY), deps.cache.get<NewsCategory[]>(CATEGORIES_KEY)]);
       set({
         ...(items ? { items: mergeNews(items.value, [], now()), sync: { fromCache: true, lastSyncedAt: items.fetchedAt } } : {}),
         ...(categories ? { categories: categories.value } : {}),
       });
+      if (epoch !== startedAt || running) return; // stopped or paused (or resumed) while the cache was read
       run();
     },
     /**

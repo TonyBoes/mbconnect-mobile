@@ -163,3 +163,60 @@ describe('news controller', () => {
     });
   });
 });
+
+describe('news controller lifecycle races', () => {
+  it('stop() while start() reads the cache opens no listeners and no interval', async () => {
+    const t = setup();
+    const started = t.controller.start();
+    t.controller.stop();
+    await started;
+    expect(t.live).toHaveLength(0);
+    jest.advanceTimersByTime(REATTACH_INTERVAL_MS * 2);
+    expect(t.live).toHaveLength(0);
+  });
+
+  it('pause() while start() reads the cache opens no listeners', async () => {
+    const t = setup();
+    const started = t.controller.start();
+    t.controller.pause();
+    await started;
+    expect(t.live).toHaveLength(0);
+    t.controller.resume();
+    expect(t.open('recent')).toHaveLength(1);
+  });
+
+  it('a pinned failure keeps the cached pinned items', async () => {
+    const t = setup();
+    await t.controller.start();
+    const now = t.now.t;
+    t.open('recent')[0].data({ items: [n('r', now - 1000)], fromCache: false });
+    t.open('pinned')[0].data({ items: [n('p', now - 2000, { pinned: true })], fromCache: false });
+    t.open('pinned')[0].error({ code: 'failed-precondition' });
+    const next = setup({ cache: t.cacheStore });
+    await next.controller.start();
+    expect(next.controller.getState().items.map((i) => i.id)).toEqual(['p', 'r']);
+  });
+
+  it('a listener that errors synchronously releases its handle and retries later, not inside the call', async () => {
+    const t = setup();
+    let released = 0;
+    const recentBounds: number[] = [];
+    const source: NewsSource = {
+      listen(q, bound, _d, onError) {
+        if (q.kind === 'recent') {
+          recentBounds.push(bound);
+          if (recentBounds.length === 1) onError({ code: 'permission-denied' });
+        }
+        return () => void released++;
+      },
+      listenCategories: () => () => {},
+    };
+    const controller = createNewsController({ source, cache: createContentCache(store(), () => t.now.t), now: () => t.now.t, graceMs: 5000 });
+    await controller.start();
+    expect(recentBounds).toHaveLength(1);
+    expect(released).toBeGreaterThanOrEqual(1);
+    jest.advanceTimersByTime(1);
+    expect(recentBounds).toHaveLength(2);
+    controller.stop();
+  });
+});
