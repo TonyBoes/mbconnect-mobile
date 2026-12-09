@@ -3,7 +3,7 @@ import { TextInput, View } from 'react-native';
 
 import { scheduleData } from '../data/schedule';
 import { AM_SESSIONS, PC_SESSIONS, searchSchedule, sessionDate, sessionRows, sessionTitle, type ScheduleItem } from '../domain/schedule';
-import { hairline, minTouch, radii, spacing, type, useTheme } from '../theme';
+import { hairline, inputText, minTouch, radii, spacing, useTheme } from '../theme';
 import { Banner, Card, Chip, Icon, ListRow, Text } from '../ui';
 
 // Provisional program date, from the bundled 2026 program.
@@ -71,7 +71,7 @@ function SearchView() {
           onChangeText={setQuery}
           autoCorrect={false}
           returnKeyType="search"
-          style={{ flex: 1, minHeight: minTouch, color: colors.text, fontSize: type.body.fontSize * Math.min(fontScale, 1.5) }}
+          style={{ flex: 1, minHeight: minTouch, color: colors.text, ...inputText(fontScale, 1.5) }}
         />
       </View>
       {results.map((it, i) => (

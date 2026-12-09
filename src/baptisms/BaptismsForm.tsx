@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Pressable, TextInput, View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 
 import { BAPTISM_EMAIL, buildBaptismEmailUrl } from '../domain/baptismSend';
 import { openSafeUrl } from '../html/openUrl';
 import { baptismYear, countError, formatUpdateDate, isCountValid, isNameValid, needsConfirm, NAME_MAX, totalsSentence, type Totals } from '../domain/baptisms';
-import { hairline, minTouch, radii, spacing, type, useTheme } from '../theme';
-import { Button, Card, Icon, Text } from '../ui';
+import { radii, spacing, useTheme } from '../theme';
+import { Button, Card, Checkbox, Icon, Text, TextField } from '../ui';
+import { ChurchBox } from './ChurchBox';
 import { ChurchPicker, type ChurchInfo, type ChurchList } from './ChurchPicker';
 
 export type LoadTotals = (orgId: string, year: number) => Promise<Totals | null>;
@@ -19,59 +20,6 @@ export interface BaptismInput {
 export type BaptismSend = (input: BaptismInput) => Promise<void>;
 const SENT_MESSAGE = 'Thank you! Your update has been received.';
 type TotalsState = { status: 'none' } | { status: 'loading' } | { status: 'error' } | { status: 'ready'; totals: Totals | null };
-
-function Input({ label, value, onChange, max, numeric, error }: { label: string; value: string; onChange: (v: string) => void; max?: number; numeric?: boolean; error?: string | null }) {
-  const { colors, fontScale } = useTheme();
-  return (
-    <View style={{ gap: spacing.xs }}>
-      <Text v="footnote" c="textSecondary">{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={onChange}
-        maxLength={max}
-        keyboardType={numeric ? 'number-pad' : 'default'}
-        autoCapitalize={numeric ? 'none' : 'words'}
-        autoCorrect={false}
-        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: error ? colors.danger.text : colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, fontSize: type.body.fontSize * fontScale }}
-      />
-      {error ? <Text v="footnote" c="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">{error}</Text> : null}
-    </View>
-  );
-}
-
-function ChurchBox({ church, onOpen }: { church: ChurchInfo | null; onOpen: () => void }) {
-  const { colors } = useTheme();
-  if (!church) {
-    return (
-      <Pressable accessibilityRole="button" onPress={onOpen} style={{ minHeight: minTouch, justifyContent: 'center', borderWidth: hairline, borderColor: colors.border, borderStyle: 'dashed', borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s }}>
-        <Text c="primary" align="center">Tap to provide church information</Text>
-      </Pressable>
-    );
-  }
-  return (
-    <View style={{ gap: spacing.m }}>
-      <View>
-        <Text v="footnote" c="textSecondary">Church name</Text>
-        <Text v="headline">{church.name}</Text>
-      </View>
-      <View>
-        <Text v="footnote" c="textSecondary">City</Text>
-        <Text v="headline">{church.city}</Text>
-      </View>
-      <Button label="Change" accessibilityLabel="Change church" onPress={onOpen} />
-    </View>
-  );
-}
-
-function Checkbox({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked }} onPress={() => onChange(!checked)} style={{ minHeight: minTouch, flexDirection: 'row', alignItems: 'center', gap: spacing.m }}>
-      <Icon name={checked ? 'checkbox' : 'square-outline'} c={checked ? 'primary' : 'textSecondary'} />
-      <Text style={{ flex: 1 }}>{label}</Text>
-    </Pressable>
-  );
-}
 
 /** "Share your baptisms": church box (popup picks the church), totals for a listed church, name and count. */
 export function BaptismsForm({ churches, loadTotals, send, now = Date.now, onDone }: { churches: ChurchList; loadTotals: LoadTotals; send: BaptismSend; now?: () => number; onDone?: () => void }) {
@@ -169,8 +117,8 @@ export function BaptismsForm({ churches, loadTotals, send, now = Date.now, onDon
 
       <Card style={{ gap: spacing.m }}>
         <Text v="title" accessibilityRole="header">Your update</Text>
-        <Input label="Your name" value={name} onChange={setName} max={NAME_MAX} />
-        <Input label="Baptism Amount" value={count} onChange={setCount} numeric error={countError(count)} />
+        <TextField label="Your name" value={name} onChange={setName} max={NAME_MAX} />
+        <TextField label="Baptism Amount" value={count} onChange={setCount} numeric error={countError(count)} />
         <Text v="footnote" c="textSecondary">Only include baptisms since your church&apos;s last update.</Text>
         {recent && last ? <Checkbox label="These baptisms are new." checked={confirmed} onChange={setConfirmed} /> : null}
         {failure ? <Text c="danger" accessibilityRole="alert">{failure}</Text> : null}

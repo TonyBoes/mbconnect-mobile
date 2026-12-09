@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Colors, hairline, minTouch, sizes, spacing, type } from '../theme';
+import { Colors, familyFor, hairline, minTouch, sizes, spacing, type } from '../theme';
 import { Icon, IconName } from './Icon';
 import { Text } from './Text';
 
@@ -29,6 +29,7 @@ export function tabBarScreenOptions(colors: Colors, bottomInset = 0) {
       minWidth: sizes.badge,
       height: sizes.badge,
       borderRadius: sizes.badge,
+      fontFamily: familyFor(type.caption.fontWeight),
       fontSize: type.caption.fontSize,
       lineHeight: sizes.badge,
     },

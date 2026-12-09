@@ -60,7 +60,7 @@ details.done li{margin:4px 0;color:var(--mute);font-size:15px}
 <body>
 <div class="wrap">
 <h1>MBC app: open questions</h1>
-<p class="sub">Updated <span id="upd">2026-12-09, night</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
+<p class="sub">Updated <span id="upd">2026-12-09, late</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
 
 <section class="links" aria-label="Local links">
 <h2>Open the local versions</h2>
@@ -95,27 +95,22 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
-{id:'Q16',tab:'blocking',title:'Merge MB Baptisms into main?',holds:'starting Passport on a clean main',
- body:'Built and reviewed on feature/mb-baptisms: invisible anonymous sign-in, the church search (all 1,690 churches, kept on the phone for 24 hours), the form with this year\u2019s totals and the recent-update warning, sending with today\u2019s retry protection and 10-minute wait, and the thank-you screen with the email button. Tested against the local database with the real security rules; 547 tests pass. Two reviews: the one must-fix (a retry could count twice) and every should-fix are fixed. This branch also contains the two design fixes, so yes here answers Q15 too.',
- rec:'Yes, merge (with Q15).',links:[['MB Baptisms in your browser','http://100.83.0.115:8348/baptisms']]},
+{id:'Q20',tab:'blocking',title:'Merge the font fix into main?',holds:'nothing urgent; keeps main matching what you see',
+ body:'Roboto now ships with the app (regular, medium, bold, plus italics), so every phone and browser shows the same font, typed text and the alert badge included. Text weights follow today\u2019s app (details in Q19). The branch is built on Passport, so merging it also merges Passport (Q18). 782 tests and the 14 database tests pass; the review\u2019s must-fix and should-fixes are fixed.',
+ rec:'Yes, merge (with Q18). Q19 adjustments, if any, can follow as a small change.',links:[['App in your browser','http://100.83.0.115:8348/']]},
 
-{id:'Q15',tab:'blocking',title:'Merge the two design fixes into main?',holds:'nothing urgent; keeps main matching what you see',
- body:'Meeting Home tiles switch to one full-width column at large text, so labels stay inside their tiles. Sponsors show each logo large in a white box above the description. Look at them in the browser with the buttons below. The sample data is switched to meeting mode for now, so Home shows the meeting layout; ?fs=2 at the end of any address shows 200% text.',
- rec:'Yes, merge.',links:[['Sponsors in your browser','http://100.83.0.115:8348/sponsors'],['Meeting Home at 200% text','http://100.83.0.115:8348/?fs=2']]},
+{id:'Q18',tab:'blocking',title:'Merge Passport into main?',holds:'starting the font fix on a clean main',
+ body:'Built and reviewed on feature/passport: the Scavenger Hunts tile on the meeting Home, hunt list, sign-up with the church search and the required sharing tick, hunt and booth pages, checking off booths by camera or typed code with today\u2019s seven result messages, the completion screen with the 6-character code and the prize-desk QR code (decoded and checked), and offline progress that syncs when the connection returns. 760 tests plus 14 tests against the local database with the real security rules pass (database tests run twice). Two reviews: no must-fix; every should-fix fixed. In your browser, booth codes to type are in screenshots/booth-codes.csv in the repo folder; the camera only works on a phone.',
+ rec:'Yes, merge.',links:[['Scavenger Hunts in your browser','http://100.83.0.115:8348/passport']]},
 
-{id:'Q14',tab:'blocking',title:'Approve two packages for Passport: expo-camera and qrcode-generator',holds:'Passport booth scanning and the completion code (MB Baptisms and the rest of Passport go ahead meanwhile)',
- body:'Passport scans booth QR codes and, once a hunt is complete, shows a QR code for the prize desk. expo-camera is Expo\u2019s own camera package (runs in Expo Go) and replaces today\u2019s ML Kit scanner. qrcode-generator is a small pure-JavaScript library with no dependencies that turns the completion text into a QR pattern, which the app draws itself; today\u2019s app uses the similar qrcode library. Typing a booth code by hand works without either.',
- opts:['Approve both.','Approve expo-camera only: completion shows the 6-character code and no QR (the prize desk types the code).','Neither for now: booth codes typed by hand, completion code only.'],
- rec:'Option 1, approve both.',links:[]},
+{id:'Q19',tab:'upcoming',title:'Do the fonts and weights look like today\u2019s app now?',holds:'nothing; tells me which text styles still need a different weight',
+ body:'The app now ships Roboto itself, so your Mac shows the right font. Each text style uses the weight of the matching element in today\u2019s app. Where today\u2019s app asks for semibold or bold, it only has medium loaded, so the browser fakes the bold; I used a real bold there. A few defaults (screen titles, buttons, chips, tab labels) come from Ionic and I couldn\u2019t confirm them from its source. Reload the app and compare with the live app on your phone.',
+ rec:'Tell me any text that looks heavier or lighter than today (for example \u201cscreen titles too bold\u201d), and I\u2019ll adjust that style only.',links:[['Home','http://100.83.0.115:8348/'],['News','http://100.83.0.115:8348/news'],['Calendar','http://100.83.0.115:8348/calendar']]},
 
-{id:'Q4',tab:'upcoming',title:'Check the app in Expo Go',holds:'nothing; finds phone-only problems early',
+{id:'Q4',tab:'on-hold',title:'Check the app in Expo Go',holds:'nothing; finds phone-only problems early',
  body:'Things only a phone can show: times in Central Time, Reduce Motion stopping the meeting carousel, large text, leaving the app and coming back; and now a PDF opening (Documents or Maps), a video, an audio talk and the livestream playing, with the silent switch on.',
  rec:'Until Expo Go works, open the web build in any browser for a general look (phone-only behaviour won\u2019t show there). Narrow the window or use the browser\u2019s phone view. When Expo Go works: the address below.',links:[['Open the app in your browser','http://100.83.0.115:8348/']],
  cmd:'exp://100.83.0.115:8348'},
-
-{id:'Q6',tab:'upcoming',title:'Ship date for 27.0.0 and when to raise the update prompt',holds:'nothing until release',
- body:'Settled: same store listings, no shipping during a hunt, Passport progress on the old app may be lost. Still open: the date, and the date to raise flags/current to 270000. That must wait until 27.0.0 is live in both stores, or 26.x users get told to install something they can’t download.',
- rec:'Target: before the end of December 2026 (your answer). I\u2019ll flag it if the remaining work puts that at risk.',links:[]},
 
 {id:'Q8',tab:'on-hold',title:'Allow docs.swmansion.com (optional)',holds:'nothing now',
  body:'Blocked once while building the drawer: documentation for the animation and gesture libraries. Not needed so far.',
@@ -138,6 +133,12 @@ const Q=[
  rec:'Keep them bundled.',links:[]}
 ];
 const DONE=[
+ '2026-12-09 Q17: the sharing tick is required in booth-sharing hunts; sample text fixed',
+ '2026-12-09 Q6: removed: shipping, store builds and the update prompt are yours; I only write the code',
+ '2026-12-09 Q4: checking the app in Expo Go is on hold',
+ '2026-12-09 Q16: merge MB Baptisms: yes, merged (works in your browser after the emulator address fix)',
+ '2026-12-09 Q15: merge the design fixes: yes, merged with Q16',
+ '2026-12-09 Q14: expo-camera and qrcode-generator approved for Passport',
  '2026-12-09 Q13: merge Documents, Maps and Media: yes, merged',
  '2026-12-09 Q1: sign-in: keep invisible anonymous sign-in for Passport and Baptisms',
  '2026-12-09 Q2: top links: the app preview and the emulator console, as they are',

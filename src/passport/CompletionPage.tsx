@@ -1,0 +1,69 @@
+import React, { useEffect, useState } from 'react';
+import { Image, View } from 'react-native';
+
+import { completionCode, completionPayload, viewOf, type PassportLocalState } from '../domain/passport';
+import { sizes, spacing } from '../theme';
+import { Button, Card, Icon, Text } from '../ui';
+import { QrCode } from './QrCode';
+
+export interface CompletionPageProps {
+  huntId: string;
+  state: PassportLocalState;
+  /** False until the saved record has been read: nothing shows and nothing redirects before then. */
+  loaded: boolean;
+  /** Called once when the run is missing or not complete: the screen sends the attendee back to the hunt. */
+  onRedirect: () => void;
+  onBackToHunt: () => void;
+  now?: Date;
+}
+
+/** The prize-desk screen for a finished hunt: who, what they won, the code, and where to take it. */
+export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt, now = new Date() }: CompletionPageProps) {
+  const view = viewOf(state, huntId, now);
+  const complete = !!view?.isComplete;
+  const [imageFailed, setImageFailed] = useState(false);
+  useEffect(() => {
+    if (loaded && !complete) onRedirect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- redirect once the record is known to lack a finished run
+  }, [loaded, complete]);
+  if (!loaded) return <Text c="textSecondary">Loading…</Text>;
+  if (!view || !complete) {
+    return (
+      <Card style={{ gap: spacing.s }}>
+        <Text v="title" accessibilityRole="header">Completion Not Found</Text>
+        <Text>{"We can't find a finished run for this hunt on your device."}</Text>
+        <Button label="Back to hunt" onPress={onBackToHunt} />
+      </Card>
+    );
+  }
+  const { hunt, tiers } = view;
+  // The tier latched when the run finished (the one the QR carries), not the one today's booth list would give.
+  const tier = tiers.find((t) => t.name === state.hunts[huntId]?.tier) ?? null;
+  const code = completionCode(state, huntId);
+  const payload = completionPayload(state, huntId);
+  return (
+    <Card style={{ gap: spacing.m, alignItems: 'center' }}>
+      {hunt.image && !imageFailed ? (
+        <Image accessibilityIgnoresInvertColors accessibilityLabel={hunt.name} source={{ uri: hunt.image }} onError={() => setImageFailed(true)} style={sizes.huntImage} resizeMode="contain" />
+      ) : null}
+      <Icon name="trophy-outline" size="xl" c="success" />
+      <Text v="title" align="center" accessibilityRole="header">{"You've completed the hunt!"}</Text>
+      <View style={{ gap: spacing.xs, alignItems: 'center' }}>
+        <Text v="headline" align="center">{hunt.name}</Text>
+        {state.attendee ? <Text align="center">{state.attendee.name}</Text> : null}
+      </View>
+      {tier ? (
+        <View style={{ gap: spacing.xs, alignItems: 'center' }}>
+          <Text v="headline" align="center">{tier.name}</Text>
+          <Text align="center">{tier.prize}</Text>
+        </View>
+      ) : (
+        <Text align="center">{hunt.prizeDescription}</Text>
+      )}
+      {payload ? <QrCode payload={payload} /> : null}
+      {code ? <Text v="title" align="center">{`Code: ${code}`}</Text> : null}
+      <Text align="center">{`Take this screen to: ${hunt.redemptionLocation}`}</Text>
+      <Text c="textSecondary" align="center">Staff may check the code above.</Text>
+    </Card>
+  );
+}

@@ -31,7 +31,26 @@
         }
       ],
       "expo-video",
-      "expo-asset"
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "The camera is used to scan booth codes for the Booth Passport scavenger hunt.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-asset",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Roboto_400Regular.ttf",
+            "./assets/fonts/Roboto_400Regular_Italic.ttf",
+            "./assets/fonts/Roboto_500Medium.ttf",
+            "./assets/fonts/Roboto_700Bold.ttf",
+            "./assets/fonts/Roboto_700Bold_Italic.ttf"
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

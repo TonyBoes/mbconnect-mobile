@@ -10,6 +10,10 @@ import { NewsProvider } from '../data/NewsProvider';
 import { createContentCache, type KeyValueStore } from '../data/contentCache';
 import { initFlags, type Flags } from '../data/flags';
 import type { FlagsSource } from '../data/modeController';
+import { PassportProvider } from '../data/PassportProvider';
+import type { PassportSource } from '../data/passportController';
+import { createPassportStore } from '../data/passportStore';
+import { applyHunts, emptyState, PASSPORT_STORAGE_KEY, startRun, type Hunt, type PassportLocalState } from '../domain/passport';
 import { ThemeProvider } from '../theme';
 
 const store = (): KeyValueStore => {
@@ -21,7 +25,10 @@ const store = (): KeyValueStore => {
   };
 };
 
-const renderHome = async (cache = createContentCache(store()), fontScale?: number) => {
+const renderHome = async (cache = createContentCache(store()), fontScale?: number, saved?: PassportLocalState) => {
+  const kv = store();
+  if (saved) await kv.setItem(PASSPORT_STORAGE_KEY, JSON.stringify(saved));
+  const passportSource: PassportSource = { fetchBooths: async () => [], watchHunts: () => () => {}, watchBooths: () => () => {}, ensureSignedIn: async () => 'u1', write: async () => {} };
   let push: (f: Flags) => void = () => {};
   const source: FlagsSource = {
     subscribe(cb) {
@@ -36,7 +43,9 @@ const renderHome = async (cache = createContentCache(store()), fontScale?: numbe
           <AlertsProvider source={{ subscribe: () => () => {} }} seenStore={store()} cache={cache}>
             <NewsProvider source={{ listen: () => () => {}, listenCategories: () => () => {} }} cache={cache}>
               <MenuButtonsProvider source={{ fetch: async () => [] }} cache={cache}>
-                <HomeScreen />
+                <PassportProvider source={passportSource} store={createPassportStore(kv)}>
+                  <HomeScreen />
+                </PassportProvider>
               </MenuButtonsProvider>
             </NewsProvider>
           </AlertsProvider>
@@ -66,7 +75,7 @@ describe('Home by mode', () => {
     expect(screen.queryByText('Looking for more resources?')).toBeNull();
   });
 
-  it('leaves out Watch Live and MB Baptisms when their flags are off, and Scavenger Hunts always (no Passport data yet)', async () => {
+  it('leaves out Watch Live and MB Baptisms when their flags are off, and Scavenger Hunts when no hunt is listed or saved', async () => {
     const cache = createContentCache(store());
     await cache.set('flags', { ...initFlags, appMode: 'meeting' });
     await renderHome(cache);
@@ -88,5 +97,35 @@ describe('Home by mode', () => {
     expect((await rowSizes(1)).slice(0, 3)).toEqual([2, 2, 2]);
     await cleanup();
     expect((await rowSizes(2)).every((n) => n === 1)).toBe(true);
+  });
+
+  describe('Scavenger Hunts tile', () => {
+    const h: Hunt = { id: 'h1', name: 'Hunt', description: '', instructions: '', prizeDescription: '', redemptionLocation: '', active: true, sharingMode: 'internal', disclaimerInternal: '', disclaimerBooths: '' };
+    const labels = async (cache: ReturnType<typeof createContentCache>, saved?: PassportLocalState) => {
+      await renderHome(cache, undefined, saved);
+      const grid = within(await screen.findByTestId('home-tiles'));
+      return grid.getAllByRole('button').map((b) => within(b).getAllByText(/\w/).at(-1)!.props.children);
+    };
+    const meeting = async (extra: Partial<Flags> = {}) => {
+      const cache = createContentCache(store());
+      await cache.set('flags', { ...initFlags, appMode: 'meeting', ...extra });
+      return cache;
+    };
+
+    it('shows after Watch Live and before MB Baptisms when a hunt is listed', async () => {
+      const saved = applyHunts(emptyState(), [h], false);
+      expect(await labels(await meeting({ livestream: true, livestreamLink: 'https://example.org/live', baptismUpdates: true }), saved)).toEqual(
+        ['Watch Live', 'Scavenger Hunts', 'MB Baptisms', 'Schedule', 'Documents', 'Maps', 'Events', 'Speakers', 'Media', 'Sponsors'],
+      );
+    });
+
+    it('shows when only a saved run remains (the hunt was unpublished)', async () => {
+      const saved = startRun(applyHunts(emptyState(), [h], false), { huntId: 'h1', uid: 'u1', attendee: { name: 'P', email: 'p@x.org', churchName: 'C', churchCity: 'T' }, booths: [], shareConsent: false, now: new Date() });
+      expect(await labels(await meeting(), { ...saved, availableHunts: [] })).toContain('Scavenger Hunts');
+    });
+
+    it('is hidden with nothing listed or saved', async () => {
+      expect(await labels(await meeting())).not.toContain('Scavenger Hunts');
+    });
   });
 });

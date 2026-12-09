@@ -2,6 +2,19 @@
 
 One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
 
+### 2026-12-09 Passport consent required; distribution is the owner's
+
+- Why: in hunts that share details with booths, ticking the sharing box is required to join (owner, Q17), as both apps already do; the sample disclaimer is corrected. Shipping, store builds, dates and the update flag are the owner's, done manually and locally; agents only write code and don't track release timing (Q6 withdrawn). On-device checks in Expo Go are on hold (Q4).
+- Decided by: owner
+- Reversible: yes
+
+### 2026-12-09 Dependencies approved for Passport: `expo-camera`, `qrcode-generator`
+
+- Why: booth QR scanning (Expo's camera package, runs in Expo Go) and drawing the completion QR for the prize desk (small pure-JS library, no dependencies; the app draws the matrix itself). Typing a booth code works without either.
+- Instead of: ML Kit and the `qrcode` package (mbc-app).
+- Decided by: owner (Q14)
+- Reversible: yes
+
 ### 2026-12-09 Sign-in: keep invisible anonymous sign-in for Passport and MB Baptisms
 
 - Why: the rules accept Passport and baptism writes only with the writer's own uid; anonymous sign-in gives every attendee one with no sign-up, exactly as mbc-app does, and needs no dashboard work. Reading needs no sign-in. The uid is kept on the phone (Firebase Auth React Native persistence over the existing kv store), so restarts and updates keep progress; deleting the app loses it (accepted).

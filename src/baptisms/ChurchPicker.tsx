@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { CITY_MAX, NAME_MAX, normalizeChurchCity, normalizeChurchName, searchChurches, type Church } from '../domain/churches';
-import { hairline, layout, minTouch, radii, spacing, type, useTheme } from '../theme';
+import { hairline, layout, minTouch, inputText, radii, spacing, useTheme } from '../theme';
 import { Button, Card, Icon, ListRow, Text } from '../ui';
 
 /** What Confirm hands back. `orgId` is null for anything typed by hand, and is never shown. */
@@ -29,7 +29,7 @@ function Field({ label, value, onChange, max, multiline, autoFocus }: { label: s
         maxLength={max}
         multiline={multiline}
         autoCapitalize="words"
-        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, fontSize: type.body.fontSize * fontScale }}
+        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, ...inputText(fontScale) }}
       />
     </View>
   );
@@ -116,7 +116,7 @@ function Body({ churches, initial, onConfirm, onClose }: Omit<Props, 'visible'>)
                 autoFocus
                 autoCorrect={false}
                 returnKeyType="search"
-                style={{ flex: 1, minWidth: 0, minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, fontSize: type.body.fontSize * fontScale }}
+                style={{ flex: 1, minWidth: 0, minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, ...inputText(fontScale) }}
               />
             </View>
             <View style={{ height: Math.round(height * layout.listHeightFraction), flexShrink: 1, minHeight: layout.listMinHeight }}>

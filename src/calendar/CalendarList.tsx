@@ -31,7 +31,7 @@ function DateBlock({ start }: { start: number }) {
   const { month, day } = eventDateBlock(start);
   return (
     <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ minWidth: spacing.xxl + spacing.l, alignItems: 'center', paddingVertical: spacing.xs, borderRadius: radii.s, backgroundColor: colors.background }}>
-      <Text v="caption" c="textSecondary">{month}</Text>
+      <Text v="caption" c="textSecondary" style={{ fontWeight: '700' }}>{month}</Text>
       <Text v="title">{day}</Text>
     </View>
   );

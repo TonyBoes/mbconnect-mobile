@@ -67,10 +67,15 @@ export const hairline = 1;
 export const sizes = {
   icon: { s: 16, m: 20, l: 24, xl: 32 },
   thumb: 72,
+  qr: 280, // the completion QR's white square, quiet zone included
   logo: 64,
   badge: 20,
+  progress: 8,
   tileMin: 96,
   drawer: 320,
+  camera: 320, // the scanner's live view height
+  audioBar: 80, // the native audio controls strip at the foot of the player
+  huntImage: { width: 240, height: 140 }, // the hunt picture on the completion page
 } as const;
 // Dialog and list sizes, and how faded a disabled control is.
 export const layout = {
@@ -81,6 +86,8 @@ export const layout = {
 } as const;
 export const opacity = { disabled: 0.5, tileDisabled: 0.6 } as const;
 export const ratio = { wide: 16 / 9 } as const;
+// The QR code is black on white in both schemes: scanners need the contrast.
+export const qrColors = { dark: '#000000', light: '#FFFFFF' } as const;
 
 // Text-size rules (round 2).
 export const scaleCaps = {
@@ -89,14 +96,51 @@ export const scaleCaps = {
 } as const;
 export const unclampAbove = 1.3; // titles lose their line limit, rows stack
 
-export const fontFamily = 'Roboto';
+// Roboto is bundled (assets/fonts, loaded by FontGate). React Native picks a face by family name, so each weight
+// is its own family. Only 400/500/700 and 400/700 italic have files; anything from 600 up resolves to Bold.
+//
+// Weights as mbc-app. mbc-app loads Roboto 300/400/500 only (src/global.scss:12-16), so its 600/700 rules render as
+// a browser-faked bold of Medium (Chromium fakes bold when 600+ is asked of a face under 600). A faked bold is
+// visibly heavier than Medium and reads as bold, so every 600/700 becomes real Bold 700 (spec rule). Paths are
+// under mbc-app src/; "Ionic" = Ionic 8 default in ios mode (not in the snapshot; see research/05-current-look.md 1.3).
+//
+// variant / element        weight  mbc-app source
+// largeTitle (screen)       700    ion-title large, Ionic ios
+// title (section, card)     700    passport.page.scss:38 (600), calendar.page.scss:31,38 (700), body-text.component.scss:13 (600)
+// headline (row title,      700    home-base.scss:204 tile label (600), calendar.page.scss:52 (600), passport.page.scss:87 (600),
+//   tile label, header)            home-base.scss:116 unread banner (700), ion-title ios (600)
+// body, subhead, footnote   400    Ionic ion-item / ion-card-content default
+// caption (tab bar label)   500    ion-tab-button ios label (500)
+// Overrides at the element, by the same rule:
+// Button, LinkButton label  500    ion-button ios (500)
+// Chip unselected / selected 400/700  ion-chip default (400); _filter-chips.scss:16 selected (600)
+// Segment tab off / on      500/700   ion-segment-button; checked is bolder
+// Small news title          700    home-base.scss:241 (600); small news date 400 (no rule, Ionic default)
+// Calendar date-block month 700    calendar.page.scss:31
+// Bold runs in news body and HTML (**bold**, <strong>)  700   alerts/events .html <strong>, real Bold, not synthetic
+const families = { '400': 'Roboto_400Regular', '500': 'Roboto_500Medium', '700': 'Roboto_700Bold' } as const;
+const italicFamilies = { '400': 'Roboto_400Regular_Italic', '700': 'Roboto_700Bold_Italic' } as const;
+export type FontFamily = (typeof families)[keyof typeof families] | (typeof italicFamilies)[keyof typeof italicFamilies];
+// Italic has two faces: Bold Italic from 600 up, Regular Italic below.
+export function familyFor(weight: string | number | undefined, italic = false): FontFamily {
+  const w = weight === undefined ? 400 : weight === 'bold' ? 700 : Number(weight) || 400;
+  if (italic) return w >= 600 ? italicFamilies['700'] : italicFamilies['400'];
+  if (w <= 400) return families['400'];
+  if (w <= 500) return families['500'];
+  return families['700'];
+}
 export const type = {
   largeTitle: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
   title: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
-  headline: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
+  headline: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
   body: { fontSize: 16, lineHeight: 22, fontWeight: '400' },
   subhead: { fontSize: 15, lineHeight: 20, fontWeight: '400' },
   footnote: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
 } as const;
 export type TypeVariant = keyof typeof type;
+
+// Style for every TextInput: Roboto 400 at the body size, scaled by the phone's text size (optionally capped).
+export function inputText(fontScale: number, max = Infinity) {
+  return { fontFamily: familyFor('400'), fontSize: type.body.fontSize * Math.min(fontScale, max) };
+}
