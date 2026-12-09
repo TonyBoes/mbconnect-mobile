@@ -95,19 +95,10 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
-{id:'Q17',tab:'upcoming',title:'Passport: must people tick the sharing box to join a hunt that shares with booths?',holds:'nothing now; only the wording or one rule changes',
- body:'Today\u2019s app, and the new one, refuse to start a hunt in \u201cshare with booths\u201d mode until the box \u201cI agree to share my name, email and church with the booths I visit\u201d is ticked. But the sample disclaimer text in today\u2019s seed script says \u201cYou may still play without checking the box\u201d. One of them is wrong. The real disclaimer text comes from the dashboard, so this may only affect sample data.',
- opts:['Ticking is required (keep the rule; I fix the sample text).','Ticking is optional (people can play without sharing; booths just don\u2019t get their details).'],
- rec:'Option 1 unless you intended sharing to be optional; it matches what both apps do today.',links:[['The sign-up form in your browser','http://100.83.0.115:8348/passport']]},
-
-{id:'Q4',tab:'upcoming',title:'Check the app in Expo Go',holds:'nothing; finds phone-only problems early',
+{id:'Q4',tab:'on-hold',title:'Check the app in Expo Go',holds:'nothing; finds phone-only problems early',
  body:'Things only a phone can show: times in Central Time, Reduce Motion stopping the meeting carousel, large text, leaving the app and coming back; and now a PDF opening (Documents or Maps), a video, an audio talk and the livestream playing, with the silent switch on.',
  rec:'Until Expo Go works, open the web build in any browser for a general look (phone-only behaviour won\u2019t show there). Narrow the window or use the browser\u2019s phone view. When Expo Go works: the address below.',links:[['Open the app in your browser','http://100.83.0.115:8348/']],
  cmd:'exp://100.83.0.115:8348'},
-
-{id:'Q6',tab:'upcoming',title:'Ship date for 27.0.0 and when to raise the update prompt',holds:'nothing until release',
- body:'Settled: same store listings, no shipping during a hunt, Passport progress on the old app may be lost. Still open: the date, and the date to raise flags/current to 270000. That must wait until 27.0.0 is live in both stores, or 26.x users get told to install something they can’t download.',
- rec:'Target: before the end of December 2026 (your answer). I\u2019ll flag it if the remaining work puts that at risk.',links:[]},
 
 {id:'Q8',tab:'on-hold',title:'Allow docs.swmansion.com (optional)',holds:'nothing now',
  body:'Blocked once while building the drawer: documentation for the animation and gesture libraries. Not needed so far.',
@@ -130,6 +121,9 @@ const Q=[
  rec:'Keep them bundled.',links:[]}
 ];
 const DONE=[
+ '2026-12-09 Q17: the sharing tick is required in booth-sharing hunts; sample text fixed',
+ '2026-12-09 Q6: removed: shipping, store builds and the update prompt are yours; I only write the code',
+ '2026-12-09 Q4: checking the app in Expo Go is on hold',
  '2026-12-09 Q16: merge MB Baptisms: yes, merged (works in your browser after the emulator address fix)',
  '2026-12-09 Q15: merge the design fixes: yes, merged with Q16',
  '2026-12-09 Q14: expo-camera and qrcode-generator approved for Passport',

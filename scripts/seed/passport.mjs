@@ -40,7 +40,7 @@ const huntBanner = (name, id) => {
 const DISCLAIMER_INTERNAL =
   'By entering your name and email, you agree that the Missouri Baptist Convention may use this information to follow up with you about MBC ministries and events. Your information is kept by the MBC and is not shared with the individual booths or ministries participating in this passport.';
 const DISCLAIMER_BOOTHS =
-  'By entering your name and email and checking the box below, you agree that the Missouri Baptist Convention may use this information to follow up with you about MBC ministries and events, and may share your name and email with the specific booths or ministries you visit so they can follow up with you directly. You may still play without checking the box — your information will then be kept only by the MBC.';
+  'By entering your name and email and checking the box below, you agree that the Missouri Baptist Convention may use this information to follow up with you about MBC ministries and events, and may share your name and email with the specific booths or ministries you visit so they can follow up with you directly. Checking the box is required to join this hunt.';
 
 const HUNTS = {
   [INTERNAL_HUNT_ID]: {
