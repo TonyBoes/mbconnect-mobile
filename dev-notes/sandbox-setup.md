@@ -26,12 +26,13 @@ Balanced policy. Hosts this setup touches:
 
 | Host | Status | For |
 |---|---|---|
-| `deb.debian.org`, `dhi.io` | allowed by default | apt (Node, npm, OpenJDK) |
+| `deb.debian.org`, `dhi.io` | allowed by default | apt (Node, npm, OpenJDK, Chromium) |
 | `registry.npmjs.org` | allowed by default | npm/pnpm installs, `create-expo-app` templates |
 | `storage.googleapis.com` | allowed by default | `firebase setup:emulators:*` jar downloads (install only) |
 | `docs.expo.dev` | allowed for this sandbox | Expo docs (SDK / Expo Go version checks) |
 | `api.expo.dev` | allowed for this sandbox | Expo CLI API: SDK and package version data for `expo start` / `expo install` |
 | `firebase-public.firebaseio.com` | **blocked, leave it** | firebase-tools MOTD / remote config fetch |
+| Playwright browser CDN | not used | Debian `chromium` instead |
 | `exp.host` | not allowed | not needed so far; if anything asks for it, stop and report |
 
 `firebase-public.firebaseio.com` being blocked makes every `firebase` command print
@@ -165,9 +166,68 @@ curl -s -H 'expo-platform: ios' -H 'Accept: application/expo+json,application/js
 
 Expected: `"sdkVersion":"58.0.0"` and `"hostUri":"100.83.0.115:8348"`. `ss -ltn | grep :8348` shows `*:8348`.
 
-Phone path result (throwaway app in `/tmp`, 2026-12-08): see section 6.
+### Phone path (Tony's iPhone, 2026-12-08)
 
-## 5. Firebase emulators
+Expo Go on the iPhone reached `exp://100.83.0.115:8348` over Tailscale and got the SDK 58 manifest, then refused to open
+the project: "You need to be signed in to Expo Go and Expo CLI". On a **physical iOS device**, Expo Go requires Expo CLI
+and Expo Go to be signed in to the same Expo account (docs: `troubleshooting/expo-go-sign-in-required`). Expo CLI logs
+nothing about it; the error only shows on the device. Android devices, the Android Emulator and the iOS Simulator are
+exempt. This project uses no Expo account, so on-device testing (iPhone sign-in, or the iOS Simulator on the Mac) is
+**deferred** by Tony. Revisit when native testing is needed.
+
+## 5. Agent test toolchain (no device)
+
+The sandbox has no `/dev/kvm` and no `vmx`/`svm` CPU flags, so there's no Android emulator, and the iOS Simulator
+needs macOS. The agent tests without a device:
+
+| Layer | Tools | Proven 2026-12-08 (throwaway app, SDK 58) |
+|---|---|---|
+| Unit / component | `jest` + `jest-expo` preset + `@testing-library/react-native` | pass |
+| Web build in a browser | Metro web on 8348 + `playwright-core` driving Debian `chromium` | pass, light and dark screenshots, no page errors |
+| Firebase | `firebase` JS SDK + `@firebase/rules-unit-testing` against the emulators | pass: rules allow/deny, Auth sign-up, Storage upload |
+
+Native-only behaviour (keyboard, safe areas, gestures, fonts, deep links, push, camera, offline) still needs a device.
+
+### System packages
+
+```bash
+sudo apt-get install -y --no-install-recommends chromium fonts-noto-core
+chromium --headless --version
+```
+
+Expected: `Chromium 158...` or later. Use Debian's Chromium: Playwright's own browser download host isn't allowed.
+Use `playwright-core` (it ships no browser) with `executablePath: '/usr/bin/chromium'` and `args: ['--no-sandbox']`:
+Chromium's sandbox needs user namespaces the VM doesn't grant, and the VM is already the boundary.
+
+### Project packages (when the app exists; devDependencies)
+
+```bash
+npx expo install react-dom react-native-web @expo/metro-runtime
+npx expo install jest-expo jest @testing-library/react-native -- -D
+pnpm add -D playwright-core firebase @firebase/rules-unit-testing
+```
+
+Jest config: `"jest": { "preset": "jest-expo" }` in `package.json`. `expo install` picks SDK-matched versions via
+`api.expo.dev`. npm warned that `@parcel/watcher` has an install script not covered by `allowScripts`. Nothing failed.
+
+### Web build for the browser
+
+```bash
+BROWSER=none npx expo start --web --port 8348
+```
+
+Then point Playwright at `http://127.0.0.1:8348/`, using `colorScheme: 'light'` / `'dark'` and a phone-sized viewport
+(390x844). From Tony's browser it's `http://100.83.0.115:8348/`.
+
+### Firebase tests
+
+Start the emulators (section 6), then connect clients on loopback: Firestore `127.0.0.1:8349`, Auth
+`http://127.0.0.1:8350`, Storage `127.0.0.1:8355`, project id `demo-mbc`. `initializeTestEnvironment({ projectId:
+'demo-mbc', firestore: { host: '127.0.0.1', port: 8349, rules } })` loads rules for rules tests.
+
+**One heavy job at a time**: stop Metro before starting the emulators for a test run, and the reverse.
+
+## 6. Firebase emulators
 
 `firebase.json` holds the emulator block. Every emulator has `host: "0.0.0.0"`, and the key is `websocketPort`
 (lowercase s; `webSocketPort` is silently ignored).
@@ -210,7 +270,7 @@ kill -- -"$(cat /tmp/emulators.pid)"; sleep 3; for p in 8349 8350 8351 8352 8353
 
 Expected: `0`. Delete `firestore-debug.log` or leave it (gitignored).
 
-## 6. Results of the first run (2026-12-08)
+## 7. Results of the first run (2026-12-08)
 
 | Check | Result |
 |---|---|
@@ -220,4 +280,7 @@ Expected: `0`. Delete `firestore-debug.log` or leave it (gitignored).
 | Emulators on 8349–8355, `0.0.0.0`, demo id | pass |
 | Expo SDK for store Expo Go | 58 |
 | Metro on `*:8348` advertising `100.83.0.115:8348`, iOS and Android bundles build | pass |
-| Throwaway app opened in Expo Go on Tony's phone | PENDING |
+| Throwaway app in Expo Go on Tony's iPhone | reached Metro; blocked by Expo Go's iOS sign-in requirement; deferred |
+| Jest + RN Testing Library | pass |
+| Web build in headless Chromium (Playwright) | pass |
+| Firebase SDK + rules tests against emulators | pass |
