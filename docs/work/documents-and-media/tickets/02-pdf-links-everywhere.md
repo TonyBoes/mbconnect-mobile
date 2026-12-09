@@ -10,3 +10,4 @@ Behaviour 7: news stories with `linkType: 'pdf'` (Current cards, category rows, 
 ## Test seam
 Jest screen tests with the opener mocked.
 ## Notes
+- 60d3113. Verified by coordinator: 398 tests, typecheck, lint clean. News/alert/menu PDFs pass no revision (cache key = URL). Tile's disabled/note props now unused (left).
