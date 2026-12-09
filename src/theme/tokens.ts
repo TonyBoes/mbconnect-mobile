@@ -8,7 +8,7 @@ export type Colors = {
   text: string;
   textSecondary: string;
   border: string; // hairlines and dividers (decorative)
-  inputBorder: string; // the edge of a text field or search box: >= 3:1 on page and surface
+  controlBorder: string; // the edge of a text field, search box or bordered control (outlined button, church box, plain chip): >= 3:1 on page and surface
   brandNavy: string;
   onBrand: string;
   cream: string;
@@ -29,7 +29,7 @@ export const light: Colors = {
   text: '#1a1a1a',
   textSecondary: '#566f84',
   border: '#d9dde3',
-  inputBorder: '#7b838c',
+  controlBorder: '#7b838c',
   brandNavy: '#13314d',
   onBrand: '#ffffff',
   cream: '#f1e6d4',
@@ -51,7 +51,7 @@ export const dark: Colors = {
   text: '#f2f2f2',
   textSecondary: '#93a9bb',
   border: '#38383a',
-  inputBorder: '#7a7a80',
+  controlBorder: '#7a7a80',
   brandNavy: '#33608a',
   onBrand: '#ffffff',
   cream: '#f1e6d4',

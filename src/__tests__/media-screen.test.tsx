@@ -165,4 +165,17 @@ describe('Media screen with a long archive', () => {
     expect(titles().length).toBeGreaterThan(0);
     expect(titles().length).toBeLessThan(60);
   });
+
+  it('shows the last talks when the list is scrolled down', async () => {
+    await open(async () => Array.from({ length: 500 }, (_, i) => item(`Talk ${i}`, 2024, { priority: i })));
+    await screen.findByText('Talk 0');
+    expect(screen.queryByText('Talk 499')).toBeNull();
+    const list = screen.getByTestId('screen-list');
+    const layout = { width: 390, height: 800 };
+    await fireEvent(list, 'layout', { nativeEvent: { layout } });
+    await fireEvent(list, 'contentSizeChange', 390, 90000);
+    await fireEvent.scroll(list, { nativeEvent: { contentOffset: { x: 0, y: 89200 }, contentSize: { width: 390, height: 90000 }, layoutMeasurement: layout } });
+    expect(await screen.findByText('Talk 499')).toBeTruthy();
+    expect(titles().length).toBeLessThan(60);
+  });
 });

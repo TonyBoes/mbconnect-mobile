@@ -16,7 +16,8 @@ export default function CalendarScreen() {
     return () => clearInterval(t);
   }, []);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const open = React.useCallback((id: string) => router.push(`/calendar/${encodeURIComponent(id)}`), [router]);
   return (
-    <CalendarFeed onBack={back} onSegment={setSegment} events={events} segment={segment} category={category} onCategory={setCategory} freshness={freshness} syncedAt={syncedAt} nowMs={nowMs} onOpen={(id) => router.push(`/calendar/${encodeURIComponent(id)}`)} />
+    <CalendarFeed onBack={back} onSegment={setSegment} events={events} segment={segment} category={category} onCategory={setCategory} freshness={freshness} syncedAt={syncedAt} nowMs={nowMs} onOpen={open} />
   );
 }

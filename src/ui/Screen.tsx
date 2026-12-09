@@ -33,11 +33,15 @@ export function Screen<T = never>({ title, large, onBack, backLabel, children, p
       {headerExtra}
       {list ? (
         <FlatList
+          testID="screen-list"
           style={{ flex: 1 }}
           contentContainerStyle={{ padding: padded ? spacing.l : 0, gap: list.itemGap ?? spacing.l }}
           data={list.data}
           renderItem={list.renderItem}
           keyExtractor={list.keyExtractor}
+          // A short first screenful and a window of a few screens either side: the archive and calendar can hold hundreds of rows.
+          initialNumToRender={12}
+          windowSize={7}
           // The header holds everything above the rows; a row-less gap of one step separates it from the first row.
           ListHeaderComponent={
             <View style={{ gap: spacing.l, marginBottom: list.itemGap === 0 ? spacing.l : 0 }}>

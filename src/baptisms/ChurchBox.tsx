@@ -10,7 +10,7 @@ export function ChurchBox({ church, onOpen }: { church: ChurchInfo | null; onOpe
   const { colors } = useTheme();
   if (!church) {
     return (
-      <Pressable accessibilityRole="button" onPress={onOpen} style={{ minHeight: minTouch, justifyContent: 'center', borderWidth: hairline, borderColor: colors.border, borderStyle: 'dashed', borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s }}>
+      <Pressable accessibilityRole="button" onPress={onOpen} style={{ minHeight: minTouch, justifyContent: 'center', borderWidth: hairline, borderColor: colors.controlBorder, borderStyle: 'dashed', borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s }}>
         <Text c="primary" align="center">Tap to provide church information</Text>
       </Pressable>
     );

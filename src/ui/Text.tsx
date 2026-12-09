@@ -13,15 +13,14 @@ type Props = TextProps & {
   v?: TypeVariant;
   c?: ColorName;
   align?: 'center' | 'left';
-  fixed?: boolean; // ignore the phone's text size (tab bar)
   max?: number; // cap on the text-scale multiplier, like a native nav bar
   clamp?: number; // line limit, dropped above unclampAbove so titles never end in an ellipsis
 };
 
-export function Text({ v = 'body', c = 'text', align, fixed, max, clamp, style, numberOfLines, ...rest }: Props) {
+export function Text({ v = 'body', c = 'text', align, max, clamp, style, numberOfLines, ...rest }: Props) {
   const { colors, fontScale } = useTheme();
   const t = type[v];
-  const k = fixed ? 1 : Math.min(fontScale, max ?? Infinity);
+  const k = Math.min(fontScale, max ?? Infinity);
   const lines = clamp === undefined ? numberOfLines : fontScale > unclampAbove ? undefined : clamp;
   const { fontWeight, fontStyle, ...extra } = StyleSheet.flatten(style) ?? {};
   return (

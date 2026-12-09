@@ -12,8 +12,12 @@ jest.mock('firebase/firestore', () => ({
   connectFirestoreEmulator: (...a: unknown[]) => mockConnectFirestoreEmulator(...a),
   disableNetwork: (...a: unknown[]) => mockDisableNetwork(...(a as [])),
 }));
-jest.mock('firebase/auth', () => ({ connectAuthEmulator: (...a: unknown[]) => mockConnectAuthEmulator(...a) }));
-jest.mock('../data/authPersistence', () => ({ createAuth: () => ({ kind: 'auth' }) }));
+const mockSignInAnonymously = jest.fn(() => Promise.resolve({ user: { uid: 'u' } }));
+jest.mock('firebase/auth', () => ({
+  connectAuthEmulator: (...a: unknown[]) => mockConnectAuthEmulator(...a),
+  signInAnonymously: (...a: unknown[]) => mockSignInAnonymously(...(a as [])),
+}));
+jest.mock('../data/authPersistence', () => ({ createAuth: () => ({ kind: 'auth', currentUser: null, authStateReady: () => Promise.resolve() }) }));
 
 const ENV = ['EXPO_PUBLIC_FIREBASE_API_KEY', 'EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN', 'EXPO_PUBLIC_FIREBASE_PROJECT_ID', 'EXPO_PUBLIC_FIREBASE_APP_ID'] as const;
 
@@ -67,5 +71,29 @@ describe('firebase instances', () => {
     expect(mockConnectFirestoreEmulator).not.toHaveBeenCalled();
     expect(mockConnectAuthEmulator).not.toHaveBeenCalled();
     expect(mockDisableNetwork).toHaveBeenCalledTimes(1);
+  });
+
+  it('release without values: signing in fails fast as the offline error, with no network call', async () => {
+    load(false, false);
+    let auth!: typeof import('../data/auth');
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- same isolated registry as the firebase module above
+      auth = require('../data/auth');
+    });
+    await expect(auth.ensureSignedIn()).rejects.toMatchObject({ code: 'offline' });
+    await expect(auth.signInApp()).rejects.toMatchObject({ code: 'offline' });
+    expect(mockSignInAnonymously).not.toHaveBeenCalled();
+  });
+
+  it('a failing disableNetwork is handled, not left as an unhandled rejection', async () => {
+    mockDisableNetwork.mockImplementationOnce(() => Promise.reject(new Error('nope')));
+    const seen: unknown[] = [];
+    const on = (e: unknown) => void seen.push(e);
+    process.on('unhandledRejection', on);
+    const m = load(false, false);
+    expect(() => m.getDb()).not.toThrow();
+    await new Promise((r) => setTimeout(r, 20));
+    process.off('unhandledRejection', on);
+    expect(seen).toEqual([]);
   });
 });

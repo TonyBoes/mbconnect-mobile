@@ -10,7 +10,7 @@ import { useThumbnail } from './useThumbnail';
 // Bundled last resort: no thumb, no Vimeo default (audio only, offline, or Vimeo refused).
 const placeholder = require('../../assets/images/news-placeholder.jpg');
 
-export function MediaCard({ item }: { item: Media }) {
+export const MediaCard = React.memo(function MediaCard({ item }: { item: Media }) {
   const thumb = useThumbnail(item);
   const { videoLink, audioLink } = item;
   return (
@@ -32,4 +32,4 @@ export function MediaCard({ item }: { item: Media }) {
       </View>
     </Card>
   );
-}
+});

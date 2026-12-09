@@ -22,7 +22,7 @@ export function TextField({ label, value, onChange, max, numeric, email, error, 
         keyboardType={numeric ? 'number-pad' : email ? 'email-address' : 'default'}
         autoCapitalize={capitalize ?? (numeric || email ? 'none' : 'words')}
         autoCorrect={false}
-        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: error ? colors.danger.text : colors.inputBorder, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, ...inputText(fontScale) }}
+        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: error ? colors.danger.text : colors.controlBorder, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, ...inputText(fontScale) }}
       />
       {error ? <Text v="footnote" c="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">{error}</Text> : null}
     </View>

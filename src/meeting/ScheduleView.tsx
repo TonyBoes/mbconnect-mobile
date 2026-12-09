@@ -61,7 +61,7 @@ function SearchView() {
   const results = searchSchedule(scheduleData, query.trim());
   return (
     <>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.s, minHeight: minTouch, backgroundColor: colors.surface, borderWidth: hairline, borderColor: colors.inputBorder, borderRadius: radii.m, paddingHorizontal: spacing.m }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.s, minHeight: minTouch, backgroundColor: colors.surface, borderWidth: hairline, borderColor: colors.controlBorder, borderRadius: radii.m, paddingHorizontal: spacing.m }}>
         <Icon name="search" size="m" c="textSecondary" />
         <TextInput
           accessibilityLabel="Search the schedule"

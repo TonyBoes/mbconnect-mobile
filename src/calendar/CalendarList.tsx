@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import type { Freshness } from '../domain/alerts';
 import { splitCalendarEvents, type CalendarEvent } from '../domain/calendar';
 import { deviceTimeZone, eventDateBlock, formatEventWhen, groupByMonth, spanOf } from '../domain/calendarFormat';
-import { hairline, radii, spacing, useTheme } from '../theme';
+import { radii, spacing, useTheme } from '../theme';
 import { Card, Chip, FreshnessNotice, ListRow, Screen, Tabs, Text } from '../ui';
 
 export const CALENDAR_SEGMENTS = ['Upcoming', 'Past'] as const;
@@ -47,6 +47,28 @@ function rowsOf(groups: ReturnType<typeof groupByMonth<CalendarEvent>>): Row[] {
   ]);
 }
 
+// Each event row draws its slice of the month's card (Card `slice`), so the rows still read as one card.
+const EventRow = React.memo(function EventRow({ event, first, last, deviceTz, onOpen }: { event: CalendarEvent; first: boolean; last: boolean; deviceTz: string; onOpen: (id: string) => void }) {
+  return (
+    <Card slice={{ first, last }}>
+      <ListRow
+        stack
+        bold
+        lines={3}
+        last={last}
+        leading={<DateBlock start={event.start} />}
+        meta={formatEventWhen(spanOf(event), { deviceTz })}
+        title={event.title}
+        subtitle={[event.location, event.summary].filter(Boolean).join('\n')}
+        chevron
+        onPress={() => onOpen(event.id)}
+      />
+    </Card>
+  );
+});
+
+const keyOfRow = (r: Row) => r.key;
+
 // Each event row draws its slice of the month's card (border, rounded ends, padding), so the rows still read as one card.
 export function CalendarFeed({
   onBack,
@@ -73,57 +95,27 @@ export function CalendarFeed({
   onOpen: (id: string) => void;
 }) {
   const deviceTz = React.useMemo(() => deviceTimeZone(), []);
-  const inSegment = eventsInSegment(events, segment, nowMs);
-  const categories = categoriesIn(inSegment);
+  const inSegment = React.useMemo(() => eventsInSegment(events, segment, nowMs), [events, segment, nowMs]);
+  const categories = React.useMemo(() => categoriesIn(inSegment), [inSegment]);
   // A choice that is no longer in this segment (switched segment, event ended) falls back to All.
   const chosen = category !== null && categories.includes(category) ? category : null;
-  const shown = chosen === null ? inSegment : inSegment.filter((e) => e.category === chosen);
-  const groups = groupByMonth(shown);
-  const { colors } = useTheme();
-  const edge = { borderColor: colors.border, backgroundColor: colors.surface };
-  const renderItem = ({ item }: { item: Row }) => {
-    if (item.kind === 'month') {
-      return (
+  const shown = React.useMemo(() => (chosen === null ? inSegment : inSegment.filter((e) => e.category === chosen)), [inSegment, chosen]);
+  const groups = React.useMemo(() => groupByMonth(shown), [shown]);
+  const rows = React.useMemo(() => rowsOf(groups), [groups]);
+  const renderItem = React.useCallback(
+    ({ item }: { item: Row }) =>
+      item.kind === 'month' ? (
         <Text v="headline" accessibilityRole="header" style={{ marginTop: item.first ? 0 : spacing.l, marginBottom: spacing.s }}>
           {item.label}
         </Text>
-      );
-    }
-    const e = item.event;
-    return (
-      <View
-        style={{
-          ...edge,
-          borderLeftWidth: hairline,
-          borderRightWidth: hairline,
-          borderTopWidth: item.first ? hairline : 0,
-          borderBottomWidth: item.last ? hairline : 0,
-          borderTopLeftRadius: item.first ? radii.m : 0,
-          borderTopRightRadius: item.first ? radii.m : 0,
-          borderBottomLeftRadius: item.last ? radii.m : 0,
-          borderBottomRightRadius: item.last ? radii.m : 0,
-          paddingHorizontal: spacing.l,
-          paddingTop: item.first ? spacing.l : 0,
-          paddingBottom: item.last ? spacing.l : 0,
-        }}
-      >
-        <ListRow
-          stack
-          bold
-          lines={3}
-          last={item.last}
-          leading={<DateBlock start={e.start} />}
-          meta={formatEventWhen(spanOf(e), { deviceTz })}
-          title={e.title}
-          subtitle={[e.location, e.summary].filter(Boolean).join('\n')}
-          chevron
-          onPress={() => onOpen(e.id)}
-        />
-      </View>
-    );
-  };
-  const empty =
-    groups.length === 0 && freshness === 'fresh' ? (
+      ) : (
+        <EventRow event={item.event} first={item.first} last={item.last} deviceTz={deviceTz} onOpen={onOpen} />
+      ),
+    [deviceTz, onOpen],
+  );
+  const empty = React.useMemo(
+    () =>
+      groups.length === 0 && freshness === 'fresh' ? (
       <Card>
         <Text v="headline">{segment === 0 ? 'No upcoming events' : 'No past events'}</Text>
       </Card>
@@ -131,9 +123,12 @@ export function CalendarFeed({
       <Card>
         <Text c="textSecondary">Loading events…</Text>
       </Card>
-    ) : null;
+    ) : null,
+    [groups.length, freshness, segment],
+  );
+  const list = React.useMemo(() => ({ data: rows, renderItem, keyExtractor: keyOfRow, footer: empty, itemGap: 0 }), [rows, renderItem, empty]);
   return (
-    <Screen title="Calendar" onBack={onBack} headerExtra={<CalendarTabBar active={segment} onChange={onSegment} />} list={{ data: rowsOf(groups), renderItem, keyExtractor: (r) => r.key, footer: empty, itemGap: 0 }}>
+    <Screen title="Calendar" onBack={onBack} headerExtra={<CalendarTabBar active={segment} onChange={onSegment} />} list={list}>
       <FreshnessNotice state={freshness} syncedAt={syncedAt} noun="events" empty={events.length === 0} />
       {categories.length ? (
         <View accessibilityRole="radiogroup" accessibilityLabel="Filter by category" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.s }}>

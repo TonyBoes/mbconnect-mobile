@@ -35,7 +35,7 @@ describe.each([['light', light], ['dark', dark]] as const)('%s control tokens', 
   it('filled button label (onPrimary) is at least 4.5:1 on primary', () => {
     expect(contrastRatio(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5);
   });
-  it.each(['background', 'surface'] as const)('input border is at least 3:1 on %s', (bg) => {
-    expect(contrastRatio(c.inputBorder, c[bg])).toBeGreaterThanOrEqual(3);
+  it.each(['background', 'surface'] as const)('control border is at least 3:1 on %s', (bg) => {
+    expect(contrastRatio(c.controlBorder, c[bg])).toBeGreaterThanOrEqual(3);
   });
 });

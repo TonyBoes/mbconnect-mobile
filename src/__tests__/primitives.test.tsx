@@ -4,11 +4,14 @@ import { StyleSheet } from 'react-native';
 
 import { Button } from '../ui/Button';
 import { Banner } from '../ui/Banner';
+import { ChurchBox } from '../baptisms/ChurchBox';
+import { Card } from '../ui/Card';
 import { Chip } from '../ui/Chip';
+import { LinkButton } from '../ui/LinkButton';
 import { Icon } from '../ui/Icon';
 import { ListRow } from '../ui/ListRow';
 import { Text } from '../ui/Text';
-import { light, ThemeProvider } from '../theme';
+import { hairline, light, ThemeProvider } from '../theme';
 
 const at = async (fontScale: number, ui: React.ReactElement) => render(<ThemeProvider colors={light} fontScale={fontScale}>{ui}</ThemeProvider>);
 const fontSize = (el: Parameters<typeof StyleSheet.flatten>[0]) => StyleSheet.flatten(el)?.fontSize;
@@ -21,10 +24,6 @@ describe('Text', () => {
   it('stops growing at its cap (body 16, cap 1.5, 2x gives 24)', async () => {
     await at(2, <Text max={1.5}>hello</Text>);
     expect(fontSize(screen.getByText('hello').props.style)).toBe(24);
-  });
-  it('fixed ignores the phone text size', async () => {
-    await at(2, <Text fixed>hello</Text>);
-    expect(fontSize(screen.getByText('hello').props.style)).toBe(16);
   });
   it('drops its line limit above 1.3x', async () => {
     await at(1, <Text clamp={2}>a</Text>);
@@ -91,5 +90,34 @@ describe('tappable Chip announces itself', () => {
     await at(1, <><Chip label="Picked" tone="selected" onPress={() => {}} /><Chip label="Plain" onPress={() => {}} /></>);
     expect(screen.getByRole('button', { name: 'Picked', selected: true })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Plain', selected: false })).toBeTruthy();
+  });
+});
+
+describe('bordered controls use the 3:1 border token', () => {
+  const border = (el: Parameters<typeof StyleSheet.flatten>[0]) => StyleSheet.flatten(el)?.borderColor;
+  it('LinkButton, the church prompt and a tappable plain chip', async () => {
+    await at(1, <><LinkButton label="Open" icon="open-outline" /><ChurchBox church={null} onOpen={() => {}} /><Chip label="Plain" onPress={() => {}} /></>);
+    expect(border(screen.getByRole('button', { name: /open/i }).props.style)).toBe(light.controlBorder);
+    expect(border(screen.getByRole('button', { name: /church information/i }).props.style)).toBe(light.controlBorder);
+    expect(border(screen.getByText("Plain").parent?.props.style)).toBe(light.controlBorder);
+  });
+  it('a plain status chip with no action keeps the decorative hairline', async () => {
+    await at(1, <Chip label="Static" />);
+    expect(border(screen.getByText("Static").parent?.props.style)).toBe(light.border);
+  });
+});
+
+describe('Card slice', () => {
+  it('the first row has the top edge and rounded top, the middle neither, the last the bottom edge and rounded bottom', async () => {
+    await at(1, <>
+      <Card slice={{ first: true, last: false }}><Text testID="top">a</Text></Card>
+      <Card slice={{ first: false, last: false }}><Text testID="mid">b</Text></Card>
+      <Card slice={{ first: false, last: true }}><Text testID="bot">c</Text></Card>
+    </>);
+    const [top, mid, bot] = ['top', 'mid', 'bot'].map((id) => StyleSheet.flatten(screen.getByTestId(id).parent?.props.style));
+    expect([top?.borderTopWidth, top?.borderBottomWidth, top?.borderTopLeftRadius, top?.borderBottomLeftRadius]).toEqual([hairline, 0, 12, 0]);
+    expect([mid?.borderTopWidth, mid?.borderBottomWidth, mid?.borderTopLeftRadius, mid?.borderBottomLeftRadius]).toEqual([0, 0, 0, 0]);
+    expect([bot?.borderTopWidth, bot?.borderBottomWidth, bot?.borderTopLeftRadius, bot?.borderBottomLeftRadius]).toEqual([0, hairline, 0, 12]);
+    expect(mid?.borderWidth).toBe(hairline);
   });
 });

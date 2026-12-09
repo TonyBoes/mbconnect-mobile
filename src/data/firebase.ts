@@ -49,7 +49,7 @@ export function getDb(): Firestore {
     const shared = getApp();
     db = getFirestore(shared.app);
     if (shared.setup.emulatorHost) connectFirestoreEmulator(db, shared.setup.emulatorHost, FIRESTORE_EMULATOR_PORT);
-    if (!shared.setup.configured) void disableNetwork(db);
+    if (!shared.setup.configured) disableNetwork(db).catch(() => {}); // already offline; a failure here changes nothing
   }
   return db;
 }
