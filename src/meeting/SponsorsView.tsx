@@ -10,18 +10,15 @@ import { openSafeUrl } from '../html/openUrl';
 // Each level gets a tone, but the label always says the level too.
 const TONE: Record<SponsorLevel, Tone> = { Platinum: 'neutral', Gold: 'warning', Silver: 'neutral', Emerald: 'success' };
 
-// Full card width on a white backing (both schemes), height from the logo's own aspect ratio (read on load) so nothing is cropped or stretched.
+// Full card width on a white backing (both schemes), in a fixed 16:9 box: every card the same shape, wide logos
+// span the width, tall ones fill the height; contain, so nothing is cropped or stretched.
 function Logo({ sponsor }: { sponsor: Sponsor }) {
   const { colors } = useTheme();
-  const [aspect, setAspect] = React.useState<number>(ratio.wide); // until the file loads and reports its size
   return (
     <View style={{ width: '100%', backgroundColor: colors.logoBg, borderRadius: radii.s, padding: spacing.m }}>
-      <Image accessibilityLabel={sponsor.name} source={sponsor.logo} onLoad={(e) => {
-          // Native reports the file size in nativeEvent.source; react-native-web only on the DOM image.
-          const img = (e as unknown as { target?: { naturalWidth?: number; naturalHeight?: number } }).target;
-          const { width, height } = e.nativeEvent?.source ?? { width: img?.naturalWidth, height: img?.naturalHeight };
-          if (width && height) setAspect(width / height);
-        }} style={{ width: '100%', aspectRatio: aspect }} resizeMode="contain" />
+      <View style={{ width: '100%', aspectRatio: ratio.wide }}>
+        <Image accessibilityLabel={sponsor.name} source={sponsor.logo} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
+      </View>
     </View>
   );
 }
