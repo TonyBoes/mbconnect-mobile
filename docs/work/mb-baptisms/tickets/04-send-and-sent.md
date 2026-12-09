@@ -12,3 +12,4 @@ Behaviours 4 and 5: the transaction, retries with the same update id, the three 
 Emulator tests; Jest.
 ## Notes
 - Update id is kept per identical input until a send succeeds (mbc-app kept one per page visit). Emulator test run: FIRESTORE_EMULATOR_HOST=127.0.0.1:8349 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:8350 pnpm jest src/__tests__/baptism-send-emulator
+- 7c44982. Coordinator: verified. Deviation to undo in the fix pass: update id kept only for identical input; mbc-app keeps one id per visit until success, which stops a landed-but-timed-out send from being counted twice after an edit. Sent screenshot pending.
