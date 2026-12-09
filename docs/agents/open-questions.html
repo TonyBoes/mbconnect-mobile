@@ -68,7 +68,7 @@ details.done li{margin:4px 0;color:var(--mute);font-size:15px}
 <a href="http://100.83.0.115:8351/firestore/default/data">Emulator data (Firestore)</a>
 <a href="http://100.83.0.115:8351/auth">Emulator sign-ins (Auth)</a>
 <a href="http://100.83.0.115:8351/">Emulator console home</a>
-<a href="http://100.83.0.115:8348/">App, web build</a>
+<a href="http://100.83.0.115:8348/">App preview (web build)</a>
 </div>
 <p>These open over Tailscale from your Mac or phone, and work while the emulators (8351) and the web build (8348) are running in the sandbox with those ports published. The data is sample data from the seed script, not the live database.</p>
 </section>
@@ -95,46 +95,20 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
-{id:'Q13',tab:'blocking',title:'Merge Documents, Maps and Media into main?',holds:'starting the next feature on a clean main',
- body:'Built and reviewed on feature/documents-and-media: PDFs open in the phone\u2019s viewer (all eight bundled), PDF links work in news, alerts and menu buttons, Documents with bulletins, Maps with directions, the media archive with search and thumbnails, and an in-app player for video, audio and the livestream. 469 tests pass; two reviews found nothing that had to be fixed, and the should-fix items are fixed.',
- rec:'Yes, merge.',links:[['App, web build','http://100.83.0.115:8348/']]},
-
-{id:'Q1',tab:'blocking',title:'Sign-in for Passport and MB Baptisms',holds:'Passport and MB Baptisms',
- body:'Reading anything in the app needs no sign-in. Passport visits and baptism updates do: the database accepts them only when they carry the ID of the phone that sent them. Today that ID comes from invisible anonymous sign-in, created the first time someone starts a hunt or sends an update.',
- opts:['Keep anonymous sign-in for both, as today. Nobody signs up; nothing changes on the dashboard.','Accounts you create for MB Baptisms, anonymous for Passport. Only if baptism updates should come from people you approved.','Accounts for everyone who uses Passport. Means an account per attendee who wants the hunt.'],
- rec:'Option 1, keep anonymous sign-in as today.',links:[]},
-
-{id:'Q2',tab:'upcoming',title:'Which dashboard should the links at the top open?',holds:'nothing',
- body:'The links above open the Firebase emulator console, where you can see and edit the sample data the app reads. If you meant mbconnect-dashboard itself running against these emulators: that repository is not in this sandbox, so I can’t run it here.',
- rec:'Use the emulator console for now. If you want mbconnect-dashboard here, add it to the sandbox and I’ll point it at the emulators.',links:[['Emulator console','http://100.83.0.115:8351/']]},
-
-{id:'Q3',tab:'upcoming',title:'Design round 2 sign-off',holds:'nothing yet; later screens copy these patterns',
- body:'Round 2 with the large-text fixes and the tab bar headroom is on the design page. The built app follows it; the overnight page shows the real screens.',
- rec:'Sign off, or tell me what still looks wrong.',links:[['Design options page','https://claude.ai/artifact/BSJWFPUyd2oP54CiRvy8NX'],['Overnight build screenshots','https://claude.ai/artifact/3xmZhsXEMgeQaDYKuQbKVk']]},
-
 {id:'Q4',tab:'upcoming',title:'Check the app in Expo Go',holds:'nothing; finds phone-only problems early',
  body:'Things only a phone can show: times in Central Time, Reduce Motion stopping the meeting carousel, large text, leaving the app and coming back; and now a PDF opening (Documents or Maps), a video, an audio talk and the livestream playing, with the silent switch on.',
- rec:'When you have 20 minutes: Expo Go on the iOS Simulator or an Android phone, at the address below.',links:[['App, web build','http://100.83.0.115:8348/']],
+ rec:'Until Expo Go works, open the web build in any browser for a general look (phone-only behaviour won\u2019t show there). Narrow the window or use the browser\u2019s phone view. When Expo Go works: the address below.',links:[['Open the app in your browser','http://100.83.0.115:8348/']],
  cmd:'exp://100.83.0.115:8348'},
-
-{id:'Q5',tab:'upcoming',title:'Allow vimeo.com in the sandbox',holds:'checking real video thumbnails and playback here (tests use fakes meanwhile)',
- body:'Research hit vimeo.com and left a pending approval on your host. The app’s own calls to Vimeo come from the phone, not the sandbox, so this only matters for testing here.',
- rec:'Approve it, plus player.vimeo.com and i.vimeocdn.com if you want real thumbnails in my screenshots.',links:[],
- cmd:'sbx policy approval ls'},
 
 {id:'Q6',tab:'upcoming',title:'Ship date for 27.0.0 and when to raise the update prompt',holds:'nothing until release',
  body:'Settled: same store listings, no shipping during a hunt, Passport progress on the old app may be lost. Still open: the date, and the date to raise flags/current to 270000. That must wait until 27.0.0 is live in both stores, or 26.x users get told to install something they can’t download.',
- rec:'Pick a date outside the meeting window once Passport and Baptisms are built.',links:[]},
+ rec:'Target: before the end of December 2026 (your answer). I\u2019ll flag it if the remaining work puts that at risk.',links:[]},
 
-{id:'Q7',tab:'upcoming',title:'Push REVIEW.md to GitHub',holds:'Claude Code’s built-in review reading the project’s review rules',
- body:'I never push. The built-in code review reads REVIEW.md from the default branch on GitHub, so it only applies after you push main.',
- rec:'Push main at your next convenient moment.',links:[]},
-
-{id:'Q8',tab:'upcoming',title:'Allow docs.swmansion.com (optional)',holds:'nothing now',
+{id:'Q8',tab:'on-hold',title:'Allow docs.swmansion.com (optional)',holds:'nothing now',
  body:'Blocked once while building the drawer: documentation for the animation and gesture libraries. Not needed so far.',
- rec:'Leave it blocked unless I ask again.',links:[]},
+ rec:'You\u2019re leaving it blocked for now.',links:[]},
 
-{id:'Q9',tab:'upcoming',title:'Screenshots of the live app (optional)',holds:'nothing',
+{id:'Q9',tab:'on-hold',title:'Screenshots of the live app (optional)',holds:'nothing',
  body:'Light and dark iPhone screenshots of today’s store app would sharpen the comparison with the new look.',
  rec:'Only if it’s easy; the snapshot is enough to work from.',links:[]},
 
@@ -151,6 +125,12 @@ const Q=[
  rec:'Keep them bundled.',links:[]}
 ];
 const DONE=[
+ '2026-12-09 Q13: merge Documents, Maps and Media: yes, merged',
+ '2026-12-09 Q1: sign-in: keep invisible anonymous sign-in for Passport and Baptisms',
+ '2026-12-09 Q2: top links: the app preview and the emulator console, as they are',
+ '2026-12-09 Q3: design signed off, except meeting Home tiles at large text and larger sponsor logos (being fixed)',
+ '2026-12-09 Q5: vimeo.com stays blocked; test without it',
+ '2026-12-09 Q7: you\u2019ll push REVIEW.md on your own schedule',
  '2026-12-09: merge the foundation into main: yes, merged',
  '2026-12-09: Passport progress on the old app: accept losing it; no migration',
  '2026-12-09: PDF and media packages approved; big PDFs stay in the app; thumbnails from the dashboard, else Vimeo; livestream is an HLS stream',
