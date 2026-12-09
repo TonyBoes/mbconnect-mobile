@@ -17,3 +17,4 @@ Differences from mbc-app: sha256 is sync (no crypto.subtle on RN); no v1 migrati
 "persisted without a tier" fallback is dropped with the old shape). Seed vectors use `--seed mbc-passport-test`
 (first three booths); ticket 02 should use the same seed. Not ported (belongs to the later service/controller
 ticket): listener wiring, flush loop, 15 s write timeout, flush triggers.
+- 3ca9cc5. Coordinator: full verify green. Dropped tier fallback only served state saved before tiers existed (none: no migration). Seed vectors use --seed mbc-passport-test; ticket 02's seed must match.
