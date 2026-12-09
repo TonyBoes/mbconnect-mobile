@@ -69,6 +69,7 @@ export const sizes = {
   thumb: 72,
   logo: 64,
   badge: 20,
+  progress: 8,
   tileMin: 96,
   drawer: 320,
 } as const;

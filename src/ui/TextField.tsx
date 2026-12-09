@@ -5,7 +5,7 @@ import { hairline, minTouch, radii, spacing, type, useTheme } from '../theme';
 import { Text } from './Text';
 
 /** A labelled text box. `numeric` and `email` pick the keyboard; `error` shows under the box. */
-export function TextField({ label, value, onChange, max, numeric, email, error }: { label: string; value: string; onChange: (v: string) => void; max?: number; numeric?: boolean; email?: boolean; error?: string | null }) {
+export function TextField({ label, value, onChange, max, numeric, email, error, onBlur }: { label: string; value: string; onChange: (v: string) => void; max?: number; numeric?: boolean; email?: boolean; error?: string | null; onBlur?: () => void }) {
   const { colors, fontScale } = useTheme();
   return (
     <View style={{ gap: spacing.xs }}>
@@ -14,6 +14,7 @@ export function TextField({ label, value, onChange, max, numeric, email, error }
         accessibilityLabel={label}
         value={value}
         onChangeText={onChange}
+        onBlur={onBlur}
         maxLength={max}
         keyboardType={numeric ? 'number-pad' : email ? 'email-address' : 'default'}
         autoCapitalize={numeric || email ? 'none' : 'words'}

@@ -7,6 +7,7 @@ import { BulletinsProvider } from '../data/BulletinsProvider';
 import { CalendarProvider } from '../data/CalendarProvider';
 import { MediaProvider } from '../data/MediaProvider';
 import { MenuButtonsProvider } from '../data/MenuButtonsProvider';
+import { AppPassportProvider } from '../data/PassportProvider';
 import { NewsProvider } from '../data/NewsProvider';
 import { MenuDrawer } from '../menu/MenuDrawer';
 import { ThemeProvider } from '../theme';
@@ -23,6 +24,7 @@ export default function RootLayout() {
                 <MenuButtonsProvider>
                   <BulletinsProvider>
                     <MediaProvider>
+                    <AppPassportProvider>
                     <Drawer
                       drawerContent={(props) => <MenuDrawer {...props} />}
                       screenOptions={{ headerShown: false, drawerPosition: 'right', drawerType: 'front' }}
@@ -33,6 +35,7 @@ export default function RootLayout() {
                       <Drawer.Screen name="media" />
                       <Drawer.Screen name="player" options={{ swipeEnabled: false }} />
                       <Drawer.Screen name="baptisms" />
+                      <Drawer.Screen name="passport" />
                       <Drawer.Screen name="meeting" />
                       <Drawer.Screen name="schedule" />
                       <Drawer.Screen name="documents" />
@@ -41,6 +44,7 @@ export default function RootLayout() {
                       <Drawer.Screen name="speakers" />
                       <Drawer.Screen name="sponsors" />
                     </Drawer>
+                    </AppPassportProvider>
                   </MediaProvider>
                   </BulletinsProvider>
                 </MenuButtonsProvider>

@@ -13,3 +13,4 @@ export { Tabs } from './Tabs';
 export { Text } from './Text';
 export { Checkbox } from './Checkbox';
 export { TextField } from './TextField';
+export { ProgressBar } from './ProgressBar';
