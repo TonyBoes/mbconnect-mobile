@@ -32,3 +32,14 @@ Low: tab labels fixed at 12 px; screen title capped at 1.5x and one line (trunca
 Passed: other colour pairs >= 4.5:1; touch targets >= 48; roles/labels/states; headings, live regions, dialog;
 status never colour alone; Reduce Motion handled.
 Could not judge: real VoiceOver/TalkBack order, Hermes at large text (Q4 device list).
+
+## Performance (auditor, whole app; web export measured)
+Critical/High: none. Main JS 1.1 MB; route chunks 0.4-47 KB; assets 44 MB.
+Medium:
+- P1 Three big PDFs (38.5 MB) ship in the app: owner decided they stay bundled; remote is Q12 (on hold). No action.
+- P2 Calendar and media screens render every item in a ScrollView (calendar reads every active event from 90 days
+  back; media the whole collection). Fine at today's counts; switch to a virtualised list. Ticket.
+Low: app icon 784 KB (shrink); sponsor/people images not WebP (~2.6 MB); church list (1,690 reads) cached for 24 h.
+Passed: timers and listeners cleaned up; listeners paused in background; news queries limited; code-split routes;
+fonts load locally.
+Could not judge: startup on Hermes, memory on device, production collection sizes, Firestore indexes.
