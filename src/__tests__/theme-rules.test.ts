@@ -32,6 +32,15 @@ function violations(re: RegExp): string[] {
 }
 
 describe('theme rules', () => {
+  it('every TextInput takes the shared inputText style (Roboto, scaled size)', () => {
+    const bad = sources(root).flatMap((f) => {
+      const lines = fs.readFileSync(f, 'utf8').split('\n');
+      return lines.flatMap((line: string, i: number) =>
+        line.includes('<TextInput') && !lines.slice(i, i + 20).some((l: string) => l.includes('inputText(')) ? [`${path.relative(root, f)}:${i + 1}`] : [],
+      );
+    });
+    expect(bad).toEqual([]);
+  });
   it('finds source files to check', () => {
     expect(sources(root).length).toBeGreaterThan(5);
   });

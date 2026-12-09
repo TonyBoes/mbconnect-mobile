@@ -5,7 +5,7 @@ import { TextInput, View } from 'react-native';
 import { useMedia } from '../data/MediaProvider';
 import { mediaYears, searchMedia, visibleMedia } from '../domain/media';
 import { MediaCard } from '../media/MediaCard';
-import { hairline, minTouch, radii, spacing, type, useTheme } from '../theme';
+import { hairline, inputText, minTouch, radii, spacing, useTheme } from '../theme';
 import { Card, FreshnessNotice, Icon, Screen, Tabs, Text } from '../ui';
 
 function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -21,7 +21,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (v: string) =
         onChangeText={onChange}
         autoCorrect={false}
         returnKeyType="search"
-        style={{ flex: 1, minHeight: minTouch, color: colors.text, fontSize: type.body.fontSize * Math.min(fontScale, 1.5) }}
+        style={{ flex: 1, minHeight: minTouch, color: colors.text, ...inputText(fontScale, 1.5) }}
       />
     </View>
   );

@@ -1,7 +1,7 @@
 import React from 'react';
 import { TextInput, View } from 'react-native';
 
-import { hairline, minTouch, radii, spacing, type, useTheme } from '../theme';
+import { hairline, minTouch, inputText, radii, spacing, useTheme } from '../theme';
 import { Text } from './Text';
 
 /** A labelled text box. `numeric` and `email` pick the keyboard; `error` shows under the box. */
@@ -22,7 +22,7 @@ export function TextField({ label, value, onChange, max, numeric, email, error, 
         keyboardType={numeric ? 'number-pad' : email ? 'email-address' : 'default'}
         autoCapitalize={capitalize ?? (numeric || email ? 'none' : 'words')}
         autoCorrect={false}
-        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: error ? colors.danger.text : colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, fontSize: type.body.fontSize * fontScale }}
+        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: error ? colors.danger.text : colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, ...inputText(fontScale) }}
       />
       {error ? <Text v="footnote" c="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">{error}</Text> : null}
     </View>

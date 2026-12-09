@@ -4,11 +4,13 @@ import React from 'react';
 import { Text } from 'react-native';
 
 import { FontGate } from '../theme/FontGate';
+import { fontFiles } from '../theme/fontFiles';
 
 let mockFontState: [boolean, Error | null] = [false, null];
 const mockHide = jest.fn(async () => {});
 
-jest.mock('expo-font', () => ({ useFonts: () => mockFontState }));
+const mockUseFonts = jest.fn((_files: unknown) => mockFontState);
+jest.mock('expo-font', () => ({ useFonts: (files: unknown) => mockUseFonts(files) }));
 jest.mock('expo-splash-screen', () => ({
   hideAsync: () => mockHide(),
   preventAutoHideAsync: async () => true,
@@ -25,6 +27,11 @@ describe('FontGate', () => {
     mockHide.mockClear();
   });
 
+  it('loads the bundled font files', async () => {
+    mockFontState = [true, null];
+    await render(ui);
+    expect(mockUseFonts).toHaveBeenCalledWith(fontFiles);
+  });
   it('holds the splash and shows nothing until the fonts load', async () => {
     mockFontState = [false, null];
     const r = await render(ui);
@@ -39,7 +46,10 @@ describe('FontGate', () => {
   });
   it('starts anyway when loading fails', async () => {
     mockFontState = [false, new Error('no font')];
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     const r = await render(ui);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
     expect(r.getByText('first screen')).toBeTruthy();
     expect(mockHide).toHaveBeenCalled();
   });

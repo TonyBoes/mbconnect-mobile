@@ -23,13 +23,13 @@ export function Text({ v = 'body', c = 'text', align, fixed, max, clamp, style, 
   const t = type[v];
   const k = fixed ? 1 : Math.min(fontScale, max ?? Infinity);
   const lines = clamp === undefined ? numberOfLines : fontScale > unclampAbove ? undefined : clamp;
-  const { fontWeight, ...extra } = StyleSheet.flatten(style) ?? {};
+  const { fontWeight, fontStyle, ...extra } = StyleSheet.flatten(style) ?? {};
   return (
     <RNText
       {...rest}
       allowFontScaling={false} // scaling is done here, by the theme
       numberOfLines={lines}
-      style={[{ fontFamily: familyFor(fontWeight ?? t.fontWeight), fontSize: t.fontSize * k, lineHeight: t.lineHeight * k, color: resolveColor(colors, c), textAlign: align }, extra]}
+      style={[{ fontFamily: familyFor(fontWeight ?? t.fontWeight, fontStyle === 'italic'), fontSize: t.fontSize * k, lineHeight: t.lineHeight * k, color: resolveColor(colors, c), textAlign: align }, extra]}
     />
   );
 }

@@ -97,7 +97,7 @@ export const scaleCaps = {
 export const unclampAbove = 1.3; // titles lose their line limit, rows stack
 
 // Roboto is bundled (assets/fonts, loaded by FontGate). React Native picks a face by family name, so each weight
-// is its own family. Only 300/400/500/700 have files; anything from 600 up resolves to Bold.
+// is its own family. Only 400/500/700 and 400/700 italic have files; anything from 600 up resolves to Bold.
 //
 // Weights as mbc-app. mbc-app loads Roboto 300/400/500 only (src/global.scss:12-16), so its 600/700 rules render as
 // a browser-faked bold of Medium (Chromium fakes bold when 600+ is asked of a face under 600). A faked bold is
@@ -118,11 +118,13 @@ export const unclampAbove = 1.3; // titles lose their line limit, rows stack
 // Small news title          700    home-base.scss:241 (600); small news date 400 (no rule, Ionic default)
 // Calendar date-block month 700    calendar.page.scss:31
 // Bold runs in news body and HTML (**bold**, <strong>)  700   alerts/events .html <strong>, real Bold, not synthetic
-const families = { '300': 'Roboto_300Light', '400': 'Roboto_400Regular', '500': 'Roboto_500Medium', '700': 'Roboto_700Bold' } as const;
-export type FontFamily = (typeof families)[keyof typeof families];
-export function familyFor(weight: string | number | undefined): FontFamily {
+const families = { '400': 'Roboto_400Regular', '500': 'Roboto_500Medium', '700': 'Roboto_700Bold' } as const;
+const italicFamilies = { '400': 'Roboto_400Regular_Italic', '700': 'Roboto_700Bold_Italic' } as const;
+export type FontFamily = (typeof families)[keyof typeof families] | (typeof italicFamilies)[keyof typeof italicFamilies];
+// Italic has two faces: Bold Italic from 600 up, Regular Italic below.
+export function familyFor(weight: string | number | undefined, italic = false): FontFamily {
   const w = weight === undefined ? 400 : weight === 'bold' ? 700 : Number(weight) || 400;
-  if (w <= 300) return families['300'];
+  if (italic) return w >= 600 ? italicFamilies['700'] : italicFamilies['400'];
   if (w <= 400) return families['400'];
   if (w <= 500) return families['500'];
   return families['700'];
@@ -137,3 +139,8 @@ export const type = {
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
 } as const;
 export type TypeVariant = keyof typeof type;
+
+// Style for every TextInput: Roboto 400 at the body size, scaled by the phone's text size (optionally capped).
+export function inputText(fontScale: number, max = Infinity) {
+  return { fontFamily: familyFor('400'), fontSize: type.body.fontSize * Math.min(fontScale, max) };
+}
