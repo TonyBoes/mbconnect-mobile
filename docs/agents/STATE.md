@@ -20,6 +20,8 @@ Updated: 2026-12-09 overnight. True when written; check branches and tickets bef
 
 ## Waiting on the owner
 
+- Blocked host hit by ticket 06: `docs.swmansion.com` (Reanimated/Gesture Handler docs). Not needed now; allow it if we need their Jest setup docs.
+
 - Design round 2 sign-off (review page updated with the large-text fixes).
 - Sign-in: which features need an admin-created account (recommended: MB Baptisms only).
 - Replacing the live app: accept losing on-device Passport state (recommended, ship outside the meeting window); ship date and when to raise the update flag.
