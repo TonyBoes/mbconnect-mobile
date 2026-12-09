@@ -1,6 +1,13 @@
-import Placeholder from '../menu/Placeholder';
+import { useRouter } from 'expo-router';
 
-// Placeholder until the real screen is built.
-export default function Screen() {
-  return <Placeholder title="Sponsors" />;
+import { SponsorsView } from '../meeting/SponsorsView';
+import { Screen } from '../ui';
+
+export default function SponsorsScreen() {
+  const router = useRouter();
+  return (
+    <Screen title="Sponsors" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+      <SponsorsView />
+    </Screen>
+  );
 }

@@ -1,6 +1,13 @@
-import Placeholder from '../menu/Placeholder';
+import { useRouter } from 'expo-router';
 
-// Placeholder until the real screen is built.
-export default function Screen() {
-  return <Placeholder title="Speakers" />;
+import { SpeakersView } from '../meeting/SpeakersView';
+import { Screen } from '../ui';
+
+export default function SpeakersScreen() {
+  const router = useRouter();
+  return (
+    <Screen title="Speaker Bios" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+      <SpeakersView />
+    </Screen>
+  );
 }
