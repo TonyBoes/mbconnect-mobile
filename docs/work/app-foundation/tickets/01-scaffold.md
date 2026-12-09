@@ -1,5 +1,5 @@
 # 01: Scaffold the app and its checks
-Status: ready
+Status: in-progress
 Blocked by: none
 Spec: ../spec.md
 ## What to build
