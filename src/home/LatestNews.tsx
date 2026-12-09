@@ -40,7 +40,7 @@ export function LatestNews({ items, categories, onOpen, onAll }: { items: NewsIt
   const small = rest.slice(0, 2);
   return (
     <>
-      <NewsCard item={lead} categories={categories} onPress={() => onOpen(lead)} />
+      <NewsCard lead item={lead} categories={categories} onPress={() => onOpen(lead)} />
       {small.length > 0 ? (
         <View style={{ flexDirection: 'row', gap: spacing.m }}>
           {small.map((item) => (

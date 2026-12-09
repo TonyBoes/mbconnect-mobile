@@ -10,7 +10,7 @@ import { NewsImage } from './NewsImage';
 import { PDF_UNAVAILABLE_NOTE, storyAction } from './openStory';
 
 /** Current tab: a full image card. A link-only story carries its badge; a PDF-only one is shown disabled with a note. */
-export function NewsCard({ item, categories, onPress }: { item: NewsItem; categories: NewsCategory[]; onPress: () => void }) {
+export function NewsCard({ item, categories, onPress, lead }: { item: NewsItem; categories: NewsCategory[]; onPress: () => void; /** The Home lead story: a larger title. */ lead?: boolean }) {
   const label = categoryLabel(item, categories);
   const linkOnly = isLinkOnly(item);
   const unavailable = storyAction(item).kind === 'unavailable';
@@ -31,7 +31,7 @@ export function NewsCard({ item, categories, onPress }: { item: NewsItem; catego
             <Text v="footnote" c="textSecondary">{item.pinned ? 'Pinned · ' : ''}{formatNewsDate(item.publishAt)}</Text>
             {linkOnly ? <ExternalBadge type={item.linkType} /> : null}
           </View>
-          <Text v="headline" clamp={3}>{item.title}</Text>
+          <Text v={lead ? 'title' : 'headline'} clamp={3}>{item.title}</Text>
           <Text v="subhead" c="textSecondary" numberOfLines={2}>{item.summary}</Text>
           {unavailable ? <Text v="footnote" c="textSecondary">{PDF_UNAVAILABLE_NOTE}</Text> : null}
         </View>

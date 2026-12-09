@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { Linking } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 
 import RootLayout from '../app/_layout';
 import HomeScreen from '../app/(tabs)/index';
@@ -84,6 +84,14 @@ describe('Year-round Home: latest news', () => {
     await screen.findByText('Looking for more resources?');
     expect(screen.queryByText('All News')).toBeNull();
     expect(screen.queryByText(/^Story /)).toBeNull();
+  });
+
+  it('gives the lead story the larger title style, unlike the small cards', async () => {
+    await openHome({ news: [story(1), story(2)] });
+    const size = (t: string) => StyleSheet.flatten(screen.getByText(t).props.style).fontSize;
+    // The test device scales text, so compare the two rather than expect literals.
+    expect(size('Story 1')).toBeGreaterThan(size('Story 2')!);
+    expect(size('Story 1')! / size('Story 2')!).toBeCloseTo(22 / 15, 1);
   });
 
   it('shows the lead story, the next two and nothing beyond them', async () => {
@@ -175,6 +183,14 @@ describe('Year-round Home: tiles', () => {
 });
 
 describe('Year-round Home: social and resources', () => {
+  it('gives each social button a name, the link role and a 48-point target', async () => {
+    await openHome();
+    for (const name of ['Facebook', 'X', 'Instagram', 'LinkedIn']) {
+      const b = await screen.findByRole('link', { name });
+      expect(StyleSheet.flatten(b.props.style).minHeight).toBe(48);
+    }
+  });
+
   it('opens the social profiles', async () => {
     await openHome();
     await fireEvent.press(await screen.findByLabelText('Facebook'));
