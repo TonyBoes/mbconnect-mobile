@@ -1,5 +1,5 @@
 # 05: Calendar and media lists virtualised
-Status: ready
+Status: in-progress
 Blocked by: none
 Spec: ../spec.md
 ## What to build
