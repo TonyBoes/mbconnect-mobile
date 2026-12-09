@@ -5,6 +5,7 @@ import { AlertsProvider } from '../data/AlertsProvider';
 import { AppModeProvider } from '../data/AppModeProvider';
 import { BulletinsProvider } from '../data/BulletinsProvider';
 import { CalendarProvider } from '../data/CalendarProvider';
+import { MediaProvider } from '../data/MediaProvider';
 import { MenuButtonsProvider } from '../data/MenuButtonsProvider';
 import { NewsProvider } from '../data/NewsProvider';
 import { MenuDrawer } from '../menu/MenuDrawer';
@@ -21,6 +22,7 @@ export default function RootLayout() {
               <CalendarProvider>
                 <MenuButtonsProvider>
                   <BulletinsProvider>
+                    <MediaProvider>
                     <Drawer
                       drawerContent={(props) => <MenuDrawer {...props} />}
                       screenOptions={{ headerShown: false, drawerPosition: 'right', drawerType: 'front' }}
@@ -38,6 +40,7 @@ export default function RootLayout() {
                       <Drawer.Screen name="speakers" />
                       <Drawer.Screen name="sponsors" />
                     </Drawer>
+                  </MediaProvider>
                   </BulletinsProvider>
                 </MenuButtonsProvider>
               </CalendarProvider>

@@ -1,0 +1,61 @@
+import { describe, expect, it, jest } from '@jest/globals';
+
+import { MEDIA_MAX_AGE_MS, createMediaController, type MediaSource } from '../data/mediaController';
+import { createContentCache, type KeyValueStore } from '../data/contentCache';
+import type { Media } from '../domain/media';
+
+const store = (): KeyValueStore => {
+  const m = new Map<string, string>();
+  return { getItem: async (k) => m.get(k) ?? null, setItem: async (k, v) => void m.set(k, v), removeItem: async (k) => void m.delete(k) };
+};
+const media: Media = { id: 'a', title: 'Opening', year: 2026, speakerName: 'S', priority: 1, event: 'am', hold: false };
+
+const setup = () => {
+  let t = 1_000_000;
+  const now = () => t;
+  const cache = createContentCache(store(), now);
+  const fetch = jest.fn<MediaSource['fetch']>().mockResolvedValue([media]);
+  return { fetch, make: () => createMediaController({ source: { fetch }, cache, now }), advance: (ms: number) => void (t += ms) };
+};
+
+describe('media controller', () => {
+  it('is checking, then fresh after the first fetch', async () => {
+    const { make } = setup();
+    const c = make();
+    expect(c.getState().freshness).toBe('checking');
+    await c.start();
+    expect(c.getState().freshness).toBe('fresh');
+    expect(c.getState().media).toEqual([media]);
+  });
+
+  it('does not fetch again on resume within six hours, and does after', async () => {
+    const { make, fetch, advance } = setup();
+    const c = make();
+    await c.start();
+    advance(MEDIA_MAX_AGE_MS - 1);
+    await c.resume();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    advance(1);
+    await c.resume();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('is unavailable when nothing is saved and the fetch fails', async () => {
+    const { make, fetch } = setup();
+    fetch.mockRejectedValue(new Error('offline'));
+    const c = make();
+    await c.start();
+    expect(c.getState().freshness).toBe('unavailable');
+  });
+
+  it('shows the saved copy as stale when it is old and the fetch fails', async () => {
+    const { make, fetch, advance } = setup();
+    await make().start();
+    advance(MEDIA_MAX_AGE_MS + 1);
+    fetch.mockRejectedValue(new Error('offline'));
+    const c = make();
+    await c.start();
+    expect(c.getState().freshness).toBe('stale');
+    expect(c.getState().media).toEqual([media]);
+  });
+});

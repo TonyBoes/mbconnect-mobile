@@ -25,7 +25,7 @@ describe('seed script', () => {
   it('plans fixed document ids (dry run, no writes)', () => {
     const r = run({ FIRESTORE_EMULATOR_HOST: '127.0.0.1:1' }, ['--dry-run']);
     expect(r.status).toBe(0);
-    for (const id of ['flags/current', 'bulletins/seed-bulletin-1', 'alerts/seed-alert-1', 'menuButtons/seed-menu-1', 'newsCategories/news', 'news/seed-news-01', 'calendarEvents/seed-cal-training']) {
+    for (const id of ['flags/current', 'bulletins/seed-bulletin-1', 'media/seed-media-2023-am-1', 'alerts/seed-alert-1', 'menuButtons/seed-menu-1', 'newsCategories/news', 'news/seed-news-01', 'calendarEvents/seed-cal-training']) {
       expect(r.stdout).toContain(id);
     }
   });
