@@ -1,13 +1,13 @@
 # 12: Background, resume and read costs
-Status: in-progress
+Status: done
 Blocked by: 05, 07, 09
 Spec: ../spec.md
 ## What to build
 Prove ticket 08's plan on the web build against the emulators: listeners that must stay live (flags, alerts) close when the app backgrounds and reopen on resume; rarely changing content (menu buttons, categories, calendar) is re-fetched only past its max age; a cold offline start shows cached content with the stale notice. Measure reads per cold start and per resume.
 ## Acceptance criteria
-- [ ] A test or scripted check shows listeners detached on background and re-attached on resume
-- [ ] A cold start with the emulator stopped shows cached alerts, news and calendar with the stale/unavailable notice
-- [ ] Reads per cold start and per resume recorded in Notes
+- [x] A test or scripted check shows listeners detached on background and re-attached on resume
+- [x] A cold start with the emulator stopped shows cached alerts, news and calendar with the stale/unavailable notice
+- [x] Reads per cold start and per resume recorded in Notes
 ## Test seam
 Scripted check against the emulators; Jest for the lifecycle.
 ## Notes
@@ -20,3 +20,4 @@ Scripted check against the emulators; Jest for the lifecycle.
 - **Bugs found and fixed.** (1) The flags listener never delivered its server answer on resume (the doc was already in memory, so only metadata changed): added `includeMetadataChanges`. (2) Offline, `getDocs` answered "no documents" from the device and the calendar/menu fetch overwrote the saved copy with an empty list: both now use `getDocsFromServer`, which fails offline. (3) Year-round Home showed cached news with no stale notice: added the news FreshnessNotice.
 - **Cold offline start** (emulators stopped, same browser profile). Shots in `screenshots/` (gitignored): `offline-recent-*` (copies minutes old: Alerts and News show "Showing ... saved at"; Home and Calendar show no notice, correctly, as the calendar's 1 h age has not passed) and `offline-aged7h-*` (copies 7+ h old: Home, Alerts, News and Calendar all show the stale notice with cached content).
 - **Log noise.** `setLogLevel('silent')` in `firebase.ts`; every listener and one-shot fetch reports failures through `reportFirestoreError`, which stays quiet for `unavailable` (offline) and `console.warn`s anything else (permission-denied, missing index) with the listener's name: visible as a yellow dev toast, not red. Why silent rather than `error`: the SDK's `error` level is exactly what prints the offline retries. Browser "Failed to load resource: ERR_CONNECTION_REFUSED" lines remain; they are Chromium's, not Firestore's.
+- ad2e90c verified by coordinator: 357 tests, typecheck, lint; aged-7h offline Home viewed. Fixed along the way: flags not re-delivering on resume (includeMetadataChanges); offline getDocs overwriting the cache with empty (now getDocsFromServer); Home missing the stale notice. Firestore log level silent; non-offline errors go to console.warn via reportFirestoreError.
