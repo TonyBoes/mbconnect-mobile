@@ -14,3 +14,4 @@ Mapping table: comment in src/theme/tokens.ts. Rule applied: faked bold of Mediu
 Ionic 8 defaults (ion-title, ion-button, ion-chip, tab button) are not in the snapshot; they come from memory and are unverified.
 Screenshots (gitignored, screenshots/): calendar-*, alerts-*, meeting-*, news-*, viewed. Year-round Home not shot: no mode override exists and the emulator is in meeting mode.
 Not viewed: News and Calendar detail pages individually beyond the list; the segment tab on/off weights (500/700) are unchanged from before.
+- Coordinator: Ionic default weights (title, button, chip, tab and segment button) were not checked against Ionic 8.8.11's source (its styles are loaded indirectly; I dropped the search). Owner to compare by eye: Q19.
