@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { act, render, screen, within } from '@testing-library/react-native';
+import { act, cleanup, render, screen, within } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import HomeScreen from '../app/(tabs)/index';
@@ -21,7 +21,7 @@ const store = (): KeyValueStore => {
   };
 };
 
-const renderHome = async (cache = createContentCache(store())) => {
+const renderHome = async (cache = createContentCache(store()), fontScale?: number) => {
   let push: (f: Flags) => void = () => {};
   const source: FlagsSource = {
     subscribe(cb) {
@@ -31,7 +31,7 @@ const renderHome = async (cache = createContentCache(store())) => {
   };
   await render(
     <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
-      <ThemeProvider>
+      <ThemeProvider fontScale={fontScale}>
         <AppModeProvider cache={cache} source={source}>
           <AlertsProvider source={{ subscribe: () => () => {} }} seenStore={store()} cache={cache}>
             <NewsProvider source={{ listen: () => () => {}, listenCategories: () => () => {} }} cache={cache}>
@@ -75,5 +75,18 @@ describe('Home by mode', () => {
     expect(grid.queryByText('MB Baptisms')).toBeNull();
     expect(grid.queryByText('Scavenger Hunts')).toBeNull();
     expect(grid.getByText('Schedule')).toBeTruthy();
+  });
+
+  it('lays the meeting tiles out in two columns at normal text and one column above the large-text threshold', async () => {
+    const rowSizes = async (fontScale: number) => {
+      const cache = createContentCache(store());
+      await cache.set('flags', { ...initFlags, appMode: 'meeting' });
+      await renderHome(cache, fontScale);
+      const grid = await screen.findByTestId('home-tiles');
+      return grid.children.map((row) => (typeof row === 'string' ? 0 : row.children.length));
+    };
+    expect((await rowSizes(1)).slice(0, 3)).toEqual([2, 2, 2]);
+    await cleanup();
+    expect((await rowSizes(2)).every((n) => n === 1)).toBe(true);
   });
 });

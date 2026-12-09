@@ -19,6 +19,9 @@ function sources(dir: string): string[] {
 const rawColour = /#[0-9a-fA-F]{3,8}\b|\brgba?\(/;
 const rawSize = /\b(fontSize|lineHeight|margin\w*|padding\w*|borderRadius\w*|\w*Radius)\s*:\s*-?[1-9]/;
 
+// Sizes and fades that are design decisions too: dialog max sizes, window fractions, opacity levels.
+const rawLayout = /\b(max|min)(Width|Height)\s*:\s*['"]?[1-9]|\bopacity\s*:.*\b0?\.\d|\*\s*0?\.\d/i;
+
 function violations(re: RegExp): string[] {
   return sources(root).flatMap((f) =>
     fs.readFileSync(f, 'utf8').split('\n').flatMap((line: string, i: number) => (re.test(line) ? [`${path.relative(root, f)}:${i + 1}: ${line.trim()}`] : [])),
@@ -35,9 +38,17 @@ describe('theme rules', () => {
   it('no numeric font size, margin, padding or radius outside src/theme', () => {
     expect(violations(rawSize)).toEqual([]);
   });
+  it('no numeric dialog size, window fraction or opacity outside src/theme', () => {
+    expect(violations(rawLayout)).toEqual([]);
+  });
   it('the check itself catches offenders', () => {
     expect(rawColour.test("color: '#fff'")).toBe(true);
     expect(rawSize.test('padding: 13,')).toBe(true);
+    expect(rawLayout.test("maxHeight: '92%',")).toBe(true);
+    expect(rawLayout.test('maxWidth: 560,')).toBe(true);
+    expect(rawLayout.test('opacity: disabled ? 0.5 : 1,')).toBe(true);
+    expect(rawLayout.test('height: Math.round(height * 0.4)')).toBe(true);
+    expect(rawLayout.test('minHeight: layout.listMinHeight')).toBe(false);
     expect(rawSize.test('paddingHorizontal: spacing.m,')).toBe(false);
   });
 });

@@ -72,6 +72,14 @@ export const sizes = {
   tileMin: 96,
   drawer: 320,
 } as const;
+// Dialog and list sizes, and how faded a disabled control is.
+export const layout = {
+  dialogMaxWidth: 560,
+  dialogMaxHeight: '92%', // of the window: the card shrinks its list instead of running off screen
+  listHeightFraction: 0.4, // of the window height, for a picker's result list
+  listMinHeight: 96, // the list never shrinks below about two rows
+} as const;
+export const opacity = { disabled: 0.5, tileDisabled: 0.6 } as const;
 export const ratio = { wide: 16 / 9 } as const;
 
 // Text-size rules (round 2).

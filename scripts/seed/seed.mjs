@@ -8,6 +8,7 @@
  *   FIRESTORE_EMULATOR_HOST=127.0.0.1:8349 node scripts/seed/seed.mjs [--dry-run] [--set-mode auto|meeting|yearRound]
  */
 import { buildAlerts, buildBulletins, buildFlags, buildMedia, buildMenuButtons } from './app-content.mjs';
+import { buildBaptismTotals, buildChurches } from './churches.mjs';
 import { buildCalendar, buildNews, buildNewsCategories } from './content.mjs';
 
 const host = process.env.FIRESTORE_EMULATOR_HOST;
@@ -20,7 +21,7 @@ if (!host) {
 }
 
 const PROJECT_ID = 'demo-mbc';
-const TIME_FIELDS = new Set(['publishAt', 'expiresAt', 'start', 'end']);
+const TIME_FIELDS = new Set(['publishAt', 'expiresAt', 'start', 'end', 'lastUpdatedAt']);
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
@@ -53,12 +54,19 @@ const plan = [
   ['media', buildMedia()],
   ['newsCategories', buildNewsCategories()],
   ['news', buildNews(now)],
-  ['calendarEvents', buildCalendar(now)]
+  ['calendarEvents', buildCalendar(now)],
+  ['baptismTotals', buildBaptismTotals(now)]
 ];
+
+const churches = buildChurches();
+const CHURCH_BATCH = 500; // Firestore's limit per commit
 
 if (dryRun) {
   console.log(`[DRY RUN] emulator ${host}, project ${PROJECT_ID}`);
   for (const [col, docs] of plan) for (const [id, d] of Object.entries(docs)) console.log(`  ${col}/${id} - "${d.title ?? d.label ?? d.name ?? ''}"`);
+  const ids = Object.keys(churches);
+  for (const id of ids.slice(0, 3)) console.log(`  churches/${id} - "${churches[id].name}"`);
+  console.log(`  ...churches: ${ids.length} docs in batches of ${CHURCH_BATCH}`);
   process.exit(0);
 }
 
@@ -79,3 +87,20 @@ for (const [col, docs] of plan) {
   }
   console.log(`  ${col}: ${Object.keys(docs).length} docs`);
 }
+
+// The church list is ~1,700 docs: written in batched commits instead of one request each.
+const dbPath = `projects/${PROJECT_ID}/databases/(default)/documents`;
+const churchDocs = Object.values(churches);
+for (let i = 0; i < churchDocs.length; i += CHURCH_BATCH) {
+  const writes = churchDocs.slice(i, i + CHURCH_BATCH).map((d) => ({ update: { name: `${dbPath}/churches/${d.orgId}`, ...toFields(d) } }));
+  const res = await fetch(`http://${host}/v1/${dbPath.replace('/documents', '')}/documents:commit`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ writes })
+  });
+  if (!res.ok) {
+    console.error(`FAILED churches batch at ${i}: ${res.status} ${await res.text()}`);
+    process.exit(1);
+  }
+}
+console.log(`  churches: ${churchDocs.length} docs`);
