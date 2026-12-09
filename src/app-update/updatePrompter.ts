@@ -28,8 +28,11 @@ const openStore = async (url: string) => {
   await Linking.openURL(url);
 };
 
-/** Only plain digits count as a version code; empty or garbage never prompts. */
-const parseCode = (v: unknown): number => (typeof v === 'string' && /^\d+$/.test(v.trim()) ? Number(v.trim()) : NaN);
+/** Plain-digit strings and non-negative whole numbers (Firestore may store either) count; anything else never prompts. */
+const parseCode = (v: unknown): number => {
+  if (typeof v === 'number') return Number.isInteger(v) && v >= 0 ? v : NaN;
+  return typeof v === 'string' && /^\d+$/.test(v.trim()) ? Number(v.trim()) : NaN;
+};
 
 /** Returns a checker that, the first time the flags carry a newer version for this platform, asks once. */
 export function createUpdatePrompter(deps: {

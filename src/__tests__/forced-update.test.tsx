@@ -45,6 +45,18 @@ describe('forced update prompter', () => {
     expect(prompt).not.toHaveBeenCalled();
   });
 
+  it('prompts when the version is stored as a number', async () => {
+    const { prompt, check } = setup('ios');
+    await check(flags({ versionIOS: 270100 as unknown as string }));
+    expect(prompt).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([NaN, -5, 270000.5, Infinity])('does not prompt for the number %j', async (v) => {
+    const { prompt, check } = setup('ios');
+    await check(flags({ versionIOS: v as unknown as string }));
+    expect(prompt).not.toHaveBeenCalled();
+  });
+
   it('prompts only once per process', async () => {
     const { prompt, check } = setup('ios');
     await check(flags({ versionIOS: '280000' }));
