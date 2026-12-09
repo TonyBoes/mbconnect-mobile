@@ -95,14 +95,6 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
-{id:'Q20',tab:'blocking',title:'Merge the font fix into main?',holds:'nothing urgent; keeps main matching what you see',
- body:'Roboto now ships with the app (regular, medium, bold, plus italics), so every phone and browser shows the same font, typed text and the alert badge included. Text weights follow today\u2019s app (details in Q19). The branch is built on Passport, so merging it also merges Passport (Q18). 782 tests and the 14 database tests pass; the review\u2019s must-fix and should-fixes are fixed.',
- rec:'Yes, merge (with Q18). Q19 adjustments, if any, can follow as a small change.',links:[['App in your browser','http://100.83.0.115:8348/']]},
-
-{id:'Q18',tab:'blocking',title:'Merge Passport into main?',holds:'starting the font fix on a clean main',
- body:'Built and reviewed on feature/passport: the Scavenger Hunts tile on the meeting Home, hunt list, sign-up with the church search and the required sharing tick, hunt and booth pages, checking off booths by camera or typed code with today\u2019s seven result messages, the completion screen with the 6-character code and the prize-desk QR code (decoded and checked), and offline progress that syncs when the connection returns. 760 tests plus 14 tests against the local database with the real security rules pass (database tests run twice). Two reviews: no must-fix; every should-fix fixed. In your browser, booth codes to type are in screenshots/booth-codes.csv in the repo folder; the camera only works on a phone.',
- rec:'Yes, merge.',links:[['Scavenger Hunts in your browser','http://100.83.0.115:8348/passport']]},
-
 {id:'Q19',tab:'upcoming',title:'Do the fonts and weights look like today\u2019s app now?',holds:'nothing; tells me which text styles still need a different weight',
  body:'The app now ships Roboto itself, so your Mac shows the right font. Each text style uses the weight of the matching element in today\u2019s app. Where today\u2019s app asks for semibold or bold, it only has medium loaded, so the browser fakes the bold; I used a real bold there. A few defaults (screen titles, buttons, chips, tab labels) come from Ionic and I couldn\u2019t confirm them from its source. Reload the app and compare with the live app on your phone.',
  rec:'Tell me any text that looks heavier or lighter than today (for example \u201cscreen titles too bold\u201d), and I\u2019ll adjust that style only.',links:[['Home','http://100.83.0.115:8348/'],['News','http://100.83.0.115:8348/news'],['Calendar','http://100.83.0.115:8348/calendar']]},
@@ -133,6 +125,7 @@ const Q=[
  rec:'Keep them bundled.',links:[]}
 ];
 const DONE=[
+ '2026-12-09 Q20 and Q18: merge the font fix and Passport: yes, merged',
  '2026-12-09 Q17: the sharing tick is required in booth-sharing hunts; sample text fixed',
  '2026-12-09 Q6: removed: shipping, store builds and the update prompt are yours; I only write the code',
  '2026-12-09 Q4: checking the app in Expo Go is on hold',

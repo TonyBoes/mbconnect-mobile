@@ -4,18 +4,15 @@ Updated: 2026-12-09 morning. True when written; check branches and tickets befor
 
 ## Current work
 
-- Merged to main: app-foundation (`7cac94b`), documents-and-media (`c2ea1ea`; 469 tests)
-- Merged to main 2026-12-09: design follow-ups and MB Baptisms (`23d7841`)
-- Ready to merge (Q18): Passport on `feature/passport` (all 8 tickets; 760 tests + 14 emulator tests; reviews 0 must-fix, 7 should-fix fixed in `2944409`, emulator test fix `26e5102`)
-- Ready to merge (Q20): font fix on `feature/fonts` (built on Passport; 782 tests + 14 emulator; review 1 must-fix + 5 should-fix fixed in `a951a08`). Q19: owner compares weights by eye.
+- Main (`4d0a567`) has every screen of mbc-app: foundation, documents and media, design follow-ups, MB Baptisms, Passport, bundled Roboto. Features merged 2026-12-09.
+- Next: release checks (security, accessibility, performance, launch) on main with `solo-crew:release-audit`; then fixes from them and from Q19.
 - Distribution is the owner's (manual, local). Release note for him, not a question: raise `flags/current` to 270000 only after 27.0.0 is live in both stores.
-- The web build runs for the owner at http://100.83.0.115:8348/ (Metro PID in /tmp/metro-web.pid, log /tmp/metro-web.log); emulators seeded on 8349/8351. Restart the web build after merges; agents reuse it instead of starting their own.
-- Screenshots pages: foundation https://claude.ai/artifact/3xmZhsXEMgeQaDYKuQbKVk; design https://claude.ai/artifact/BSJWFPUyd2oP54CiRvy8NX
-- Wayfinding for the port continues in `docs/work/port-mbc-app/map.md`
+- The web build runs for the owner at http://100.83.0.115:8348/ (watch mode, serves the working tree); emulators seeded on 8349/8351, meeting mode on. Agents reuse them; never pkill.
+- Wayfinding: `docs/work/port-mbc-app/map.md`
 
 ## Next action
 
-- After the merges: update `docs/work/port-mbc-app/map.md` with the finished features after the Passport merge.
+- Run the release audit.
 
 ## Waiting on the owner
 
