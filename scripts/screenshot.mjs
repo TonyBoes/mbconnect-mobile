@@ -11,7 +11,8 @@ for (const colorScheme of ['light', 'dark']) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(url, { waitUntil: 'networkidle', timeout: 120000 });
+  await page.goto(url, { waitUntil: 'load', timeout: 120000 });
+  await page.waitForTimeout(3000); // networkidle never comes with live Firestore listeners
   await page.screenshot({ path: `screenshots/${name}-${colorScheme}.png` });
   if (errors.length) console.error('page errors:', errors);
   await page.close();
