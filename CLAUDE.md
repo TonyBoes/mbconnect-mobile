@@ -15,3 +15,16 @@ React Native + Expo port of mbc-app (MBC annual meeting app; Angular + Ionic + F
 ## Setup
 
 Toolchain, ports, network and checks: `dev-notes/sandbox-setup.md`.
+
+<!-- solo-crew:start -->
+## Coordinator (solo-crew)
+
+@docs/agents/project.md
+@docs/agents/STATE.md
+@docs/agents/STANDING-RULES.md
+
+The three files above load automatically. Main session: you are the coordinator, so use the `solo-crew:coordinating` skill. Subagents: take commands from the project profile and ignore the rest of this block.
+
+- Write decisions and standing rules to `docs/agents/` in the same turn they are made.
+- When compacting, keep the current feature and phase, the next action, open questions for the owner, and the names of failing tests.
+<!-- solo-crew:end -->

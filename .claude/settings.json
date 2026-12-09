@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git branch -D *)",
+      "Bash(git rebase *)",
+      "Bash(npm publish *)",
+      "Bash(firebase deploy *)",
+      "Bash(pnpm publish *)",
+      "Bash(eas *)",
+      "Bash(npx eas *)",
+      "Bash(pnpm dlx eas-cli *)",
+      "Bash(npx eas-cli *)",
+      "Bash(npx expo login *)",
+      "Bash(pnpm expo login *)",
+      "Bash(npx expo run:*)",
+      "Bash(pnpm expo run:*)",
+      "Bash(npx expo prebuild *)",
+      "Bash(pnpm expo prebuild *)",
+      "Bash(firebase login *)",
+      "Bash(firebase use *)"
+    ]
+  }
+}

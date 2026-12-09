@@ -1,0 +1,31 @@
+# Decision log
+
+One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
+
+### 2026-12-08 Stack: React Native with Expo SDK 58, TypeScript, Expo Router, pnpm; Metro on 8348
+
+- Why: port of mbc-app (Angular + Ionic + Firebase) to React Native. SDK 58 because store Expo Go supports only the latest SDK (Expo docs, checked 2026-12-08); the project must track whatever SDK store Expo Go supports.
+- Instead of: staying on Angular + Ionic + Capacitor.
+- Decided by: owner
+- Reversible: no
+
+### 2026-12-08 On-device testing deferred; agent tests without a device
+
+- Why: Expo Go on a physical iPhone requires an Expo account on both CLI and app, and the sandbox has no account. No KVM, so no Android emulator; the iOS Simulator needs macOS. Agent testing is Jest + React Native Testing Library, the web build in headless Chromium (Playwright), and Firebase SDK tests against the emulators.
+- Instead of: an Expo account now, or the iOS Simulator on the Mac.
+- Decided by: owner
+- Reversible: easily
+
+### 2026-12-08 Firebase emulators only, `demo-` project id, ports 8349–8355
+
+- Why: hosting and backend are open; a `demo-` id needs no credentials and never contacts a real backend. Port map in `dev-notes/sandbox-setup.md` §1.
+- Instead of: a real Firebase project.
+- Decided by: owner
+- Reversible: easily
+
+### 2026-12-08 No Expo account, EAS or tunnel
+
+- Why: no build credentials in the sandbox; phone reaches Metro over Tailscale at 100.83.0.115.
+- Instead of: EAS builds, `expo start --tunnel`.
+- Decided by: owner
+- Reversible: with effort

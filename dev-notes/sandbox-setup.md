@@ -32,8 +32,13 @@ Balanced policy. Hosts this setup touches:
 | `docs.expo.dev` | allowed for this sandbox | Expo docs (SDK / Expo Go version checks) |
 | `api.expo.dev` | allowed for this sandbox | Expo CLI API: SDK and package version data for `expo start` / `expo install` |
 | `firebase-public.firebaseio.com` | **blocked, leave it** | firebase-tools MOTD / remote config fetch |
+| `cdp.expo.dev` | **blocked on purpose** | likely Expo CLI telemetry; `EXPO_NO_TELEMETRY=1` is set (3.3) |
+| `reactnative.directory` | **blocked on purpose** | likely `expo-doctor`'s package check, which may not work here |
 | Playwright browser CDN | not used | Debian `chromium` instead |
 | `exp.host` | not allowed | not needed so far; if anything asks for it, stop and report |
+
+`cdp.expo.dev` and `reactnative.directory` were blocked silently during setup, without stopping anything. Keep all three
+blocked hosts blocked (owner, 2026-12-08).
 
 `firebase-public.firebaseio.com` being blocked makes every `firebase` command print
 `⚠ Unable to fetch the CLI MOTD and remote config...`. Harmless: the command still completes.
@@ -81,16 +86,17 @@ cat > /etc/sandbox-persistent.sh <<'EOF'
 export NO_UPDATE_NOTIFIER=1
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 export REACT_NATIVE_PACKAGER_HOSTNAME=100.83.0.115
+export EXPO_NO_TELEMETRY=1
 EOF
 ```
 
 Check from a new shell:
 
 ```bash
-bash -c 'echo "$NO_UPDATE_NOTIFIER|$JAVA_HOME|$REACT_NATIVE_PACKAGER_HOSTNAME"; command -v pnpm firebase'
+bash -c 'echo "$NO_UPDATE_NOTIFIER|$JAVA_HOME|$REACT_NATIVE_PACKAGER_HOSTNAME|$EXPO_NO_TELEMETRY"; command -v pnpm firebase'
 ```
 
-Expected: `1|/usr/lib/jvm/java-21-openjdk-amd64|100.83.0.115`, then `/usr/local/share/npm-global/bin/pnpm` and
+Expected: `1|/usr/lib/jvm/java-21-openjdk-amd64|100.83.0.115|1`, then `/usr/local/share/npm-global/bin/pnpm` and
 `.../firebase`. The image sets the npm prefix and its `PATH` entry in the container's process environment, not in a
 profile file, so every session inherits them, but `env -i bash -l` strips them. Don't check with `env -i`.
 
