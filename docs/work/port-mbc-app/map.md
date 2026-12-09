@@ -59,6 +59,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 
 - mbc-app ships from Tony's Mac; ids, versions and update-in-place constraints are recorded → tickets/04-current-release.md
 - Data contract recorded: reads need no sign-in; writes need the same anonymous uid that's in the payload → tickets/02-data-contract.md
+- Every native capability has an in-stack Expo route that runs in Expo Go, except background audio and the real splash (dev build only); QR generation and the Firebase client need owner approval; PDF open needs a prototype → tickets/03-native-capabilities.md
 
 ## Tickets
 
@@ -66,7 +67,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 |---|---|---|---|
 | Feature inventory → tickets/01-feature-inventory.md | research | none | in-progress |
 | Data contract → tickets/02-data-contract.md | research | none | done |
-| Native capabilities on Expo SDK 58 → tickets/03-native-capabilities.md | research | none | in-progress |
+| Native capabilities on Expo SDK 58 → tickets/03-native-capabilities.md | research | none | done |
 | How mbc-app ships today → tickets/04-current-release.md | research | none | done |
 | Current look of mbc-app → tickets/05-current-look.md | research | none | in-progress |
 | Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01 | blocked |
@@ -79,6 +80,8 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 | Backend the release points at → tickets/13-release-backend.md | decision | owner | needs-owner |
 
 ## Not yet specified
+
+- Opening downloaded PDFs on the device (no Expo equivalent of the current file opener); likely a prototype ticket once scope confirms the docs screen stays.
 
 - Changes the app may need from the dashboard's data or rules. These will come out of the data contract and scope
   tickets, as questions for the owner.
