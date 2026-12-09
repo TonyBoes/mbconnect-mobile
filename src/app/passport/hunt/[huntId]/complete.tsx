@@ -1,15 +1,21 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React from 'react';
+import React, { useCallback, useEffect } from 'react';
 
-import { Screen, Text } from '../../../../ui';
+import { usePassport } from '../../../../data/PassportProvider';
+import { CompletionPage } from '../../../../passport/CompletionPage';
+import { Screen } from '../../../../ui';
 
-// Placeholder until ticket 06 builds the completion screen.
 export default function PassportCompleteScreen() {
   const { huntId } = useLocalSearchParams<{ huntId: string }>();
   const router = useRouter();
+  const { state, loaded, flush } = usePassport();
+  const toHunt = useCallback(() => router.replace({ pathname: '/passport/hunt/[huntId]', params: { huntId } }), [router, huntId]);
+  useEffect(() => {
+    if (loaded) void flush('complete');
+  }, [loaded, flush]);
   return (
-    <Screen title="Completion" onBack={() => (router.canGoBack() ? router.back() : router.replace({ pathname: '/passport/hunt/[huntId]', params: { huntId } }))}>
-      <Text c="textSecondary">The completion code is coming soon.</Text>
+    <Screen title="Hunt Complete" onBack={() => (router.canGoBack() ? router.back() : toHunt())}>
+      <CompletionPage huntId={huntId} state={state} loaded={loaded} onRedirect={toHunt} onBackToHunt={toHunt} />
     </Screen>
   );
 }
