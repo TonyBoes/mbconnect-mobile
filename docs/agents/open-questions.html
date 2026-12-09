@@ -98,7 +98,7 @@ const Q=[
 {id:'Q21',tab:'upcoming',title:'Security points for the dashboard project (rules and backend)',holds:'nothing in the app; the release is safer with them',
  body:'The security check found three things only the dashboard side can fix (its rules and Firebase project). 1) Anyone can make unlimited anonymous accounts, and the 10-minute baptism pause is per account, so a script could inflate the public baptism totals. 2) Booth workers and admins can list every hunt player’s name and email (a comment in the rules says this was accepted). 3) Booth codes are checked on the phone against hashes anyone can read, so short codes can be guessed offline.',
  opts:['1) Turn on Firebase App Check and sign-in rate limits when the production project is set up','2) Confirm the worker/admin access is still wanted, and that the hunt sign-up text says so','3) Make booth codes long and random (say 8+ characters) in the dashboard'],
- rec:'Yes to all three, handled in the dashboard project; nothing changes in this app.',links:[['Audit report (in the repo)','docs/work/release-audit/report.md']]},
+ rec:'Yes to all three, handled in the dashboard project; nothing changes in this app.',links:[]},
 
 {id:'Q22',tab:'upcoming',title:'Add “Forget my details” to Passport?',holds:'a privacy gap the security check flagged',
  body:'Passport keeps the player’s name and email on the phone, with no way to clear them short of deleting the app. Today’s app is the same. A small button on the Passport screen could clear them (and the hunt progress on the phone; what was already sent stays in the dashboard).',
