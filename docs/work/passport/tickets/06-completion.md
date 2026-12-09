@@ -1,5 +1,5 @@
 # 06: Completion
-Status: ready
+Status: in-progress
 Blocked by: 05
 Spec: ../spec.md
 ## What to build
