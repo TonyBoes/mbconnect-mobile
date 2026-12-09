@@ -14,7 +14,12 @@ let auth: Auth | null = null;
 
 function getApp(): { app: FirebaseApp; setup: FirebaseSetup } {
   if (!app || !setup) {
-    setup = firebaseSetup({ dev: __DEV__, platform: Platform.OS, hostUri: Constants.expoConfig?.hostUri });
+    setup = firebaseSetup({
+      dev: __DEV__,
+      platform: Platform.OS,
+      hostUri: Constants.expoConfig?.hostUri,
+      pageHost: typeof window !== 'undefined' ? window.location?.hostname : undefined,
+    });
     app = initializeApp(setup.options);
   }
   return { app, setup };
