@@ -5,6 +5,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import HomeScreen from '../app/(tabs)/index';
 import { AlertsProvider } from '../data/AlertsProvider';
 import { AppModeProvider } from '../data/AppModeProvider';
+import { MenuButtonsProvider } from '../data/MenuButtonsProvider';
+import { NewsProvider } from '../data/NewsProvider';
 import { createContentCache, type KeyValueStore } from '../data/contentCache';
 import { initFlags, type Flags } from '../data/flags';
 import type { FlagsSource } from '../data/modeController';
@@ -32,7 +34,11 @@ const renderHome = async (cache = createContentCache(store())) => {
       <ThemeProvider>
         <AppModeProvider cache={cache} source={source}>
           <AlertsProvider source={{ subscribe: () => () => {} }} seenStore={store()} cache={cache}>
-            <HomeScreen />
+            <NewsProvider source={{ listen: () => () => {}, listenCategories: () => () => {} }} cache={cache}>
+              <MenuButtonsProvider source={{ fetch: async () => [] }} cache={cache}>
+                <HomeScreen />
+              </MenuButtonsProvider>
+            </NewsProvider>
           </AlertsProvider>
         </AppModeProvider>
       </ThemeProvider>
@@ -41,14 +47,15 @@ const renderHome = async (cache = createContentCache(store())) => {
   return { push: (f: Flags) => act(() => push(f)) };
 };
 
-describe('Home mode placeholder', () => {
-  it('shows the mode decided from the flags', async () => {
+describe('Home by mode', () => {
+  it('shows the year-round Home when the flags say year-round', async () => {
     const { push } = await renderHome();
     await push({ ...initFlags, appMode: 'yearRound' });
-    expect(await screen.findByText('Year-round mode')).toBeTruthy();
+    expect(await screen.findByText('Looking for more resources?')).toBeTruthy();
+    expect(screen.queryByText('Meeting mode')).toBeNull();
   });
 
-  it('shows the cached mode when no answer comes', async () => {
+  it('keeps the meeting placeholder in meeting mode (ticket 10 builds it)', async () => {
     const cache = createContentCache(store());
     await cache.set('flags', { ...initFlags, appMode: 'meeting' });
     await renderHome(cache);

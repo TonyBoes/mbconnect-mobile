@@ -7,7 +7,7 @@ import { Card, Chip, Icon, Text } from '../ui';
 import { ExternalBadge } from './ExternalBadge';
 import { formatNewsDate } from './format';
 import { NewsImage } from './NewsImage';
-import { storyAction } from './openStory';
+import { PDF_UNAVAILABLE_NOTE, storyAction } from './openStory';
 
 /** Current tab: a full image card. A link-only story carries its badge; a PDF-only one is shown disabled with a note. */
 export function NewsCard({ item, categories, onPress }: { item: NewsItem; categories: NewsCategory[]; onPress: () => void }) {
@@ -33,7 +33,7 @@ export function NewsCard({ item, categories, onPress }: { item: NewsItem; catego
           </View>
           <Text v="headline" clamp={3}>{item.title}</Text>
           <Text v="subhead" c="textSecondary" numberOfLines={2}>{item.summary}</Text>
-          {unavailable ? <Text v="footnote" c="textSecondary">{"PDFs can't be opened in the app yet."}</Text> : null}
+          {unavailable ? <Text v="footnote" c="textSecondary">{PDF_UNAVAILABLE_NOTE}</Text> : null}
         </View>
       </Card>
     </Pressable>

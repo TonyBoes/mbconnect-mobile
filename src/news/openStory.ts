@@ -2,6 +2,9 @@ import { Linking } from 'react-native';
 
 import { isLinkOnly, type NewsItem } from '../domain/news';
 
+/** Said under anything that is a PDF, until PDF opening is built. */
+export const PDF_UNAVAILABLE_NOTE = "PDFs can't be opened in the app yet.";
+
 /** What tapping a story does. Shared by the News list and Home. */
 export type StoryAction =
   | { kind: 'detail'; id: string }
