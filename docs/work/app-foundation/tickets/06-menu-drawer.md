@@ -1,5 +1,5 @@
 # 06: Menu drawer from the right
-Status: ready
+Status: in-progress
 Blocked by: 02, 03
 Spec: ../spec.md
 ## What to build
