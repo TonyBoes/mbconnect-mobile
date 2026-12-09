@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 
+import MapsScreen from '../app/maps';
+import { CANT_OPEN } from '../documents/openPdf';
 import { fake } from '../test-support/fakeFileSystem';
 
-jest.mock('expo-file-system', () => require('../test-support/fakeFileSystem').fakeFileSystem);
+jest.mock('expo-file-system', () => (jest.requireActual('../test-support/fakeFileSystem') as typeof import('../test-support/fakeFileSystem')).fakeFileSystem);
 // Two made-up module ids stand for the bundled map files; every other asset (fonts) is left alone.
 jest.mock('../documents/bundledPdfs', () => ({
   bundledPdf: {
@@ -14,7 +16,7 @@ jest.mock('../documents/bundledPdfs', () => ({
 }));
 jest.mock('expo-asset', () => {
   const actual = jest.requireActual('expo-asset') as { Asset: { fromModule: (m: unknown) => unknown } };
-  const { fake: fs } = require('../test-support/fakeFileSystem');
+  const { fake: fs } = jest.requireActual('../test-support/fakeFileSystem') as typeof import('../test-support/fakeFileSystem');
   const fromModule = actual.Asset.fromModule.bind(actual.Asset);
   actual.Asset.fromModule = (m: unknown) => {
     if (m !== 9001 && m !== 9002) return fromModule(m);
@@ -27,9 +29,6 @@ jest.mock('expo-asset', () => {
   };
   return actual;
 });
-
-import MapsScreen from '../app/maps';
-import { CANT_OPEN } from '../documents/openPdf';
 
 const open = () => renderRouter({ maps: MapsScreen, index: () => <></> }, { initialUrl: '/maps' });
 

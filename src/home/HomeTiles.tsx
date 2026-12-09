@@ -4,7 +4,7 @@ import React from 'react';
 import { useMenuButtons } from '../data/MenuButtonsProvider';
 import type { Flags } from '../data/flags';
 import { menuButtonIcon } from '../domain/menuButtons';
-import { PDF_UNAVAILABLE_NOTE } from '../news/openStory';
+import { usePdfOpener } from '../documents/usePdfOpener';
 import { Grid, Tile } from '../ui';
 import type { IconName } from '../ui/Icon';
 import { openSafeUrl } from '../html/openUrl';
@@ -27,6 +27,7 @@ const meetingRoutes: { href: Href; icon: IconName; label: string }[] = [
 export function HomeTiles({ flags, meeting }: { flags: Pick<Flags, 'livestream' | 'livestreamLink' | 'baptismUpdates'>; meeting?: boolean }) {
   const router = useRouter();
   const buttons = useMenuButtons();
+  const pdf = usePdfOpener();
   const entries: Entry[] = [];
   if (flags.livestream === true) {
     const link = flags.livestreamLink ?? '';
@@ -36,23 +37,23 @@ export function HomeTiles({ flags, meeting }: { flags: Pick<Flags, 'livestream' 
   if (meeting) for (const r of meetingRoutes) entries.push({ key: r.label, icon: r.icon, label: r.label, onPress: () => router.push(r.href) });
   entries.push({ key: 'media', icon: 'videocam-outline', label: 'Media', onPress: () => router.push('/media') });
   for (const b of buttons) {
-    const pdf = b.linkType === 'pdf';
     entries.push({
       key: `button:${b.id}`,
       icon: menuButtonIcon(b.icon),
       label: b.label,
       image: b.image,
-      disabled: pdf,
-      note: pdf ? PDF_UNAVAILABLE_NOTE : undefined,
-      onPress: () => void openSafeUrl(b.link),
+      onPress: () => void (b.linkType === 'pdf' ? pdf.open({ url: b.link }) : openSafeUrl(b.link)),
     });
   }
   if (meeting) entries.push({ key: 'sponsors', icon: 'ribbon-outline', label: 'Sponsors', onPress: () => router.push('/sponsors') });
   return (
-    <Grid cols={2} spanLast testID="home-tiles">
-      {entries.map(({ key, ...tile }) => (
-        <Tile key={key} {...tile} />
-      ))}
-    </Grid>
+    <>
+      {pdf.status}
+      <Grid cols={2} spanLast testID="home-tiles">
+        {entries.map(({ key, ...tile }) => (
+          <Tile key={key} {...tile} />
+        ))}
+      </Grid>
+    </>
   );
 }

@@ -11,6 +11,12 @@ import type { AlertsSnapshot, AlertsSource } from '../data/alertsController';
 import { initFlags } from '../data/flags';
 import type { Alert } from '../domain/alerts';
 
+const mockOpenPdf = jest.fn<(source: unknown) => Promise<unknown>>();
+jest.mock('../documents/openPdf', () => ({
+  ...(jest.requireActual('../documents/openPdf') as object),
+  openPdf: (source: unknown) => mockOpenPdf(source),
+}));
+
 // Fake data layer: an in-memory key-value store, an empty content cache, and a hand-driven alerts feed.
 const mockStore = new Map<string, string>();
 let mockPush: ((s: AlertsSnapshot) => void) | null = null;
@@ -44,6 +50,7 @@ const open = async () => {
 beforeEach(() => {
   mockStore.clear();
   mockPush = null;
+  mockOpenPdf.mockReset().mockResolvedValue({ ok: true });
 });
 afterEach(() => {
   jest.restoreAllMocks();
@@ -103,13 +110,13 @@ describe('Alerts tab and Home banner', () => {
     expect(screen.queryByText('Trap')).toBeNull();
   });
 
-  it('PDF button is disabled with a note', async () => {
+  it('PDF button opens the PDF through the opener', async () => {
     await open();
-    await feed([alert('1', 1, { pdfLink: 'assets/pdfs/x.pdf', pdfLabel: 'Open the report' })]);
+    await feed([alert('1', 1, { pdfLink: 'https://example.org/x.pdf', pdfLabel: 'Open the report' })]);
     await fireEvent.press(await screen.findByLabelText(/Alerts, 1 unread/));
-    const button = await screen.findByRole('button', { name: /Open the report/ });
-    expect(button.props.accessibilityState?.disabled ?? button.props['aria-disabled']).toBeTruthy();
-    expect(screen.getByText(/not available in this version/)).toBeTruthy();
+    expect(screen.queryByText(/not available in this version/)).toBeNull();
+    await fireEvent.press(await screen.findByRole('button', { name: /Open the report/ }));
+    await waitFor(() => expect(mockOpenPdf).toHaveBeenCalledWith({ url: 'https://example.org/x.pdf' }));
   });
 });
 

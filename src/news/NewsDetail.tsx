@@ -8,6 +8,7 @@ import { Card, Chip, FreshnessNotice, LinkButton, Text } from '../ui';
 import { formatNewsDate } from './format';
 import { NewsBody } from './NewsBody';
 import { NewsImage } from './NewsImage';
+import { usePdfOpener } from '../documents/usePdfOpener';
 import { openSafeUrl } from '../html/openUrl';
 import { isSafeUrl } from '../html/parseHtml';
 
@@ -31,11 +32,12 @@ export function NewsDetail({ item, categories }: { item: NewsItem; categories: N
 }
 
 function StoryLink({ item }: { item: NewsItem }) {
+  const pdf = usePdfOpener();
   if (item.linkType === 'pdf') {
     return (
-      <View style={{ gap: spacing.xs }}>
-        <LinkButton label={item.linkLabel || 'Open PDF'} icon="document-text-outline" disabled />
-        <Text v="footnote" c="textSecondary">Opening PDFs is not available in this version of the app yet.</Text>
+      <View style={{ gap: spacing.s }}>
+        <LinkButton label={item.linkLabel || 'Open PDF'} icon="document-text-outline" disabled={pdf.busy} onPress={() => void pdf.open({ url: item.link! })} />
+        {pdf.status}
       </View>
     );
   }

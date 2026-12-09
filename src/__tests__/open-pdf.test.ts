@@ -1,14 +1,13 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Linking, Platform } from 'react-native';
 
+import { CANT_OPEN, CANT_REACH, openPdf, pdfCacheFolder } from '../documents/openPdf';
 import { fake } from '../test-support/fakeFileSystem';
 
-jest.mock('expo-file-system', () => require('../test-support/fakeFileSystem').fakeFileSystem);
+jest.mock('expo-file-system', () => (jest.requireActual('../test-support/fakeFileSystem') as typeof import('../test-support/fakeFileSystem')).fakeFileSystem);
 jest.mock('expo-asset', () => ({
   Asset: { fromModule: (m: number) => ({ uri: `http://metro/asset-${m}.pdf`, localUri: `file:///assets/asset-${m}.pdf`, downloadAsync: async function (this: unknown) { return this; } }) },
 }));
-
-import { CANT_OPEN, CANT_REACH, openPdf, pdfCacheFolder } from '../documents/openPdf';
 
 const URL_A = 'https://example.org/files/Tuesday%20Bulletin.pdf';
 const LATEST = 'https://example.org/latest/bulletin.pdf';

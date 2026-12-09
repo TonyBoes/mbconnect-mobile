@@ -12,6 +12,12 @@ import NewsScreen from '../app/news/index';
 import type { CategoriesSnapshot, NewsQuery, NewsSnapshot, NewsSource } from '../data/newsController';
 import type { NewsCategory, NewsItem } from '../domain/news';
 
+const mockOpenPdf = jest.fn<(source: unknown) => Promise<unknown>>();
+jest.mock('../documents/openPdf', () => ({
+  ...(jest.requireActual('../documents/openPdf') as object),
+  openPdf: (source: unknown) => mockOpenPdf(source),
+}));
+
 // Fake data layer: in-memory storage, an empty cache, and hand-driven news queries.
 jest.mock('../data/kvStore', () => ({ kvStore: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 jest.mock('../data/cache', () => ({ contentCache: { get: async () => null, set: async () => {}, remove: async () => {} } }));
@@ -56,6 +62,7 @@ const openNews = async (recent: NewsItem[], pinned: NewsItem[] = [], cats: NewsC
 let openURL: ReturnType<typeof jest.spyOn>;
 beforeEach(() => {
   openURL = jest.spyOn(Linking, 'openURL').mockClear().mockResolvedValue(undefined as never);
+  mockOpenPdf.mockReset().mockResolvedValue({ ok: true });
   mockLive.length = 0;
   mockCats = null;
 });
@@ -87,12 +94,28 @@ describe('News: Current tab', () => {
     expect(screen.queryByText('This story is not available')).toBeNull();
   });
 
-  it('a PDF-only story shows "PDF", a note, and cannot be opened', async () => {
+  it('a PDF-only story shows "PDF" and opens its PDF through the opener', async () => {
     await openNews([story('f', { body: '', link: 'https://mobaptist.org/x.pdf', linkType: 'pdf' })]);
     expect(screen.getByText('PDF')).toBeTruthy();
-    expect(screen.getByText(/PDFs can't be opened/)).toBeTruthy();
+    expect(screen.queryByText(/not available|can't be opened/)).toBeNull();
     await fireEvent.press(screen.getByText('Story f'));
+    await waitFor(() => expect(mockOpenPdf).toHaveBeenCalledWith({ url: 'https://mobaptist.org/x.pdf' }));
     expect(openURL).not.toHaveBeenCalled();
+  });
+
+  it('a story with a body and a PDF link opens the PDF from its detail page', async () => {
+    await openNews([story('g', { link: 'https://mobaptist.org/g.pdf', linkType: 'pdf', linkLabel: 'Read the report' })]);
+    await fireEvent.press(await screen.findByText('Story g'));
+    await fireEvent.press(await screen.findByRole('button', { name: /Read the report/ }));
+    await waitFor(() => expect(mockOpenPdf).toHaveBeenCalledWith({ url: 'https://mobaptist.org/g.pdf' }));
+    expect(screen.queryByText(/not available in this version/)).toBeNull();
+  });
+
+  it('shows the failure text when the PDF cannot be opened', async () => {
+    mockOpenPdf.mockResolvedValue({ ok: false, message: 'Couldn\'t open the document. Please try again.' });
+    await openNews([story('f', { body: '', link: 'https://mobaptist.org/x.pdf', linkType: 'pdf' })]);
+    await fireEvent.press(screen.getByText('Story f'));
+    expect(await screen.findByText(/Couldn't open the document/)).toBeTruthy();
   });
 
   it('opens a story with a body on its detail page, drawn from the body format', async () => {
@@ -127,6 +150,16 @@ describe('News: a category tab', () => {
     await fireEvent.press(screen.getByText('Current'));
     await waitFor(() => expect(open('category')).toHaveLength(0));
     expect(await screen.findByText('Story a')).toBeTruthy();
+  });
+
+  it('a PDF-only story in a category row opens its PDF', async () => {
+    await openNews([], [], [cat('missions', 1), cat('events', 2)]);
+    await fireEvent.press(await screen.findByText('Events'));
+    await waitFor(() => expect(open('category')).toHaveLength(1));
+    await act(async () => open('category')[0].data({ items: [story('r', { body: '', link: 'https://mobaptist.org/r.pdf', linkType: 'pdf', category: 'events' })], fromCache: false }));
+    expect(screen.queryByText(/can't be opened/)).toBeNull();
+    await fireEvent.press(await screen.findByText('Story r'));
+    await waitFor(() => expect(mockOpenPdf).toHaveBeenCalledWith({ url: 'https://mobaptist.org/r.pdf' }));
   });
 
   it('says so when the category has no news', async () => {
