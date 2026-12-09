@@ -60,7 +60,7 @@ details.done li{margin:4px 0;color:var(--mute);font-size:15px}
 <body>
 <div class="wrap">
 <h1>MBC app: open questions</h1>
-<p class="sub">Updated <span id="upd">2026-12-09, night</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
+<p class="sub">Updated <span id="upd">2026-12-09, late</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
 
 <section class="links" aria-label="Local links">
 <h2>Open the local versions</h2>
@@ -95,6 +95,10 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
+{id:'Q18',tab:'blocking',title:'Merge Passport into main?',holds:'starting the font fix on a clean main',
+ body:'Built and reviewed on feature/passport: the Scavenger Hunts tile on the meeting Home, hunt list, sign-up with the church search and the required sharing tick, hunt and booth pages, checking off booths by camera or typed code with today\u2019s seven result messages, the completion screen with the 6-character code and the prize-desk QR code (decoded and checked), and offline progress that syncs when the connection returns. 760 tests plus 14 tests against the local database with the real security rules pass (database tests run twice). Two reviews: no must-fix; every should-fix fixed. In your browser, booth codes to type are in screenshots/booth-codes.csv in the repo folder; the camera only works on a phone.',
+ rec:'Yes, merge.',links:[['Scavenger Hunts in your browser','http://100.83.0.115:8348/passport']]},
+
 {id:'Q4',tab:'on-hold',title:'Check the app in Expo Go',holds:'nothing; finds phone-only problems early',
  body:'Things only a phone can show: times in Central Time, Reduce Motion stopping the meeting carousel, large text, leaving the app and coming back; and now a PDF opening (Documents or Maps), a video, an audio talk and the livestream playing, with the silent switch on.',
  rec:'Until Expo Go works, open the web build in any browser for a general look (phone-only behaviour won\u2019t show there). Narrow the window or use the browser\u2019s phone view. When Expo Go works: the address below.',links:[['Open the app in your browser','http://100.83.0.115:8348/']],
