@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { minTouch, radii, spacing, useTheme } from '../theme';
+import { minTouch, radii, sizes, spacing, useTheme } from '../theme';
 import { Banner, Button, Icon } from '../ui';
 import { isPlayableUrl } from './playMedia';
 
@@ -54,7 +54,7 @@ function Playing({ url, audio }: { url: string; audio: boolean }) {
           nativeControls
           contentFit="contain"
           accessibilityLabel={audio ? 'Audio player' : 'Video player'}
-          style={audio ? { position: 'absolute', left: 0, right: 0, bottom: 0, height: 80 } : { width: '100%', height: '100%' }}
+          style={audio ? { position: 'absolute', left: 0, right: 0, bottom: 0, height: sizes.audioBar } : { width: '100%', height: '100%' }}
         />
       </View>
     </View>
