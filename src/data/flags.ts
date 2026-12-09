@@ -1,3 +1,5 @@
+import { APP_VERSION_CODE } from '../app-update/version';
+
 // Shape of the `flags/current` document (owned by mbconnect-dashboard; read-only here) and the bundled fallback.
 export interface Flags {
   alerts: boolean;
@@ -20,8 +22,8 @@ export const initFlags: Flags = {
   alerts: false,
   livestream: false,
   livestreamLink: '#',
-  versionAndroid: '262000',
-  versionIOS: '262000',
+  versionAndroid: String(APP_VERSION_CODE),
+  versionIOS: String(APP_VERSION_CODE),
   linkIOS: 'https://mobaptist.org/app',
   linkAndroid: 'https://mobaptist.org/app',
   year: 2026,
