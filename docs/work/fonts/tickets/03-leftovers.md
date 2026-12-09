@@ -12,3 +12,4 @@ Chromium check; Jest.
 ## Notes
 Dialog: the Chromium check (scripts/check-dialog-focus.mjs) passed on the first run with no Dialog change: react-native-web's Modal already moves focus in, traps Tab/Shift+Tab and returns focus to the opener. So no code was added (no red step possible); the check stays as a regression guard and the Dialog comment is corrected.
 Raw size: regex widened to any fixed width/height; failed on PlayerScreen.tsx:57 (height: 80), passes after sizes.audioBar.
+- 53016d2. Dialog focus already handled by react-native-web's Modal; check script added as a guard (not shown to fail). audioBar size token. 770 tests per implementer.
