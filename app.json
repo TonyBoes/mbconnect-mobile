@@ -31,7 +31,6 @@
         }
       ],
       "expo-video",
-      "expo-audio",
       "expo-asset"
     ],
     "experiments": {

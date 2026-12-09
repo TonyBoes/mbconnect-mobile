@@ -25,7 +25,7 @@ export function PlayerScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={{ height: top }} />
-      <View style={{ minHeight: minTouch, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: spacing.s }}>
+      <View style={{ minHeight: minTouch, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: spacing.l, paddingVertical: spacing.s }}>
         <Button label="Close" onPress={close} />
       </View>
       {playable ? <Playing url={url} audio={kind === 'audio'} /> : <Failure error={OPEN_ERROR} />}
