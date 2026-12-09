@@ -5,16 +5,18 @@ Updated: 2026-12-09 morning. True when written; check branches and tickets befor
 ## Current work
 
 - Main (`4d0a567`) has every screen of mbc-app: foundation, documents and media, design follow-ups, MB Baptisms, Passport, bundled Roboto. Features merged 2026-12-09.
-- Next: release checks (security, accessibility, performance, launch) on main with `solo-crew:release-audit`; then fixes from them and from Q19.
+- Release audit done (`docs/work/release-audit/report.md`). Fixes on `feature/release-fixes` (spec + tickets 01-05, 01 building). Owner questions Q21-Q25.
 - Distribution is the owner's (manual, local). Release note for him, not a question: raise `flags/current` to 270000 only after 27.0.0 is live in both stores.
 - The web build runs for the owner at http://100.83.0.115:8348/ (watch mode, serves the working tree); emulators seeded on 8349/8351, meeting mode on. Agents reuse them; never pkill.
 - Wayfinding: `docs/work/port-mbc-app/map.md`
 
 ## Next action
 
-- Run the release audit.
+- Build release-fixes tickets 01-05, review, ask to merge.
 
 ## Waiting on the owner
+
+- Upcoming: Q19 weights by eye; Q21 dashboard security points; Q22 Forget my details; Q23 carousel with a screen reader; Q24 crash reporting; Q25 app name.
 
 Mirrored on the open questions page: https://claude.ai/artifact/2mCipZrVQR5fQV4SdnQv62 (update both).
 
