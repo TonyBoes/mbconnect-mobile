@@ -14,3 +14,4 @@ Jest; Chromium check.
 Web check (Chromium, 15 s after load): document.fonts reports Roboto_400Regular, 500Medium, 700Bold loaded (300Light unloaded: no text uses it yet, the browser loads lazily); computed font-family on text is those names, so the system Roboto is not in use. 600 maps to Bold for now (no 600 file); ticket 02 remaps.
 Licence: the font files are SIL Open Font License 1.1 (not Apache as the spec says); copied as assets/fonts/LICENSE.txt.
 Text now drops fontWeight and chooses the family from it (style override or variant).
+- a7facff. Verifier green (766 + 14 emulator). expo-font ~58.0.12 added (Expo standard). Fonts SIL OFL 1.1 (spec corrected). 300Light bundled file present but unused so far.

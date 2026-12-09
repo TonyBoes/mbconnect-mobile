@@ -21,7 +21,7 @@ weight the matching element has in mbc-app, so screens read the same as today.
 ## Decisions
 - `expo-font` (part of Expo's standard install, like `expo-asset`) and its config plugin embed the fonts in builds;
   `useFonts` loads them in Expo Go and on web. Font files: Roboto TTFs taken from the npm registry (the
-  `@expo-google-fonts/roboto` package's files, Apache 2.0) copied into `assets/fonts` with the licence; the package
+  `@expo-google-fonts/roboto` package's files, SIL OFL 1.1) copied into `assets/fonts` with the licence; the package
   itself is not added.
 - On native, each weight is its own family name (React Native picks files by family, not by fontWeight); the Text
   primitive maps a variant to the family.

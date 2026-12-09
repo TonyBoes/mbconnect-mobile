@@ -1,5 +1,5 @@
 # 02: Weights as mbc-app
-Status: ready
+Status: in-progress
 Blocked by: 01
 Spec: ../spec.md
 ## What to build
