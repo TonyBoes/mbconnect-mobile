@@ -2,6 +2,19 @@
 
 One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
 
+### 2026-12-09 Sign-in: keep invisible anonymous sign-in for Passport and MB Baptisms
+
+- Why: the rules accept Passport and baptism writes only with the writer's own uid; anonymous sign-in gives every attendee one with no sign-up, exactly as mbc-app does, and needs no dashboard work. Reading needs no sign-in. The uid is kept on the phone (Firebase Auth React Native persistence over the existing kv store), so restarts and updates keep progress; deleting the app loses it (accepted).
+- Instead of: admin-created accounts for Baptisms or for every Passport player.
+- Decided by: owner (Q1)
+- Reversible: yes
+
+### 2026-12-09 Design signed off, with two changes; target release before the end of December
+
+- Why: owner signed off on the design except: (1) the meeting Home tiles at 200% text overflow their buttons and look bad; (2) Sponsors must show each logo large, stacked above its description card, because some logo files are unreadable as thumbnails. Target for 27.0.0: before the end of December 2026 (no fixed date). Vimeo stays blocked in the sandbox: test media without it. REVIEW.md push, docs.swmansion.com and live-app screenshots: owner's own schedule, later.
+- Decided by: owner (Q3, Q5-Q9)
+- Reversible: yes
+
 ### 2026-12-09 `expo-audio` not used for now
 
 - Why: `expo-video` plays the mp3 links in the same full-screen player (as mbc-app does) and sets the iOS `.playback` session itself, so `expo-audio` added nothing. Removed to keep dependencies minimal; re-add (already approved) for background and lock-screen audio with the first development build.

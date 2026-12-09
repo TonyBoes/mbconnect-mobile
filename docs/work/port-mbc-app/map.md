@@ -72,6 +72,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - Design round 2 inputs: carousel pauses only with Reduce Motion, link-only stories open directly with a badge, Menu tab opens a right-hand drawer → tickets/06-design-options.md
 - Replacing the live app: same store listings; accept losing on-device Passport progress; raise the update flag only after 27.0.0 is live → tickets/12-replacing-the-live-app.md
 - PDFs open in the system viewer via expo-file-system, big PDFs stay bundled; video, audio and the HLS livestream via expo-video/expo-audio → research/15-pdf-and-media.md
+- Sign-in: invisible anonymous sign-in for Passport and Baptisms, as today; no accounts → tickets/09-sign-in-and-roles.md
 - Design system: own typed tokens and a few shared primitives, no library; enforced by review rule and a test → tickets/14-design-system-approach.md
 
 ## Tickets
@@ -87,7 +88,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 | Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01, 14 | in-progress |
 | First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | done |
 | Firebase access and offline → tickets/08-firebase-access-offline.md | decision | 02, 03 | done |
-| Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | in-progress |
+| Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | done |
 | Testing on real devices → tickets/10-real-device-testing.md | decision | 03 | done |
 | Native builds and store releases → tickets/11-builds-and-releases.md | decision | 04, 10 | done |
 | Replacing the live app → tickets/12-replacing-the-live-app.md | decision | none | done |
