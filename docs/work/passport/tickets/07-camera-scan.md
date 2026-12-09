@@ -1,5 +1,5 @@
 # 07: Scan with the camera
-Status: ready
+Status: in-progress
 Blocked by: 05
 Spec: ../spec.md
 ## What to build
