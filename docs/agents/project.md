@@ -5,7 +5,7 @@ Work folder: docs/work/
 ## Commands
 - Build: none yet (web export: `pnpm expo export --platform web`; native builds are a stop gate)
 - Targeted test: `pnpm test <path or -t "name">` (Jest + jest-expo + React Native Testing Library)
-- Full verify: `pnpm typecheck && pnpm lint && pnpm test`
+- Full verify: `pnpm typecheck && pnpm lint && pnpm test`, plus the emulator suites when a change touches data or Firebase: `FIRESTORE_EMULATOR_HOST=127.0.0.1:8349 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:8350 pnpm jest src/__tests__/*emulator*` (emulators already running; plain `pnpm test` skips them)
 - Lint / typecheck: `pnpm lint` (expo lint); `pnpm typecheck` (tsc --noEmit)
 - Run locally: `pnpm expo start --go --lan --port 8348`; web `BROWSER=none pnpm expo start --web --port 8348`; emulators per `dev-notes/sandbox-setup.md` §6
 - Web screenshots (390x844, light and dark, to gitignored `screenshots/`): with the web build up, `pnpm screenshot [url] [name]`
