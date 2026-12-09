@@ -1,6 +1,6 @@
 # 06: Design: today's look and proposed improvements
 Type: prototype
-Status: blocked
+Status: ready
 Blocked by: 05, 01
 Spec: ../map.md
 ## What to build

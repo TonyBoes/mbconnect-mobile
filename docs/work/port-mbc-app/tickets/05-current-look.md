@@ -1,6 +1,6 @@
 # 05: Current look of mbc-app
 Type: research
-Status: in-progress
+Status: done
 Blocked by: none
 Spec: ../map.md
 ## What to build
@@ -28,4 +28,13 @@ arrive, check the note against them.
 ## Test seam
 The cited note; checked against owner screenshots if supplied.
 ## Notes
+- 2026-12-08 done: `../research/05-current-look.md`. Spot-checked: brand colours (`variables.scss:11-19`) and `user-scalable=no` in `index.html:11`.
+- **Correction (coordinator, checked against the `@ionic/core` 8.8.11 package from npm, the version in the snapshot's lockfile):** the note's Ionic default colours are Ionic 7's. Ionic 8.8.11's are success `#2dd55b` (shade `#28bb50`), warning `#ffc409` (shade `#e0ac08`), danger `#c5000f` (shade `#ad000d`), and Ionic's own default primary `#0054e9`. A coloured chip is its colour's *shade* on an 8% tint (`ion-chip`: `background: rgba(base, .08); color: shade`). Recomputed WCAG contrast over white:
+  - success chip 2.39:1 — fails 4.5:1
+  - warning chip 2.00:1 — fails
+  - danger chip 6.53:1 — passes
+  - white on danger 6.21:1 — passes
+  So the note's danger failures (≈4.1:1 chip, 3.81:1 white-on-danger) are wrong and its success figure is understated. Its other contrast figures use the app's own colours and stand.
+- Brand: primary `#2e5a85` (dark `#5fa0f0`), secondary navy `#13314d` (dark `#315c82`), tertiary tan `#d9a469`. Roboto 300/400/500 bundled. Three tabs over header/back-button pages; Home is a 2-column grid of 16:9 navy tiles.
+- Improvement candidates that stand: success and warning chip contrast; translucent media chips (1.82:1); visited booth cards at 0.6 opacity (2.41:1); probably small touch targets (Ionic defaults, check at runtime); no font scaling (`user-scalable=no`, no Dynamic Type); a 5 s autoplay carousel with no pause; and a hamburger icon on a tab. The dark tile edge (2.37:1) was already accepted by the owner.
 - 2026-12-08: replaces "Dashboard design philosophy". The owner withdrew matching the dashboard: the app should look close to mbc-app today, with suggested improvements and best practices.

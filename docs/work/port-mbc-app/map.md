@@ -61,6 +61,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - Data contract recorded: reads need no sign-in; writes need the same anonymous uid that's in the payload → tickets/02-data-contract.md
 - Every native capability has an in-stack Expo route that runs in Expo Go, except background audio and the real splash (dev build only); QR generation and the Firebase client need owner approval; PDF open needs a prototype → tickets/03-native-capabilities.md
 - Feature inventory recorded: stores run 26.x (tabs Alerts/Home/Schedule); snapshot main adds the unreleased 2027 modes, Menu, news and calendar → tickets/01-feature-inventory.md
+- Current look recorded (navy-led palette, Roboto, 3 tabs, 2-column navy tile Home) with measured improvement candidates; Ionic default colours corrected to 8.8.11 → tickets/05-current-look.md
 
 ## Tickets
 
@@ -70,8 +71,8 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 | Data contract → tickets/02-data-contract.md | research | none | done |
 | Native capabilities on Expo SDK 58 → tickets/03-native-capabilities.md | research | none | done |
 | How mbc-app ships today → tickets/04-current-release.md | research | none | done |
-| Current look of mbc-app → tickets/05-current-look.md | research | none | in-progress |
-| Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01 | blocked |
+| Current look of mbc-app → tickets/05-current-look.md | research | none | done |
+| Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01 | ready |
 | First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | ready |
 | Firebase access and offline → tickets/08-firebase-access-offline.md | decision | 02, 03 | ready |
 | Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | blocked |
