@@ -7,11 +7,13 @@ export type Colors = {
   surface: string;
   text: string;
   textSecondary: string;
-  border: string;
+  border: string; // hairlines and dividers (decorative)
+  inputBorder: string; // the edge of a text field or search box: >= 3:1 on page and surface
   brandNavy: string;
   onBrand: string;
   cream: string;
   primary: string;
+  onPrimary: string; // label on a solid primary fill (filled button, selected chip)
   tan: string;
   success: Status;
   warning: Status;
@@ -27,10 +29,12 @@ export const light: Colors = {
   text: '#1a1a1a',
   textSecondary: '#566f84',
   border: '#d9dde3',
+  inputBorder: '#7b838c',
   brandNavy: '#13314d',
   onBrand: '#ffffff',
   cream: '#f1e6d4',
   primary: '#2e5a85',
+  onPrimary: '#ffffff',
   tan: '#d9a469',
   success: { text: '#1a7a35', tint: '#e6f4ea' },
   warning: { text: '#7a5800', tint: '#fdf3d8' },
@@ -47,10 +51,12 @@ export const dark: Colors = {
   text: '#f2f2f2',
   textSecondary: '#93a9bb',
   border: '#38383a',
+  inputBorder: '#7a7a80',
   brandNavy: '#33608a',
   onBrand: '#ffffff',
   cream: '#f1e6d4',
   primary: '#5fa0f0',
+  onPrimary: '#000000',
   tan: '#d9a469',
   success: { text: '#6fd08c', tint: '#14301c' },
   warning: { text: '#f2c94c', tint: '#352b08' },

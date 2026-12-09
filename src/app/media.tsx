@@ -11,7 +11,7 @@ import { Card, FreshnessNotice, Icon, Screen, Tabs, Text } from '../ui';
 function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { colors, fontScale } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.s, minHeight: minTouch, backgroundColor: colors.surface, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.s, minHeight: minTouch, backgroundColor: colors.surface, borderWidth: hairline, borderColor: colors.inputBorder, borderRadius: radii.m, paddingHorizontal: spacing.m }}>
       <Icon name="search" size="m" c="textSecondary" />
       <TextInput
         accessibilityLabel="Search the archive"

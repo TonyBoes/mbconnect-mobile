@@ -29,7 +29,7 @@ function Field({ label, value, onChange, max, multiline, autoFocus }: { label: s
         maxLength={max}
         multiline={multiline}
         autoCapitalize="words"
-        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, ...inputText(fontScale) }}
+        style={{ minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.inputBorder, borderRadius: radii.m, paddingHorizontal: spacing.m, paddingVertical: spacing.s, ...inputText(fontScale) }}
       />
     </View>
   );
@@ -116,7 +116,7 @@ function Body({ churches, initial, onConfirm, onClose }: Omit<Props, 'visible'>)
                 autoFocus
                 autoCorrect={false}
                 returnKeyType="search"
-                style={{ flex: 1, minWidth: 0, minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.m, ...inputText(fontScale) }}
+                style={{ flex: 1, minWidth: 0, minHeight: minTouch, color: colors.text, backgroundColor: colors.background, borderWidth: hairline, borderColor: colors.inputBorder, borderRadius: radii.m, paddingHorizontal: spacing.m, ...inputText(fontScale) }}
               />
             </View>
             <View style={{ height: Math.round(height * layout.listHeightFraction), flexShrink: 1, minHeight: layout.listMinHeight }}>

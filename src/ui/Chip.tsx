@@ -12,7 +12,7 @@ export type Tone = 'neutral' | 'selected' | 'success' | 'warning' | 'danger';
 export function Chip({ label, tone = 'neutral', icon, onPress }: { label: string; tone?: Tone; icon?: IconName; onPress?: () => void }) {
   const { colors } = useTheme();
   const bg = tone === 'selected' ? colors.primary : tone === 'neutral' ? colors.surface : colors[tone].tint;
-  const fg = tone === 'selected' ? 'surface' : tone === 'neutral' ? 'text' : tone;
+  const fg = tone === 'selected' ? 'onPrimary' : tone === 'neutral' ? 'text' : tone;
   const pill = (
     <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: bg, borderRadius: radii.pill, paddingHorizontal: spacing.m, paddingVertical: spacing.xs, borderWidth: tone === 'neutral' ? hairline : 0, borderColor: colors.border }}>
       {icon ? <Icon name={icon} size="s" c={fg} testID="chip-icon" /> : null}
@@ -21,7 +21,7 @@ export function Chip({ label, tone = 'neutral', icon, onPress }: { label: string
   );
   if (!onPress) return pill;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={{ alignSelf: 'flex-start', minHeight: minTouch, justifyContent: 'center' }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: tone === 'selected' }} onPress={onPress} style={{ alignSelf: 'flex-start', minHeight: minTouch, justifyContent: 'center' }}>
       {pill}
     </Pressable>
   );

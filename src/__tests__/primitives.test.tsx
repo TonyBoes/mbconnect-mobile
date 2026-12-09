@@ -85,3 +85,11 @@ describe('weights as mbc-app', () => {
     expect(family('Picked')).toBe('Roboto_700Bold');
   });
 });
+
+describe('tappable Chip announces itself', () => {
+  it('exposes its label and selected state', async () => {
+    await at(1, <><Chip label="Picked" tone="selected" onPress={() => {}} /><Chip label="Plain" onPress={() => {}} /></>);
+    expect(screen.getByRole('button', { name: 'Picked', selected: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Plain', selected: false })).toBeTruthy();
+  });
+});
