@@ -2,6 +2,13 @@
 
 One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
 
+### 2026-12-08 Design: look close to mbc-app today, with suggested improvements
+
+- Why: owner's direction. The app should look close to the current mbc-app; the coordinator suggests improvements and best practices, and the owner chooses.
+- Instead of: following mbconnect-dashboard's design philosophy (owner withdrew it), and the earlier standing rule that the snapshot was never a design reference.
+- Decided by: owner
+- Reversible: with effort
+
 ### 2026-12-08 Permission prompts in `.claude/settings.json` prompt even under bypassPermissions
 
 - Why: tested with `git push --dry-run origin main` (owner's request). A permission prompt appeared and the owner declined it; the command did not run. So the `permissions.ask` stop-gate rules hold in this sandbox, whose default mode is `bypassPermissions`. Only `git push` was tested; the other rules use the same mechanism.

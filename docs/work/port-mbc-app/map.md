@@ -9,8 +9,8 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 
 ## Notes
 
-- Standing rules apply to every ticket (`docs/agents/STANDING-RULES.md`). In particular: the snapshot is a reference for
-  behaviour, data shapes and rules only, never design. No new dependency without the owner's approval. Develop against
+- Standing rules apply to every ticket (`docs/agents/STANDING-RULES.md`). In particular: the snapshot is the reference for
+  behaviour, data shapes, rules and look: the new app looks close to mbc-app today, with improvements I suggest and the owner approves. No new dependency without the owner's approval. Develop against
   the emulators. The dashboard owns shapes and rules. No Expo account or build credentials here.
 - Snapshot: `/var/home/tony/sbx-refs/mbc-app-935e971` (Angular 20, Ionic 8, Capacitor 8, `@angular/fire`). App id
   `org.mobaptist.mbc2017`, display name "MBC 2026".
@@ -65,8 +65,8 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 | Data contract → tickets/02-data-contract.md | research | none | in-progress |
 | Native capabilities on Expo SDK 58 → tickets/03-native-capabilities.md | research | none | in-progress |
 | How mbc-app ships today → tickets/04-current-release.md | research | none | in-progress |
-| Dashboard design philosophy → tickets/05-dashboard-design-philosophy.md | task | owner | needs-owner |
-| Design options → tickets/06-design-options.md | prototype | 05, 01 | blocked |
+| Current look of mbc-app → tickets/05-current-look.md | research | none | in-progress |
+| Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01 | blocked |
 | First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | blocked |
 | Firebase access and offline → tickets/08-firebase-access-offline.md | decision | 02, 03 | blocked |
 | Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | blocked |
@@ -91,3 +91,4 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - The dashboard (mbconnect-dashboard) and any change to stored shapes or rules.
 - Executing native builds or store submissions (stop gates, outside this sandbox).
 - Features mbc-app doesn't have.
+- Matching mbconnect-dashboard's design (dropped by the owner 2026-12-08).

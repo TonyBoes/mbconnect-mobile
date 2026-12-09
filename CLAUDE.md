@@ -8,7 +8,8 @@ React Native + Expo port of mbc-app (MBC annual meeting app; Angular + Ionic + F
 
 ## References (read-only)
 
-- `/var/home/tony/sbx-refs/mbc-app-935e971`: snapshot of mbc-app, for behaviour, data shapes and rules, not design.
+- `/var/home/tony/sbx-refs/mbc-app-935e971`: snapshot of mbc-app, for behaviour, data shapes, rules and the current look
+  (the new app should look close to it, with suggested improvements).
   Start with its `SNAPSHOT-SOURCE.txt` and `CLAUDE.md`.
 - `/var/home/tony/plugins/solo-crew`: the solo-crew plugin (installed).
 
