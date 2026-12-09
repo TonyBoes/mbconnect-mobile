@@ -7,15 +7,21 @@ import { qrColors, sizes } from '../theme';
 /** Modules of white around the code, as the QR standard asks, so scanners find its edges in dark mode too. */
 const QUIET_ZONE = 4;
 
-/** The QR matrix for `text` at error correction M (the prize desk's contract), smallest version, UTF-8 bytes. */
+// Names may hold accents: the library's default keeps one byte per character. Its own UTF-8 helper exists only in the CommonJS build, which Metro does not use.
+Object.assign(makeQr, { stringToBytes: (t: string) => Array.from(new TextEncoder().encode(t)) });
+
+let last: { text: string; matrix: boolean[][] } | null = null;
+
+/** The QR matrix for `text` at error correction M (the prize desk's contract), smallest version, UTF-8 bytes. The last one is kept, so a re-render does not build it again. */
 export function qrMatrix(text: string): boolean[][] {
-  // Names may hold accents: the library's default keeps one byte per character. Its own UTF-8 helper exists only in the CommonJS build, which Metro does not use.
-  Object.assign(makeQr, { stringToBytes: (t: string) => Array.from(new TextEncoder().encode(t)) });
+  if (last?.text === text) return last.matrix;
   const qr = makeQr(0, 'M');
   qr.addData(text);
   qr.make();
   const n = qr.getModuleCount();
-  return Array.from({ length: n }, (_r, r) => Array.from({ length: n }, (_c, c) => qr.isDark(r, c)));
+  const matrix = Array.from({ length: n }, (_r, r) => Array.from({ length: n }, (_c, c) => qr.isDark(r, c)));
+  last = { text, matrix };
+  return matrix;
 }
 
 /**

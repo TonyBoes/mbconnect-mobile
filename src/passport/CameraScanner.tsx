@@ -2,7 +2,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import React, { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 
-import { radii, spacing } from '../theme';
+import { radii, sizes, spacing } from '../theme';
 import { Button, Text } from '../ui';
 
 /** `starting` until the device and permission are known; `ready` shows the camera; the others explain why it cannot. */
@@ -44,7 +44,7 @@ export function CameraScanner({ active, onScanned, onCancel, onManual, fallback 
   }
   return (
     <>
-      <View style={{ height: 320, borderRadius: radii.m, overflow: 'hidden' }}>
+      <View style={{ height: sizes.camera, borderRadius: radii.m, overflow: 'hidden' }}>
         <CameraView
           style={{ flex: 1 }}
           facing="back"

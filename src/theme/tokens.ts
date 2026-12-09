@@ -73,6 +73,8 @@ export const sizes = {
   progress: 8,
   tileMin: 96,
   drawer: 320,
+  camera: 320, // the scanner's live view height
+  huntImage: { width: 240, height: 140 }, // the hunt picture on the completion page
 } as const;
 // Dialog and list sizes, and how faded a disabled control is.
 export const layout = {

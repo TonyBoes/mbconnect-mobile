@@ -36,6 +36,22 @@ describe('qrMatrix', () => {
   });
 });
 
+describe('qrMatrix set-up', () => {
+  it('patches the library once, when the module loads, not on every call', () => {
+    const lib = makeQr as unknown as { stringToBytes: unknown };
+    const patched = lib.stringToBytes;
+    qrMatrix('one');
+    qrMatrix('two');
+    expect(lib.stringToBytes).toBe(patched);
+    expect(Array.from((patched as (t: string) => number[])('é'))).toEqual([0xc3, 0xa9]);
+  });
+
+  it('gives the same matrix object again for the same text', () => {
+    expect(qrMatrix(PAYLOAD)).toBe(qrMatrix(PAYLOAD));
+    expect(qrMatrix('other')).not.toBe(qrMatrix(PAYLOAD));
+  });
+});
+
 describe('QrCode', () => {
   const draw = async (payload: string) => {
     await render(<ThemeProvider colors={light}><QrCode payload={payload} /></ThemeProvider>);

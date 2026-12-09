@@ -18,7 +18,8 @@ const TITLE_ID = 'dialog-title';
 /**
  * A message that needs an answer: a title, text and buttons, stacked. It can only be closed by a button (a tap outside
  * or the Android back button does nothing). Read as an alert dialog with the title as its name; the modal keeps screen
- * reader and keyboard focus inside while it is open.
+ * reader focus inside while it is open. Moving keyboard focus in and back out on the web is left to the platform's Modal
+ * and is not tested here.
  */
 export function Dialog({ visible, title, message, actions }: { visible: boolean; title: string; message: string; actions: DialogAction[] }) {
   const { colors } = useTheme();
@@ -30,7 +31,7 @@ export function Dialog({ visible, title, message, actions }: { visible: boolean;
             <Text v="title" nativeID={TITLE_ID} accessibilityRole="header">{title}</Text>
             <Text>{message}</Text>
             <View style={{ gap: spacing.s }}>
-              {actions.map((a) => <Button key={a.label} label={a.label} filled={a.filled} onPress={a.onPress} />)}
+              {actions.map((a, i) => <Button key={`${i}:${a.label}`} label={a.label} filled={a.filled} onPress={a.onPress} />)}
             </View>
           </Card>
         </View>

@@ -50,6 +50,23 @@ describe('completion page', () => {
     expect(screen.queryByText('A tote bag')).toBeNull();
   });
 
+  it('shows the tier latched at completion, even when more booths are visited than that tier needed', async () => {
+    const tiers = [{ threshold: 1, name: 'Bronze', prize: 'A pen' }, { threshold: 2, name: 'Silver', prize: 'A mug' }];
+    const done = run(hunt({ prizeTiers: tiers }), ['b1', 'b2']);
+    await setup({ ...done, hunts: { h1: { ...done.hunts.h1, tier: 'Bronze' } } });
+    expect(screen.getByText('Bronze')).toBeTruthy();
+    expect(screen.getByText('A pen')).toBeTruthy();
+    expect(screen.queryByText('A mug')).toBeNull();
+  });
+
+  it('shows the hunt prize when no tier was latched', async () => {
+    const tiers = [{ threshold: 1, name: 'Bronze', prize: 'A pen' }];
+    const done = run(hunt({ prizeTiers: tiers }), ['b1', 'b2']);
+    await setup({ ...done, hunts: { h1: { ...done.hunts.h1, tier: null } } });
+    expect(screen.getByText('A tote bag')).toBeTruthy();
+    expect(screen.queryByText('A pen')).toBeNull();
+  });
+
   it('redirects to the hunt when the run is not complete', async () => {
     const p = await setup(run(hunt(), ['b1']));
     expect(p.onRedirect).toHaveBeenCalledTimes(1);

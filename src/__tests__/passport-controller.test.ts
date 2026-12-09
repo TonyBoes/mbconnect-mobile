@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
 import { createPassportController, type PassportSource } from '../data/passportController';
 import { createPassportStore } from '../data/passportStore';
@@ -24,7 +24,11 @@ const NOW = new Date('2026-10-26T15:00:00Z');
 const started = (booths: Booth[] = [b1, b2]): PassportLocalState =>
   startRun(applyHunts(emptyState(), [hunt], false), { huntId: 'h1', uid: 'u1', attendee, booths, shareConsent: false, now: NOW });
 
-function setup(opts: { saved?: PassportLocalState; writeFails?: (item: OutboxItem, n: number) => unknown; signInFails?: boolean; fetched?: Booth[]; fetchFails?: unknown } = {}) {
+const running: { stop(): void }[] = [];
+// A controller with a failed write keeps a retry timer: stop them all so no timer outlives its test.
+afterEach(() => running.splice(0).forEach((c) => c.stop()));
+
+function setup(opts: { saved?: PassportLocalState; writeFails?: (item: OutboxItem, n: number) => unknown; signInFails?: boolean; uid?: string; fetched?: Booth[]; fetchFails?: unknown } = {}) {
   const map = new Map<string, string>();
   if (opts.saved) map.set(PASSPORT_STORAGE_KEY, JSON.stringify(opts.saved));
   const kv = { getItem: async (k: string) => map.get(k) ?? null, setItem: async (k: string, v: string) => void map.set(k, v), removeItem: async (k: string) => void map.delete(k) };
@@ -36,7 +40,7 @@ function setup(opts: { saved?: PassportLocalState; writeFails?: (item: OutboxIte
     async fetchBooths() { if (opts.fetchFails) throw opts.fetchFails; return opts.fetched ?? [b1, b2]; },
     watchHunts(cb) { log.huntsOpen++; pushHunts = cb; return () => void log.huntsClosed++; },
     watchBooths(cb) { log.boothsOpen++; pushBooths = cb; return () => void log.boothsClosed++; },
-    async ensureSignedIn() { log.signIns++; if (opts.signInFails) throw new Error('offline'); return 'u1'; },
+    async ensureSignedIn() { log.signIns++; if (opts.signInFails) throw new Error('offline'); return opts.uid ?? 'u1'; },
     async write(item) {
       log.attempts++;
       const err = opts.writeFails?.(item, log.attempts);
@@ -45,6 +49,7 @@ function setup(opts: { saved?: PassportLocalState; writeFails?: (item: OutboxIte
     },
   };
   const controller = createPassportController({ source, store: createPassportStore(kv), now: () => t.now });
+  running.push(controller);
   const saved = () => JSON.parse(map.get(PASSPORT_STORAGE_KEY)!) as PassportLocalState;
   return { controller, log, t, saved, hunts: (s: Hunt[], fromCache = false) => pushHunts({ hunts: s, fromCache }), booths: (s: Booth[]) => pushBooths({ booths: s, fromCache: false }) };
 }
@@ -110,6 +115,118 @@ describe('passport controller: listeners', () => {
     await settle();
     expect(t.saved().hunts.h1.completedAt).not.toBeNull();
     expect(t.log.written).toEqual(['h1_u1']);
+  });
+});
+
+describe('passport controller: lifecycle races', () => {
+  it('a pause then a resume while the saved state is loading still opens the listeners', async () => {
+    const t = setup({ saved: started() });
+    const starting = t.controller.start();
+    t.controller.pause();
+    t.controller.resume();
+    await starting;
+    expect(t.log).toMatchObject({ huntsOpen: 1, boothsOpen: 1 });
+  });
+
+  it('a start that waited out a pause opens nothing; a later resume opens them once', async () => {
+    const t = setup({ saved: started() });
+    const starting = t.controller.start();
+    t.controller.pause();
+    await starting;
+    expect(t.log.huntsOpen).toBe(0);
+    t.controller.resume();
+    expect(t.log.huntsOpen).toBe(1);
+  });
+
+  it('a second start does not read the saved record again or open a second listener', async () => {
+    const t = setup({ saved: started() });
+    await t.controller.start();
+    await settle();
+    const first = t.controller.getState().state;
+    await t.controller.start();
+    expect(t.controller.getState().state).toBe(first);
+    expect(t.log.huntsOpen).toBe(1);
+  });
+
+  it('start waits for a pending save, so the record it holds is the newest', async () => {
+    const t = setup();
+    await t.controller.start();
+    t.controller.stop();
+    const changing = t.controller.change(() => started()); // saving in the background
+    await t.controller.start();
+    await changing;
+    expect(t.controller.getState().state.hunts.h1).toBeDefined();
+    expect(t.saved().hunts.h1).toBeDefined();
+  });
+});
+
+describe('passport controller: signed-in user', () => {
+  it('sends nothing and keeps the queue when the signed-in uid is not the one the run was made for, and says so once', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const t = setup({ saved: started(), uid: 'u2', writeFails: () => denied });
+    await t.controller.start();
+    await settle();
+    await t.controller.flush('again');
+    expect(t.log.attempts).toBe(0);
+    expect(t.controller.getState().state.outbox).toHaveLength(1);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+});
+
+describe('passport controller: retry timer', () => {
+  afterEach(() => void jest.useRealTimers());
+
+  it('retries a failed write when its backoff ends, with no other trigger', async () => {
+    jest.useFakeTimers();
+    let fail = true;
+    const t = setup({ saved: started(), writeFails: () => (fail ? transient : null) });
+    await t.controller.start();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(t.log.attempts).toBe(1);
+    fail = false;
+    t.t.now += 5000;
+    await jest.advanceTimersByTimeAsync(5000);
+    expect(t.log.written).toEqual(['h1_u1']);
+  });
+
+  it('waits the doubled backoff after a second failure, capped at 15 minutes', async () => {
+    jest.useFakeTimers();
+    const t = setup({ saved: started(), writeFails: () => transient });
+    await t.controller.start();
+    await jest.advanceTimersByTimeAsync(0);
+    t.t.now += 5000;
+    await jest.advanceTimersByTimeAsync(5000);
+    expect(t.log.attempts).toBe(2);
+    t.t.now += 9000;
+    await jest.advanceTimersByTimeAsync(9000);
+    expect(t.log.attempts).toBe(2);
+    t.t.now += 1000;
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(t.log.attempts).toBe(3);
+    // Fail until the cap: the item is never made to wait longer than 15 minutes.
+    for (let i = 0; i < 6; i++) {
+      t.t.now += 15 * 60_000;
+      await jest.advanceTimersByTimeAsync(15 * 60_000);
+    }
+    const before = t.log.attempts;
+    t.t.now += 15 * 60_000;
+    await jest.advanceTimersByTimeAsync(15 * 60_000);
+    expect(t.log.attempts).toBe(before + 1);
+  });
+
+  it('stops retrying while paused and sends again after resume', async () => {
+    jest.useFakeTimers();
+    const t = setup({ saved: started(), writeFails: () => transient });
+    await t.controller.start();
+    await jest.advanceTimersByTimeAsync(0);
+    t.controller.pause();
+    t.t.now += 60_000;
+    await jest.advanceTimersByTimeAsync(60_000);
+    expect(t.log.attempts).toBe(1);
+    t.controller.resume();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(t.log.attempts).toBe(2);
   });
 });
 

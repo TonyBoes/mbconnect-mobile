@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 
 import { completionCode, completionPayload, viewOf, type PassportLocalState } from '../domain/passport';
-import { spacing } from '../theme';
+import { sizes, spacing } from '../theme';
 import { Button, Card, Icon, Text } from '../ui';
 import { QrCode } from './QrCode';
 
@@ -36,13 +36,15 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
       </Card>
     );
   }
-  const { hunt, currentTier } = view;
+  const { hunt, tiers } = view;
+  // The tier latched when the run finished (the one the QR carries), not the one today's booth list would give.
+  const tier = tiers.find((t) => t.name === state.hunts[huntId]?.tier) ?? null;
   const code = completionCode(state, huntId);
   const payload = completionPayload(state, huntId);
   return (
     <Card style={{ gap: spacing.m, alignItems: 'center' }}>
       {hunt.image && !imageFailed ? (
-        <Image accessibilityIgnoresInvertColors accessibilityLabel={hunt.name} source={{ uri: hunt.image }} onError={() => setImageFailed(true)} style={{ width: 240, height: 140 }} resizeMode="contain" />
+        <Image accessibilityIgnoresInvertColors accessibilityLabel={hunt.name} source={{ uri: hunt.image }} onError={() => setImageFailed(true)} style={sizes.huntImage} resizeMode="contain" />
       ) : null}
       <Icon name="trophy-outline" size="xl" c="success" />
       <Text v="title" align="center" accessibilityRole="header">{"You've completed the hunt!"}</Text>
@@ -50,10 +52,10 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
         <Text v="headline" align="center">{hunt.name}</Text>
         {state.attendee ? <Text align="center">{state.attendee.name}</Text> : null}
       </View>
-      {currentTier ? (
+      {tier ? (
         <View style={{ gap: spacing.xs, alignItems: 'center' }}>
-          <Text v="headline" align="center">{currentTier.name}</Text>
-          <Text align="center">{currentTier.prize}</Text>
+          <Text v="headline" align="center">{tier.name}</Text>
+          <Text align="center">{tier.prize}</Text>
         </View>
       ) : (
         <Text align="center">{hunt.prizeDescription}</Text>

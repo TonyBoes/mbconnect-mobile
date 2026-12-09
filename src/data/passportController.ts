@@ -2,7 +2,7 @@
 // background, like every other listener here) and the outbox flush. Screens change the record through `change`, which
 // saves it and sends what is waiting. Same shape as alertsController: a plain controller over injected source and store.
 import {
-  applyBooths, applyHunts, dueItems, emptyState, HuntUnavailableError, isPermanentError, recordFailure, removeSent, startRun,
+  applyBooths, applyHunts, backoffMs, dueItems, emptyState, HuntUnavailableError, isPermanentError, recordFailure, removeSent, startRun,
   type Attendee, type Booth, type Hunt, type OutboxItem, type PassportLocalState,
 } from '../domain/passport';
 import type { PassportStore } from './passportStore';
@@ -32,7 +32,10 @@ export function createPassportController(deps: { source: PassportSource; store: 
   let current: PassportControllerState = { state: emptyState(), loaded: false };
   let huntsOff: (() => void) | null = null;
   let boothsOff: (() => void) | null = null;
-  let epoch = 0; // bumped by pause/stop, so a start() that was waiting on storage can tell
+  let active = false; // true from start()/resume() until pause()/stop(): whether the app is in the foreground
+  let loading: Promise<void> | null = null;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  let mismatchLogged = false;
   let flushing: Promise<void> | null = null;
   let flushAgain = false;
   let saving: Promise<void> = Promise.resolve();
@@ -73,19 +76,45 @@ export function createPassportController(deps: { source: PassportSource; store: 
       flushAgain = true;
       return flushing;
     }
-    const run = sendDue().finally(() => (flushing = null));
+    const run = sendDue().finally(() => {
+      flushing = null;
+      scheduleRetry();
+    });
     flushing = run;
     return run;
+  }
+  function clearRetry() {
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = null;
+  }
+  /** While the app is in the foreground, one timer for the failed item whose backoff ends first, so a retry needs no other trigger. */
+  function scheduleRetry() {
+    clearRetry();
+    if (!active) return;
+    const dues = current.state.outbox.filter((i) => i.lastAttemptAt !== null).map((i) => i.lastAttemptAt! + backoffMs(i.attempts));
+    if (dues.length === 0) return;
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      void flush('timer');
+    }, Math.max(0, Math.min(...dues) - now()));
   }
   async function sendDue(): Promise<void> {
     do {
       flushAgain = false;
       const due = dueItems(current.state.outbox, now());
       if (due.length === 0) return;
+      let uid: string;
       try {
-        await deps.source.ensureSignedIn();
+        uid = await deps.source.ensureSignedIn();
       } catch {
         return; // offline or auth unreachable: the next trigger retries
+      }
+      if (uid !== current.state.uid) {
+        // A different account is signed in than the one the run was made for: its writes would be refused for the wrong
+        // reason, and dropping them would lose the attendee's progress. Keep everything queued.
+        if (!mismatchLogged) console.warn('[passport] signed in as a different user than the saved run; keeping the outbox queued');
+        mismatchLogged = true;
+        return;
       }
       for (const item of due) {
         try {
@@ -119,11 +148,16 @@ export function createPassportController(deps: { source: PassportSource; store: 
       return () => void listeners.delete(listener);
     },
     async start() {
-      const startedAt = epoch;
-      const state = await deps.store.load();
-      current = { state, loaded: true };
-      listeners.forEach((l) => l());
-      if (epoch !== startedAt || huntsOff) return; // stopped or paused (or resumed) while storage was read
+      active = true;
+      // Read the saved record once, after any save still running, so what is read is the newest.
+      if (!current.loaded) {
+        loading ??= saving.then(() => deps.store.load()).then((state) => {
+          current = { state, loaded: true };
+          listeners.forEach((l) => l());
+        }).finally(() => (loading = null));
+        await loading;
+      }
+      if (!active || huntsOff) return; // paused while storage was read, or already listening
       openHunts();
       openBooths();
       void flush('start');
@@ -145,16 +179,19 @@ export function createPassportController(deps: { source: PassportSource; store: 
     flush,
     /** App went to the background: stop listening, so no reads are spent while nobody looks. */
     pause() {
-      epoch++;
+      active = false;
+      clearRetry();
       closeAll();
     },
     stop() {
-      epoch++;
+      active = false;
+      clearRetry();
       closeAll();
     },
     /** App came back: listen again and send what is waiting. */
     resume() {
-      if (!current.loaded || huntsOff) return;
+      active = true;
+      if (!current.loaded || huntsOff) return; // not loaded: start() opens them when it finishes
       openHunts();
       openBooths();
       void flush('resume');
