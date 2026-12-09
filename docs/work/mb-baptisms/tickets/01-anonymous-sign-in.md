@@ -1,5 +1,5 @@
 # 01: Invisible anonymous sign-in
-Status: ready
+Status: in-progress
 Blocked by: none
 Spec: ../spec.md
 ## What to build
