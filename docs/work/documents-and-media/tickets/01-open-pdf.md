@@ -1,0 +1,13 @@
+# 01: Open a PDF
+Status: ready
+Blocked by: none
+Spec: ../spec.md
+## What to build
+Behaviour 1. Install the approved packages with `pnpm expo install` (expo-file-system, expo-video, expo-audio, expo-asset). Copy the eight referenced PDFs from the snapshot's `src/assets/docs` into the app's assets. One open-PDF entry point for a bundled file or a remote URL (+ optional revision), with the busy state and the two messages. Proved end to end by the Maps screen's two map buttons (rest of Maps is ticket 03).
+## Acceptance criteria
+- [ ] Unit tests: cache key from URL + revision; cached copy reused when the download fails; offline and uncached fails at once with the "Couldn't reach" text; preview unavailable gives the "Couldn't open" text
+- [ ] Maps placeholder replaced by a screen whose Upper/Lower buttons open the bundled maps (test with the file system mocked)
+- [ ] Full verify green; web screenshot of the screen
+## Test seam
+Jest with expo-file-system/expo-asset mocked; web screenshot.
+## Notes
