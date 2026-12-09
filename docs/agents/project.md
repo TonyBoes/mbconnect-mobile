@@ -1,14 +1,14 @@
 # Project profile
-Kind: mobile app (Expo Go on device; web build for agent testing). Not scaffolded yet: re-run setup once it is.
+Kind: mobile app (Expo Go on device; web build for agent testing).
 Stack: React Native, Expo SDK 58, TypeScript, Expo Router, pnpm; Firebase JS SDK; @react-navigation/drawer; own design tokens; Firebase emulators
 Work folder: docs/work/
-
 ## Commands
-- Build: unknown
-- Targeted test (one file or one test): unknown (planned: Jest + jest-expo + React Native Testing Library)
-- Full verify: unknown
-- Lint / typecheck: unknown
+- Build: none yet (web export: `pnpm expo export --platform web`; native builds are a stop gate)
+- Targeted test: `pnpm test <path or -t "name">` (Jest + jest-expo + React Native Testing Library)
+- Full verify: `pnpm typecheck && pnpm lint && pnpm test`
+- Lint / typecheck: `pnpm lint` (expo lint); `pnpm typecheck` (tsc --noEmit)
 - Run locally: `pnpm expo start --go --lan --port 8348`; web `BROWSER=none pnpm expo start --web --port 8348`; emulators per `dev-notes/sandbox-setup.md` §6
+- Web screenshots (390x844, light and dark, to gitignored `screenshots/`): with the web build up, `pnpm screenshot [url] [name]`
 
 ## Roles
 | Role | Agent | Model |
@@ -22,7 +22,7 @@ Work folder: docs/work/
 Escalation: run the implementer on opus when a ticket has failed twice or a bug resists diagnosis.
 
 ## Limits
-- Parallel implementers: 1. Heavy jobs (Metro, emulators, Jest, browser runs): one at a time
+- Parallel implementers: 1. Heavy jobs (Metro, emulators, Jest, browser runs): one at a time; kill Metro afterwards
 - Attempts per ticket before escalating: 2. Merge to main: ask
 
 ## Stop gates (always the owner's decision)
