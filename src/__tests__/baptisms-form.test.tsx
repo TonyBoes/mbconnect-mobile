@@ -1,6 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
+import { Linking } from 'react-native';
+
 import { BaptismsForm, type BaptismSend, type LoadTotals } from '../baptisms/BaptismsForm';
 import type { Church } from '../domain/churches';
 import { light, ThemeProvider } from '../theme';
@@ -10,13 +12,13 @@ const list = [ch('9001', 'First Baptist Church', 'Arnold'), ch('9002', 'Grace Ba
 const NOW = Date.UTC(2026, 11, 9, 18, 0, 0); // 9 Dec 2026
 const daysAgo = (n: number) => new Date(NOW - n * 86_400_000);
 
-type P = { loadTotals?: LoadTotals; send?: BaptismSend; churches?: React.ComponentProps<typeof BaptismsForm>['churches'] };
+type P = { onDone?: () => void; loadTotals?: LoadTotals; send?: BaptismSend; churches?: React.ComponentProps<typeof BaptismsForm>['churches'] };
 const show = async (p: P = {}) => {
   const loadTotals = p.loadTotals ?? jest.fn<LoadTotals>(async () => null);
   const send = p.send ?? jest.fn<BaptismSend>(async () => {});
   await render(
     <ThemeProvider colors={light} fontScale={1}>
-      <BaptismsForm churches={p.churches ?? { status: 'ready', list }} loadTotals={loadTotals} send={send} now={() => NOW} />
+      <BaptismsForm churches={p.churches ?? { status: 'ready', list }} loadTotals={loadTotals} send={send} now={() => NOW} onDone={p.onDone} />
     </ThemeProvider>,
   );
   return { loadTotals, send };
@@ -210,5 +212,42 @@ describe('baptisms form', () => {
     await fireEvent.press(sendButton());
     expect(await screen.findByText('You need an internet connection to send this update.')).toBeTruthy();
     expect(disabled()).toBe(false);
+  });
+
+  describe('after a successful send', () => {
+    const sendTyped = async (p: P = {}) => {
+      await show(p);
+      await pickTyped();
+      await type('Your name', 'Pat');
+      await type('Baptism Amount', '2');
+      await fireEvent.press(sendButton());
+    };
+
+    it('shows the thank-you step with the address as text, and no form', async () => {
+      await sendTyped();
+      expect(await screen.findByText('Thank you! Your update has been received.')).toBeTruthy();
+      expect(screen.getByText('If you have photos or videos of recent baptisms, we would love to see them.')).toBeTruthy();
+      expect(screen.getByText(/webmaster@mobaptist\.org/)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Send update' })).toBeNull();
+    });
+
+    it('opens the email app with the church, city and name in the message', async () => {
+      const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined as never);
+      await sendTyped();
+      await fireEvent.press(await screen.findByRole('button', { name: 'Email photos & videos' }));
+      const url = String(open.mock.calls[0][0]);
+      expect(url.startsWith('mailto:webmaster@mobaptist.org?subject=Church%20Baptism%20Update&body=')).toBe(true);
+      const body = decodeURIComponent(url.split('&body=')[1]);
+      expect(body).toContain('baptisms at New Hope in St. Louis.');
+      expect(body).toContain('Submitted by: Pat');
+      open.mockRestore();
+    });
+
+    it('Done calls onDone', async () => {
+      const onDone = jest.fn();
+      await sendTyped({ onDone });
+      await fireEvent.press(await screen.findByRole('button', { name: 'Done' }));
+      expect(onDone).toHaveBeenCalled();
+    });
   });
 });

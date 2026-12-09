@@ -9,9 +9,10 @@ import { Screen } from '../ui';
 export default function BaptismsScreen() {
   const router = useRouter();
   const churches = useChurches(true);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
-    <Screen title="MB Baptisms" onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
-      <BaptismsForm churches={churches} loadTotals={fetchTotals} send={sendBaptismUpdate} />
+    <Screen title="MB Baptisms" onBack={back}>
+      <BaptismsForm churches={churches} loadTotals={fetchTotals} send={sendBaptismUpdate} onDone={() => router.replace('/')} />
     </Screen>
   );
 }

@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { BAPTISM_EMAIL, buildBaptismEmailUrl } from '../domain/baptismSend';
+import { openSafeUrl } from '../html/openUrl';
 import { baptismYear, countError, formatUpdateDate, isCountValid, isNameValid, needsConfirm, NAME_MAX, totalsSentence, type Totals } from '../domain/baptisms';
 import { hairline, minTouch, radii, spacing, type, useTheme } from '../theme';
 import { Button, Card, Icon, Text } from '../ui';
@@ -71,7 +73,7 @@ function Checkbox({ label, checked, onChange }: { label: string; checked: boolea
 }
 
 /** "Share your baptisms": church box (popup picks the church), totals for a listed church, name and count. */
-export function BaptismsForm({ churches, loadTotals, send, now = Date.now }: { churches: ChurchList; loadTotals: LoadTotals; send: BaptismSend; now?: () => number }) {
+export function BaptismsForm({ churches, loadTotals, send, now = Date.now, onDone }: { churches: ChurchList; loadTotals: LoadTotals; send: BaptismSend; now?: () => number; onDone?: () => void }) {
   const { colors } = useTheme();
   const [church, setChurch] = useState<ChurchInfo | null>(null);
   const [picking, setPicking] = useState(false);
@@ -81,6 +83,7 @@ export function BaptismsForm({ churches, loadTotals, send, now = Date.now }: { c
   const [count, setCount] = useState('');
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState('');
+  const [emailUrl, setEmailUrl] = useState<string | null>(null);
   const latest = useRef<string | null>(null);
   const year = baptismYear(now());
 
@@ -109,12 +112,25 @@ export function BaptismsForm({ churches, loadTotals, send, now = Date.now }: { c
     setFailure('');
     try {
       await send({ church, submitterName: name.trim(), count: Number(count.trim()), year });
+      setEmailUrl(buildBaptismEmailUrl(church.name, church.city, name.trim()));
     } catch (e) {
       setFailure(e instanceof Error ? e.message : "We couldn't send your update. Please try again.");
     } finally {
       setSending(false);
     }
   };
+
+  if (emailUrl) {
+    return (
+      <Card style={{ gap: spacing.m }}>
+        <Text v="title" accessibilityRole="header">Thank you! Your update has been received.</Text>
+        <Text>If you have photos or videos of recent baptisms, we would love to see them.</Text>
+        <Button label="Email photos & videos" filled onPress={() => openSafeUrl(emailUrl)} />
+        <Button label="Done" onPress={() => onDone?.()} />
+        <Text v="footnote" c="textSecondary">The email button opens your email app with a message addressed to {BAPTISM_EMAIL}.</Text>
+      </Card>
+    );
+  }
 
   return (
     <>
