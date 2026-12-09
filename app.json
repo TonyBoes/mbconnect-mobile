@@ -31,6 +31,13 @@
         }
       ],
       "expo-video",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "The camera is used to scan booth codes for the Booth Passport scavenger hunt.",
+          "recordAudioAndroid": false
+        }
+      ],
       "expo-asset"
     ],
     "experiments": {

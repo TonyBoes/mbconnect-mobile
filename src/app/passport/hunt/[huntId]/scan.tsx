@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback } from 'react';
+import { Platform } from 'react-native';
 
 import { usePassport } from '../../../../data/PassportProvider';
 import { scan, type ScanResult } from '../../../../domain/passport';
@@ -25,6 +26,7 @@ export default function PassportScanScreen() {
     <Screen title="Scan a Booth" onBack={backToHunt}>
       <ScanPage
         huntId={huntId}
+        camera={Platform.OS !== 'web'}
         onSubmit={onSubmit}
         onBackToHunt={backToHunt}
         onBackToHunts={() => router.replace('/passport')}
