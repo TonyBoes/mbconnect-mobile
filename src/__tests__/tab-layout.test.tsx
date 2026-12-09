@@ -10,6 +10,7 @@ describe('tab layout', () => {
       index: () => null,
       alerts: () => null,
       menu: () => null,
+      dev: () => null,
     });
     expect(await screen.findByText('Alerts')).toBeTruthy();
     expect(screen.getByText('Home')).toBeTruthy();

@@ -1,0 +1,46 @@
+import React from 'react';
+
+import { Colors, hairline, minTouch, sizes, spacing, type } from '../theme';
+import { Icon, IconName } from './Icon';
+import { Text } from './Text';
+
+export const tabIcons = { alerts: 'notifications-outline', home: 'home-outline', menu: 'menu' } as const satisfies Record<string, IconName>;
+const tabBarHeight = minTouch + spacing.l; // 12 above and below a 24 icon and its label
+export type TabId = keyof typeof tabIcons;
+
+// Tab icons, labels and badge ignore the phone's text size (fixed) so the bar never outgrows its slot.
+// Icon and label are centred with headroom above and below.
+export function tabBarScreenOptions(colors: Colors, bottomInset = 0) {
+  return {
+    headerShown: false,
+    sceneStyle: { backgroundColor: colors.background },
+    tabBarStyle: {
+      backgroundColor: colors.surface,
+      borderTopColor: colors.border,
+      borderTopWidth: hairline,
+      height: tabBarHeight + bottomInset,
+      paddingTop: 0,
+      paddingBottom: bottomInset,
+    },
+    tabBarItemStyle: { height: tabBarHeight, paddingVertical: spacing.m, justifyContent: 'center' as const },
+    tabBarBadgeStyle: {
+      backgroundColor: colors.danger.text,
+      color: colors.onDanger,
+      minWidth: sizes.badge,
+      height: sizes.badge,
+      borderRadius: sizes.badge,
+      fontSize: type.caption.fontSize,
+      lineHeight: sizes.badge,
+    },
+  };
+}
+
+// Options for one tab: its icon and label.
+export function tabOptions(id: TabId, label: string) {
+  return {
+    title: label,
+    tabBarAccessibilityLabel: label,
+    tabBarIcon: ({ focused }: { focused: boolean }) => <Icon name={tabIcons[id]} size="l" fixed c={focused ? 'primary' : 'textSecondary'} />,
+    tabBarLabel: ({ focused }: { focused: boolean }) => <Text v="caption" fixed c={focused ? 'primary' : 'textSecondary'}>{label}</Text>,
+  };
+}
