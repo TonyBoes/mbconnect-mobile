@@ -21,6 +21,9 @@ Updated: 2026-12-09 overnight. True when written; check branches and tickets bef
 
 ## Waiting on the owner
 
+- PDF and Media (research: `docs/work/port-mbc-app/research/15-pdf-and-media.md`): approve `expo-file-system` (PDF download + `File.preview()`), `expo-video` and `expo-audio`? All Expo packages that run in Expo Go. Product questions: keep the large PDFs bundled; ask the dashboard to fill media `thumb`; format of `livestreamLink`.
+- Blocked host during research: `vimeo.com` ("Approval required"; a pending approval exists). Not worked around. The app itself will call player.vimeo.com, vimeo.com, *.vimeocdn.com and mobap-media.s3.us-west-2.amazonaws.com from the device.
+
 - Merge `feature/app-foundation` into main.
 - On-device checks for the foundation (Expo Go): Chicago time zone formatting on Hermes, Reduce Motion stopping the carousel, text size, background/resume.
 - Social buttons are icon-only (labelled) where mbc-app had icon + label: keep or restore labels?
