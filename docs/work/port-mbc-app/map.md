@@ -52,6 +52,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 
   Confirmed complete by the data-contract research. Also one unauthenticated Vimeo HTTP call (media). In the rules but
   not used by the app: `admins`, `workers`, `formerStaff`, `boothCodes`, `redemptions`, `newsDrafts`.
+- **Design (owner, 2026-12-08):** one unified system, with the same spacing, type sizes and rules everywhere. The Home, news listing and related layouts were mid-refresh and are not settled; the design work proposes them. "Close to today" means brand and feel.
 - Agent testing is device-free: Jest, the web build in headless Chromium, and emulator tests. On-device checks are the
   real-device ticket's question.
 
@@ -72,7 +73,8 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 | Native capabilities on Expo SDK 58 → tickets/03-native-capabilities.md | research | none | done |
 | How mbc-app ships today → tickets/04-current-release.md | research | none | done |
 | Current look of mbc-app → tickets/05-current-look.md | research | none | done |
-| Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01 | ready |
+| Design system approach → tickets/14-design-system-approach.md | decision | none | ready |
+| Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01, 14 | blocked |
 | First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | ready |
 | Firebase access and offline → tickets/08-firebase-access-offline.md | decision | 02, 03 | ready |
 | Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | blocked |

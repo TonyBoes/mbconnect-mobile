@@ -2,6 +2,13 @@
 
 One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
 
+### 2026-12-08 One unified design system; Home and news layout not settled
+
+- Why: owner's direction. mbc-app was mid-refresh of its front page, so the Home, news listing and related layouts were never settled, and spacing, font sizes and rules are inconsistent across screens. The port standardizes all of it. "Look close to today" applies to the brand (colours, type, overall feel), not to the unsettled Home and news layouts or to the inconsistencies.
+- Instead of: copying each screen's current look as is.
+- Decided by: owner
+- Reversible: with effort
+
 ### 2026-12-08 Design: look close to mbc-app today, with suggested improvements
 
 - Why: owner's direction. The app should look close to the current mbc-app; the coordinator suggests improvements and best practices, and the owner chooses.

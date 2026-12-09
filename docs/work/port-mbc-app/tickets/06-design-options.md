@@ -1,7 +1,7 @@
 # 06: Design: today's look and proposed improvements
 Type: prototype
-Status: ready
-Blocked by: 05, 01
+Status: blocked
+Blocked by: 05, 01, 14
 Spec: ../map.md
 ## What to build
 Show the owner how the new app will look. Two parts:
@@ -19,4 +19,5 @@ Throwaway: built outside the repo, deleted after. Only the approved stack (Expo'
 ## Test seam
 Owner judgement on the screenshots.
 ## Notes
+- 2026-12-08 (owner): Home, the news listing and related layouts were mid-refresh and are **not settled**; don't reproduce them as the baseline. Show options for them instead, built from the unified system. Elsewhere, "close to today" means the brand and overall feel, rebuilt on one consistent spacing and type scale; the inconsistencies are not carried over.
 - 2026-12-08: reworked after the owner dropped matching the dashboard's design.
