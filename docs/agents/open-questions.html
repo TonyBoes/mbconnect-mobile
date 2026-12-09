@@ -60,7 +60,7 @@ details.done li{margin:4px 0;color:var(--mute);font-size:15px}
 <body>
 <div class="wrap">
 <h1>MBC app: open questions</h1>
-<p class="sub">Updated <span id="upd">2026-12-09, evening</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
+<p class="sub">Updated <span id="upd">2026-12-09, night</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
 
 <section class="links" aria-label="Local links">
 <h2>Open the local versions</h2>
@@ -95,6 +95,10 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
+{id:'Q16',tab:'blocking',title:'Merge MB Baptisms into main?',holds:'starting Passport on a clean main',
+ body:'Built and reviewed on feature/mb-baptisms: invisible anonymous sign-in, the church search (all 1,690 churches, kept on the phone for 24 hours), the form with this year\u2019s totals and the recent-update warning, sending with today\u2019s retry protection and 10-minute wait, and the thank-you screen with the email button. Tested against the local database with the real security rules; 547 tests pass. Two reviews: the one must-fix (a retry could count twice) and every should-fix are fixed. This branch also contains the two design fixes, so yes here answers Q15 too.',
+ rec:'Yes, merge (with Q15).',links:[['MB Baptisms in your browser','http://100.83.0.115:8348/baptisms']]},
+
 {id:'Q15',tab:'blocking',title:'Merge the two design fixes into main?',holds:'nothing urgent; keeps main matching what you see',
  body:'Meeting Home tiles switch to one full-width column at large text, so labels stay inside their tiles. Sponsors show each logo large in a white box above the description. Look at them in the browser with the buttons below. The sample data is switched to meeting mode for now, so Home shows the meeting layout; ?fs=2 at the end of any address shows 200% text.',
  rec:'Yes, merge.',links:[['Sponsors in your browser','http://100.83.0.115:8348/sponsors'],['Meeting Home at 200% text','http://100.83.0.115:8348/?fs=2']]},
