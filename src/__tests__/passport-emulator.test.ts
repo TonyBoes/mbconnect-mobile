@@ -75,7 +75,7 @@ emulator('the passport writes against the emulators with the rules on', () => {
     expect((await getDoc(doc(c.db, 'runs', runId))).data()?.completedAt).not.toBeNull();
   });
 
-  it('a write for another uid is refused with permission-denied, and the controller drops it', async () => {
+  it('a write for another uid is refused with permission-denied, and the controller keeps it and sends nothing', async () => {
     const mine = await client('b');
     const other = await client('c');
     const foreign = begin(other.uid);
@@ -84,10 +84,28 @@ emulator('the passport writes against the emulators with the rules on', () => {
     const controller = createPassportController({ source: mine.source, store: memoryStore(foreign) });
     await controller.start();
     await controller.flush('test');
-    expect(controller.getState().state.outbox).toEqual([]);
+    expect(controller.getState().state.outbox).toHaveLength(1); // uid mismatch: not sent, not dropped
     controller.stop();
     // read with the rules-bypass header (a rules-checked get of a missing run errors, as the rules read resource.data)
     const res = await fetch(`http://${fsHost}/v1/projects/demo-mbc/databases/(default)/documents/runs/${runIdFor(huntId, other.uid)}`, { headers: { Authorization: 'Bearer owner' } });
+    expect(res.status).toBe(404);
+  });
+
+  it('a run for the right uid that the rules refuse (tampered count) is dropped by the controller', async () => {
+    const c = await client('e');
+    const good = begin(c.uid);
+    const tampered: PassportLocalState = {
+      ...good,
+      outbox: good.outbox.map((i) => ({ ...i, data: { ...i.data, visitedCount: 5000 } })),
+    };
+    await expect(c.source.write(tampered.outbox[0])).rejects.toMatchObject({ code: 'permission-denied' });
+
+    const controller = createPassportController({ source: c.source, store: memoryStore(tampered) });
+    await controller.start();
+    await controller.flush('test');
+    expect(controller.getState().state.outbox).toEqual([]);
+    controller.stop();
+    const res = await fetch(`http://${fsHost}/v1/projects/demo-mbc/databases/(default)/documents/runs/${runIdFor(huntId, c.uid)}`, { headers: { Authorization: 'Bearer owner' } });
     expect(res.status).toBe(404);
   });
 
