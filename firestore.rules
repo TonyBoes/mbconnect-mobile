@@ -1,0 +1,310 @@
+rules_version = '2';
+
+// Deploy: `firebase deploy --only firestore:rules` (or paste into console → Firestore → Rules).
+// Default deny; admins are UIDs in `admins/{uid}`; attendees only touch their own runs/scans,
+// with doc ID = the deterministic key the app derives, so retries overwrite rather than duplicate.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    // Booth workers: lower privilege than admin. May look up one scanned run and record a
+    // redemption, nothing else. Roster lives in `workers/{uid}`, managed by admins.
+    function isWorker() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/workers/$(request.auth.uid));
+    }
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function isString(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    // ---- Admin-authored, publicly readable content -------------------------------------------
+    match /media/{id}     { allow read: if true; allow write: if isAdmin(); }
+    match /bulletins/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /alerts/{id}    { allow read: if true; allow write: if isAdmin(); }
+    match /flags/{id}     { allow read: if true; allow write: if isAdmin(); }
+    match /hunts/{id}     { allow read: if true; allow write: if isAdmin(); }
+    match /booths/{id}    { allow read: if true; allow write: if isAdmin(); }
+    // Home-screen tiles. Unvalidated like its neighbours: only admins write it, and shape
+    // validation is reserved for collections attendees or lower-privilege staff can write.
+    match /menuButtons/{id} { allow read: if true; allow write: if isAdmin(); }
+    // News: scheduled items stay hidden until `publishAt`. The app's queries must carry a
+    // `publishAt <= bound` constraint, or Firestore refuses the whole list.
+    match /news/{id} {
+      allow read: if isAdmin() || resource.data.publishAt <= request.time;
+      allow write: if isAdmin();
+    }
+    // News category names and placeholder images; news `category` holds the document id.
+    match /newsCategories/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /newsDrafts/{id} { allow read, write: if isAdmin(); }
+    match /calendarEvents/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // ---- Admin roster: create docs in the console; doc ID = the admin's Auth UID -------------
+    // `exists()` above does not need read permission, so this stays private.
+    match /admins/{uid} {
+      allow read: if isAdmin() || owns(uid);
+      // An admin may not touch their own entry, so the last admin cannot lock everyone out.
+      // A UI-only guard would be bypassable by anyone with the SDK and a signed-in session.
+      allow write: if isAdmin() && uid != request.auth.uid;
+    }
+
+    // ---- Booth worker roster: admin-managed, doc ID = the worker's Auth UID -----------------
+    match /workers/{uid} {
+      allow read: if isAdmin() || owns(uid);
+      allow write: if isAdmin();
+    }
+
+    // ---- Former staff: preserves the email -> UID mapping after a role is revoked --------------
+    // A browser cannot look up an Auth UID from an email address, so deleting a role document
+    // would otherwise strand a returning volunteer: their Auth account still exists, account
+    // creation fails with email-already-in-use, and no UID comes back. Admin-only on both sides —
+    // it is a list of people's email addresses and has no purpose at the prize desk.
+    // `read` (not `get`) because the lookup is a query by email; the id is the one thing the
+    // caller does not have.
+    match /formerStaff/{uid} {
+      allow read: if isAdmin();
+      // The UID this record returns is used to write a role document, so a record whose `uid`
+      // disagrees with its key would grant access to the wrong account.
+      // Split by method: on delete `request.resource` is null, and dereferencing `.data` on it
+      // is an evaluation error (which denies), so the uid binding cannot share a `write` rule.
+      allow create, update: if isAdmin() && request.resource.data.uid == uid;
+      allow delete: if isAdmin();
+    }
+
+    // ---- Booth raw codes: admin-only, NEVER public ------------------------------------------
+    // Raw codes live here (booths/{id} stores only codeHash); a public read here would defeat
+    // the hash and let anyone complete a hunt without visiting. Mobile app never touches this.
+    match /boothCodes/{boothId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ---- Attendee-written: Booth Passport --------------------------------------------------
+    function validRun(d) {
+      return d.keys().hasOnly(['id','huntId','uid','name','email','churchName','churchCity',
+                               'shareConsent','startedAt','completedAt','tier','visitedCount','totalBooths',
+                               'churchOrgId'])
+        && d.keys().hasAll(['id','huntId','uid','name','email','churchName','churchCity',
+                            'shareConsent','startedAt','completedAt','tier','visitedCount','totalBooths'])
+        && isString(d.id, 200) && isString(d.huntId, 100) && isString(d.uid, 128)
+        && isString(d.name, 120) && isString(d.email, 254)
+        && isString(d.churchName, 160) && isString(d.churchCity, 100)
+        // Optional (absent from older app builds): null = typed by hand, else the churches/{orgId} doc id.
+        && (!('churchOrgId' in d) || d.churchOrgId == null
+            || (d.churchOrgId is string && d.churchOrgId.matches('^[0-9]{1,20}$')))
+        && d.shareConsent is bool
+        && isString(d.startedAt, 40)
+        && (d.completedAt == null || isString(d.completedAt, 40))
+        && (d.tier == null || isString(d.tier, 100))
+        && d.visitedCount is int && d.visitedCount >= 0 && d.visitedCount <= 1000
+        && d.totalBooths is int && d.totalBooths >= 0 && d.totalBooths <= 1000;
+    }
+    function validScan(d) {
+      return d.keys().hasOnly(['id','runId','huntId','boothId','uid','scannedAt'])
+        && d.keys().hasAll(['id','runId','huntId','boothId','uid','scannedAt'])
+        && isString(d.id, 300) && isString(d.runId, 200) && isString(d.huntId, 100)
+        && isString(d.boothId, 100) && isString(d.uid, 128) && isString(d.scannedAt, 40);
+    }
+
+    // runs/{huntId}_{uid}
+    match /runs/{runId} {
+      // Workers get both `get` and `list`. `list` is needed for the typed short-code fallback:
+      // the code is SHA-256(huntId_uid) truncated, computed and never stored, so matching one
+      // means hashing candidate run ids. The accepted cost is that a worker account can
+      // enumerate every attendee name and email for the event - see dev-notes/worklog.md
+      // 2026-10-05. Narrowing this to `get` disables code-by-hand lookup for workers.
+      allow get:  if isAdmin() || isWorker() || owns(resource.data.uid);
+      allow list: if isAdmin() || isWorker() || owns(resource.data.uid);
+      allow create: if owns(request.resource.data.uid)
+        && runId == request.resource.data.huntId + '_' + request.auth.uid
+        && request.resource.data.id == runId
+        && validRun(request.resource.data);
+      allow update: if owns(resource.data.uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.huntId == resource.data.huntId
+        && request.resource.data.id == runId
+        && validRun(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // scans/{huntId}_{uid}_{boothId}
+    match /scans/{scanId} {
+      allow read: if isAdmin() || owns(resource.data.uid);
+      allow create, update: if owns(request.resource.data.uid)
+        && request.resource.data.runId == request.resource.data.huntId + '_' + request.auth.uid
+        && scanId == request.resource.data.runId + '_' + request.resource.data.boothId
+        && request.resource.data.id == scanId
+        && validScan(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ---- Prize redemption: written by staff, never by the app -------------------------------
+    // Doc ID is the run id, so a create is the once-only lock: Firestore refuses a create on an
+    // existing document, and update is denied outright. Two volunteers scanning the same badge
+    // at the same moment cannot both succeed. Do not change this to an auto-id.
+    function validRedemption(d) {
+      return d.keys().hasOnly(['id','huntId','uid','redeemedAt','redeemedBy','redeemedByEmail',
+                               'tier','verified','name','email'])
+        && d.keys().hasAll(['id','huntId','uid','redeemedAt','redeemedBy','redeemedByEmail',
+                            'verified'])
+        && isString(d.id, 200) && isString(d.huntId, 100) && isString(d.uid, 128)
+        && isString(d.redeemedAt, 40)
+        && isString(d.redeemedBy, 128) && isString(d.redeemedByEmail, 254)
+        && d.verified is bool
+        && (!d.keys().hasAny(['tier']) || d.tier == null || isString(d.tier, 100))
+        && (!d.keys().hasAny(['name']) || isString(d.name, 120))
+        && (!d.keys().hasAny(['email']) || isString(d.email, 254));
+    }
+
+    match /redemptions/{runId} {
+      allow get: if isAdmin() || isWorker() || owns(resource.data.uid);
+      allow list: if isAdmin();
+      allow create: if (isAdmin() || isWorker())
+        && request.resource.data.id == runId
+        // Bind the record to its run and to whoever is signed in, so the audit trail cannot
+        // name someone else and the in-document ids cannot disagree with the key.
+        && runId == request.resource.data.huntId + '_' + request.resource.data.uid
+        && request.resource.data.redeemedBy == request.auth.uid
+        && validRedemption(request.resource.data)
+        // `verified: true` asserts the dashboard saw a completed run; the server checks it.
+        // `verified: false` is the offline attendee whose run has not synced yet - permitted,
+        // and recorded honestly so an admin can review it afterwards.
+        && (
+             (request.resource.data.verified == true
+               && exists(/databases/$(database)/documents/runs/$(runId))
+               && get(/databases/$(database)/documents/runs/$(runId)).data.completedAt != null)
+             || request.resource.data.verified == false
+           );
+      // A redemption is a historical fact. To undo one, an admin deletes it and the prize
+      // becomes redeemable again - no half-edited record whose redeemedBy is now wrong.
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // ---- MB Baptisms: church directory + yearly baptism updates ----------------------------------
+    // churches/{orgId}: the church list (doc id = CSV "Organization ID"). Imported by script/admin.
+    match /churches/{orgId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // baptismUpdates/{updateId}: one update from a church. Append-only for clients. A found-church
+    // update is only valid together with the baptismTotals write that applies it, in the same
+    // transaction: `getAfter` binds the two so neither can be written alone.
+    function validBaptismUpdate(d) {
+      return d.keys().hasOnly(['uid','orgId','churchName','churchCity','submitterName','count',
+                               'year','churchNotFound','createdAt'])
+        && d.keys().hasAll(['uid','orgId','churchName','churchCity','submitterName','count',
+                            'year','churchNotFound','createdAt'])
+        && isString(d.uid, 128)
+        && d.churchName is string && d.churchName.size() >= 1 && d.churchName.size() <= 160
+        && d.churchCity is string && d.churchCity.size() >= 1 && d.churchCity.size() <= 100
+        && d.submitterName is string && d.submitterName.size() >= 1 && d.submitterName.size() <= 100
+        && d.count is int && d.count >= 1 && d.count <= 500
+        && d.year is int
+        && d.churchNotFound is bool
+        && d.createdAt is timestamp;
+    }
+
+    match /baptismUpdates/{updateId} {
+      // `get` lets a submitter's retry check whether an earlier attempt landed (same update id);
+      // a nonexistent doc is readable by any signed-in user so that check returns not-exists.
+      // No client `list`: submitter names stay private.
+      allow get: if isAdmin() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
+      allow list: if isAdmin();
+      allow create: if owns(request.resource.data.uid)
+        && validBaptismUpdate(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        // Cooldown: every update must be committed with the submitter's baptismSubmitters bump
+        // (same transaction/batch), whose own rules enforce the wait. Applies to both paths.
+        && getAfter(/databases/$(database)/documents/baptismSubmitters/$(request.auth.uid)).data.lastAt == request.time
+        && request.resource.data.year == request.time.year()
+        && (
+             (request.resource.data.churchNotFound == true
+               && request.resource.data.orgId == null)
+             || (request.resource.data.churchNotFound == false
+               && request.resource.data.orgId is string
+               && exists(/databases/$(database)/documents/churches/$(request.resource.data.orgId))
+               && getAfter(/databases/$(database)/documents/baptismTotals/$(request.resource.data.orgId + '_' + string(request.resource.data.year))).data.lastUpdateId == updateId)
+           );
+      allow update, delete: if isAdmin();
+    }
+
+    // baptismSubmitters/{uid}: per-submitter cooldown marker, one field `lastAt`. A baptismUpdates
+    // create is only valid alongside a bump of its author's doc (see above), so this is the single
+    // place the wait between updates is enforced.
+    // COOLDOWN WINDOW: change the 10 minutes here (and the app's matching message) only.
+    function baptismCooldownOk(lastAt) {
+      return request.time > lastAt + duration.value(10, 'm');
+    }
+    function validBaptismSubmitter(d) {
+      return d.keys().hasOnly(['lastAt']) && d.keys().hasAll(['lastAt'])
+        && d.lastAt is timestamp
+        && d.lastAt == request.time;
+    }
+    match /baptismSubmitters/{uid} {
+      // The owner reads it so the app can show a friendly "please wait" message.
+      allow get: if isAdmin() || owns(uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin() || (owns(uid) && validBaptismSubmitter(request.resource.data));
+      allow update: if isAdmin()
+        || (owns(uid) && validBaptismSubmitter(request.resource.data)
+            && baptismCooldownOk(resource.data.lastAt));
+      allow delete: if isAdmin();
+    }
+
+    // baptismTotals/{orgId}_{year}: running total per church per year. Public read. A client may
+    // only move it by exactly the count of an update document created in the same transaction.
+    function validBaptismTotals(d) {
+      return d.keys().hasOnly(['orgId','year','total','updateCount','lastUpdatedAt','lastUpdateId'])
+        && d.keys().hasAll(['orgId','year','total','updateCount','lastUpdatedAt','lastUpdateId'])
+        && d.orgId is string && d.year is int
+        && d.total is int && d.updateCount is int
+        && d.lastUpdatedAt is timestamp
+        && d.lastUpdateId is string;
+    }
+    // The update doc this totals write claims to apply (as it will exist after the write).
+    function totalsUpdateDoc(d) {
+      return getAfter(/databases/$(database)/documents/baptismUpdates/$(d.lastUpdateId)).data;
+    }
+    function totalsUpdateIsFresh(d) {
+      return !exists(/databases/$(database)/documents/baptismUpdates/$(d.lastUpdateId))
+        && existsAfter(/databases/$(database)/documents/baptismUpdates/$(d.lastUpdateId));
+    }
+    function totalsBindsUpdate(totalsId, d) {
+      return validBaptismTotals(d)
+        && totalsId == d.orgId + '_' + string(d.year)
+        && d.year == request.time.year()
+        && d.lastUpdatedAt == request.time
+        && totalsUpdateIsFresh(d)
+        && totalsUpdateDoc(d).orgId == d.orgId
+        && totalsUpdateDoc(d).year == d.year
+        && totalsUpdateDoc(d).churchNotFound == false
+        && totalsUpdateDoc(d).uid == request.auth.uid;
+    }
+
+    match /baptismTotals/{totalsId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        || (signedIn()
+            && totalsBindsUpdate(totalsId, request.resource.data)
+            && request.resource.data.total == totalsUpdateDoc(request.resource.data).count
+            && request.resource.data.updateCount == 1);
+      allow update: if isAdmin()
+        || (signedIn()
+            && totalsBindsUpdate(totalsId, request.resource.data)
+            && request.resource.data.orgId == resource.data.orgId
+            && request.resource.data.year == resource.data.year
+            && request.resource.data.total == resource.data.total + totalsUpdateDoc(request.resource.data).count
+            && request.resource.data.updateCount == resource.data.updateCount + 1);
+      allow delete: if isAdmin();
+    }
+  }
+}

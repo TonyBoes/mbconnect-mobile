@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppModeProvider } from '../data/AppModeProvider';
 import { ThemeProvider, useTheme } from '../theme';
 import { tabBarScreenOptions, tabOptions } from '../ui/tabBar';
 
@@ -21,7 +22,9 @@ function ThemedTabs() {
 export default function TabLayout() {
   return (
     <ThemeProvider>
-      <ThemedTabs />
+      <AppModeProvider>
+        <ThemedTabs />
+      </AppModeProvider>
     </ThemeProvider>
   );
 }

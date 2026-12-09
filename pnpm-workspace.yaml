@@ -12,5 +12,7 @@ minimumReleaseAgeExclude:
   - expo@58.1.2
 allowBuilds:
   '@parcel/watcher': false
+  '@firebase/util': false
+  protobufjs: false
 publicHoistPattern:
   - '@jest/globals'
