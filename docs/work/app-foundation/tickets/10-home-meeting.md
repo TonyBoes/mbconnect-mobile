@@ -1,5 +1,5 @@
 # 10: Meeting Home (M1) and carousel
-Status: ready
+Status: in-progress
 Blocked by: 02, 03, 05
 Spec: ../spec.md
 ## What to build
