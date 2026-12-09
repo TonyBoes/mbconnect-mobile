@@ -195,7 +195,7 @@ sudo apt-get install -y --no-install-recommends chromium fonts-noto-core
 chromium --headless --version
 ```
 
-Expected: `Chromium 158...` or later. Use Debian's Chromium: Playwright's own browser download host isn't allowed.
+Expected: `Chromium 158...` or later. Use Debian's Chromium rather than Playwright's browser download (its host was never tried or allowed).
 Use `playwright-core` (it ships no browser) with `executablePath: '/usr/bin/chromium'` and `args: ['--no-sandbox']`:
 Chromium's sandbox needs user namespaces the VM doesn't grant, and the VM is already the boundary.
 
