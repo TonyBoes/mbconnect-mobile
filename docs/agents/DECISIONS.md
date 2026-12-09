@@ -2,6 +2,13 @@
 
 One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
 
+### 2026-12-08 Permission prompts in `.claude/settings.json` prompt even under bypassPermissions
+
+- Why: tested with `git push --dry-run origin main` (owner's request). A permission prompt appeared and the owner declined it; the command did not run. So the `permissions.ask` stop-gate rules hold in this sandbox, whose default mode is `bypassPermissions`. Only `git push` was tested; the other rules use the same mechanism.
+- Instead of: relying on written rules alone.
+- Decided by: owner
+- Reversible: easily
+
 ### 2026-12-08 Stack: React Native with Expo SDK 58, TypeScript, Expo Router, pnpm; Metro on 8348
 
 - Why: port of mbc-app (Angular + Ionic + Firebase) to React Native. SDK 58 because store Expo Go supports only the latest SDK (Expo docs, checked 2026-12-08); the project must track whatever SDK store Expo Go supports.
