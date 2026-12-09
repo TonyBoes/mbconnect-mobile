@@ -9,7 +9,7 @@ export function Button({ label, onPress, accessibilityLabel, disabled, filled }:
   const { colors } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={{ opacity: disabled ? opacity.disabled : 1, minHeight: minTouch, alignItems: 'center', justifyContent: 'center', borderWidth: hairline, borderColor: filled ? colors.primary : colors.border, borderRadius: radii.m, backgroundColor: filled ? colors.primary : colors.surface, paddingHorizontal: spacing.l, paddingVertical: spacing.s }}>
-      <Text v="headline" c={filled ? 'onBrand' : 'primary'} align="center">{label}</Text>
+      <Text v="headline" style={{ fontWeight: '500' }} c={filled ? 'onBrand' : 'primary'} align="center">{label}</Text>
     </Pressable>
   );
 }

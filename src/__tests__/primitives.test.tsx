@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
+import { Button } from '../ui/Button';
 import { Banner } from '../ui/Banner';
 import { Chip } from '../ui/Chip';
 import { Icon } from '../ui/Icon';
@@ -69,5 +70,18 @@ describe('ListRow', () => {
   it('stacks above 1.3x', async () => {
     await at(2, <ListRow title="T" leading={<Text>L</Text>} stack />);
     expect(dir()).toBeUndefined();
+  });
+});
+
+describe('weights as mbc-app', () => {
+  const family = (t: string) => StyleSheet.flatten(screen.getByText(t).props.style)?.fontFamily;
+  it('button labels are Medium (ion-button 500), not bold', async () => {
+    await at(1, <Button label="Go" onPress={() => {}} />);
+    expect(family('Go')).toBe('Roboto_500Medium');
+  });
+  it('an unselected chip is Regular, a selected chip Bold (_filter-chips.scss:16)', async () => {
+    await at(1, <><Chip label="Plain" /><Chip label="Picked" tone="selected" /></>);
+    expect(family('Plain')).toBe('Roboto_400Regular');
+    expect(family('Picked')).toBe('Roboto_700Bold');
   });
 });

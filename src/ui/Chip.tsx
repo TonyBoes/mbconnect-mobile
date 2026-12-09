@@ -16,7 +16,7 @@ export function Chip({ label, tone = 'neutral', icon, onPress }: { label: string
   const pill = (
     <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: bg, borderRadius: radii.pill, paddingHorizontal: spacing.m, paddingVertical: spacing.xs, borderWidth: tone === 'neutral' ? hairline : 0, borderColor: colors.border }}>
       {icon ? <Icon name={icon} size="s" c={fg} testID="chip-icon" /> : null}
-      <Text v="caption" c={fg}>{label}</Text>
+      <Text v="caption" c={fg} style={{ fontWeight: tone === 'selected' ? '700' : '400' }}>{label}</Text>
     </View>
   );
   if (!onPress) return pill;

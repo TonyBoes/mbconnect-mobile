@@ -15,8 +15,8 @@ function SmallNewsCard({ item, categories, onPress }: { item: NewsItem; categori
       <Card flush style={{ flex: 1 }}>
         <NewsImage item={item} categories={categories} />
         <View style={{ padding: spacing.m, gap: spacing.s }}>
-          <Text v="caption" c="textSecondary">{formatNewsDate(item.publishAt)}</Text>
-          <Text v="subhead" style={{ fontWeight: '500' }} clamp={4}>{item.title}</Text>
+          <Text v="caption" c="textSecondary" style={{ fontWeight: '400' }}>{formatNewsDate(item.publishAt)}</Text>
+          <Text v="subhead" style={{ fontWeight: '700' }} clamp={4}>{item.title}</Text>
           {isLinkOnly(item) ? <ExternalBadge type={item.linkType} /> : null}
         </View>
       </Card>
