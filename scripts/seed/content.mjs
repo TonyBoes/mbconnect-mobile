@@ -92,6 +92,24 @@ export function buildNews(nowMs) {
     link: 'https://mobaptist.org/give',
     linkLabel: 'Give now'
   };
+  // Link-only stories (empty body): the app opens the link directly and badges the story.
+  docs['seed-news-link-only'] = {
+    title: 'Camp registration is open (link only)',
+    summary: 'No body: tapping opens the link in the browser.',
+    body: '',
+    publishAt: nowMs - 2 * HOUR,
+    category: 'events',
+    link: 'https://mobaptist.org/camp'
+  };
+  docs['seed-news-pdf-only'] = {
+    title: 'Annual report (PDF only)',
+    summary: 'No body and a PDF link: shown, but PDF opening is not built yet.',
+    body: '',
+    publishAt: nowMs - 3 * HOUR,
+    category: 'news',
+    link: 'https://mobaptist.org/report.pdf',
+    linkType: 'pdf'
+  };
   docs['seed-news-expired'] = {
     title: 'Expired notice',
     summary: 'Published a few days ago, expired yesterday; the app drops it.',

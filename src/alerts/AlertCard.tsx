@@ -1,29 +1,13 @@
 import React from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import type { Alert } from '../domain/alerts';
 import { isSafeUrl } from '../html/parseHtml';
 import { HtmlContent } from '../html/HtmlContent';
-import { hairline, minTouch, radii, spacing, useTheme } from '../theme';
-import { Card, Icon, Photo, Text } from '../ui';
+import { spacing, useTheme } from '../theme';
+import { Card, Icon, LinkButton, Photo, Text } from '../ui';
 
 const tones = ['success', 'warning', 'danger'] as const;
-
-function LinkButton({ label, icon, disabled, onPress }: { label: string; icon: 'open-outline' | 'document-text-outline'; disabled?: boolean; onPress?: () => void }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={{ minHeight: minTouch, flexDirection: 'row', alignItems: 'center', gap: spacing.s, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.l, opacity: disabled ? 0.5 : 1 }}
-    >
-      <Icon name={icon} size="m" c="primary" />
-      <Text v="headline" c="primary" style={{ flex: 1 }}>{label}</Text>
-    </Pressable>
-  );
-}
 
 /** One alert. The dashboard's colour (danger, warning, success) tints the card; any other colour name is plain. */
 export function AlertCard({ alert }: { alert: Alert }) {

@@ -22,6 +22,7 @@ jest.mock('../data/kvStore', () => ({
   },
 }));
 jest.mock('../data/cache', () => ({ contentCache: { get: async () => null, set: async () => {}, remove: async () => {} } }));
+jest.mock('../data/newsSource', () => ({ firestoreNewsSource: { listen: () => () => {}, listenCategories: () => () => {} } }));
 jest.mock('../data/flagsSource', () => ({ firestoreFlagsSource: { subscribe: () => () => {} } }));
 jest.mock('../data/alertsSource', () => ({
   firestoreAlertsSource: {

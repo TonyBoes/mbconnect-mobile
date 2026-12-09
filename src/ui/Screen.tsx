@@ -7,7 +7,8 @@ import { Icon } from './Icon';
 import { Text } from './Text';
 
 // Screen: safe-area gap, then EITHER a large title (tab roots) OR a nav header with a back chevron (pushed screens).
-export function Screen({ title, large, onBack, backLabel, children, padded = true }: { title?: string; large?: boolean; onBack?: () => void; backLabel?: string; children: React.ReactNode; padded?: boolean }) {
+// `headerExtra` sits under the header and does not scroll (segment tabs).
+export function Screen({ title, large, onBack, backLabel, children, padded = true, headerExtra }: { title?: string; large?: boolean; onBack?: () => void; backLabel?: string; children: React.ReactNode; padded?: boolean; headerExtra?: React.ReactNode }) {
   const { colors } = useTheme();
   const top = useSafeAreaInsets().top;
   const nav = title && !large;
@@ -25,6 +26,7 @@ export function Screen({ title, large, onBack, backLabel, children, padded = tru
           <View style={{ minWidth: minTouch * 2 }} />
         </View>
       ) : null}
+      {headerExtra}
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: padded ? spacing.l : 0, gap: spacing.l }}>
         {title && large ? <Text v="largeTitle" accessibilityRole="header">{title}</Text> : null}
         {children}

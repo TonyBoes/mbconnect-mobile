@@ -3,6 +3,7 @@ export { Card } from './Card';
 export { Chip } from './Chip';
 export { FreshnessNotice } from './FreshnessNotice';
 export { Icon } from './Icon';
+export { LinkButton } from './LinkButton';
 export { ListRow } from './ListRow';
 export { Photo } from './Photo';
 export { Screen } from './Screen';

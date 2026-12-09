@@ -13,6 +13,7 @@ import Placeholder from '../menu/Placeholder';
 jest.mock('../data/cache', () => ({ contentCache: { get: async () => null, set: async () => {}, remove: async () => {} } }));
 jest.mock('../data/kvStore', () => ({ kvStore: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 jest.mock('../data/alertsSource', () => ({ firestoreAlertsSource: { subscribe: () => () => {} } }));
+jest.mock('../data/newsSource', () => ({ firestoreNewsSource: { listen: () => () => {}, listenCategories: () => () => {} } }));
 jest.mock('../data/flagsSource', () => ({ firestoreFlagsSource: { subscribe: () => () => {} } }));
 
 // Home stands in with a line that shows the drawer's state.
