@@ -38,7 +38,7 @@ export function HomeTiles({ flags, meeting }: { flags: Pick<Flags, 'livestream' 
     const link = flags.livestreamLink ?? '';
     entries.push({ key: 'live', icon: 'radio-outline', label: 'Watch Live', onPress: () => playMedia('video', link) });
   }
-  if (meeting && hunts) entries.push({ key: 'hunts', icon: 'ribbon-outline', label: 'Scavenger Hunts', onPress: () => router.push('/passport') });
+  if (meeting && hunts) entries.push({ key: 'hunts', icon: 'trophy-outline', label: 'Scavenger Hunts', onPress: () => router.push('/passport') });
   if (flags.baptismUpdates === true) entries.push({ key: 'baptisms', icon: 'water-outline', label: 'MB Baptisms', onPress: () => router.push('/baptisms') });
   if (meeting) for (const r of meetingRoutes) entries.push({ key: r.label, icon: r.icon, label: r.label, onPress: () => router.push(r.href) });
   entries.push({ key: 'media', icon: 'videocam-outline', label: 'Media', onPress: () => router.push('/media') });

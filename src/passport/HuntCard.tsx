@@ -20,7 +20,7 @@ export function HuntCard({ name, image, done, total, status, complete, onPress }
         <Image accessibilityIgnoresInvertColors source={{ uri: image }} onError={() => setFailed(true)} style={{ width: sizes.thumb, height: sizes.thumb, borderRadius: radii.s, backgroundColor: colors.border }} resizeMode="cover" />
       ) : (
         <View style={{ width: sizes.thumb, height: sizes.thumb, borderRadius: radii.s, backgroundColor: colors.brandNavy, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="map-outline" size="xl" c="onBrand" />
+          <Icon name="trophy-outline" size="xl" c="onBrand" />
         </View>
       )}
       <View style={{ flex: 1, gap: spacing.xs }}>
