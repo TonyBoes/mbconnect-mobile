@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
-import { AppState } from 'react-native';
 
+import { bindToAppState } from './appLifecycle';
 import { contentCache } from './cache';
 import type { ContentCache } from './contentCache';
 import { firestoreFlagsSource } from './flagsSource';
@@ -23,11 +23,7 @@ export function AppModeProvider({
 
   useEffect(() => {
     void controller.start();
-    const sub = AppState.addEventListener('change', (s) => (s === 'active' ? controller.resume() : controller.pause()));
-    return () => {
-      sub.remove();
-      controller.pause();
-    };
+    return bindToAppState(controller);
   }, [controller]);
 
   return <ModeContext.Provider value={controller}>{children}</ModeContext.Provider>;

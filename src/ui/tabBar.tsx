@@ -36,10 +36,11 @@ export function tabBarScreenOptions(colors: Colors, bottomInset = 0) {
 }
 
 // Options for one tab: its icon and label.
-export function tabOptions(id: TabId, label: string) {
+export function tabOptions(id: TabId, label: string, badge?: number) {
   return {
     title: label,
-    tabBarAccessibilityLabel: label,
+    tabBarAccessibilityLabel: badge ? `${label}, ${badge} unread` : label,
+    tabBarBadge: badge ? badge : undefined,
     tabBarIcon: ({ focused }: { focused: boolean }) => <Icon name={tabIcons[id]} size="l" fixed c={focused ? 'primary' : 'textSecondary'} />,
     tabBarLabel: ({ focused }: { focused: boolean }) => <Text v="caption" fixed c={focused ? 'primary' : 'textSecondary'}>{label}</Text>,
   };
