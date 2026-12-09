@@ -1,6 +1,6 @@
 # 14: Design system approach
 Type: decision
-Status: ready
+Status: done
 Blocked by: none
 Spec: ../map.md
 ## What to build
@@ -15,6 +15,11 @@ The owner is open to a framework but wants a short dependency list and simple ma
 ## Test seam
 Owner's recorded answer.
 ## Notes
+- 2026-12-08 decided (owner, taking the coordinator's recommendation): **own tokens and primitives, no library**.
+  - A typed theme: colours light and dark, a spacing scale, a type scale, radii.
+  - A small set of shared components; every screen uses them.
+  - Consistency enforced by a review rule plus an automated test that fails when a raw colour or size appears outside the theme.
+  - No new dependency.
 Options checked 2026-12-08 (`npm view` for versions and dependency lists):
 - **Own tokens and primitives, no library.** Zero dependencies: React Native's `StyleSheet` and `useColorScheme`. A typed theme plus a few primitives (Screen, Text with named variants, Button, Card, Chip, ListRow). Consistency is enforced by a review rule and a check that no raw colour or size appears outside the theme.
 - **`@shopify/restyle` 2.4.5.** One package, no dependencies of its own (peers: react, react-native). Typed theme where spacing, colour and text props accept only theme keys, so the type checker enforces the scale.

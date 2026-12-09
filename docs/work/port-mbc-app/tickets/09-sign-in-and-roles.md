@@ -1,6 +1,6 @@
 # 09: Sign-in and roles
 Type: decision
-Status: blocked
+Status: ready
 Blocked by: 02, 08
 Spec: ../map.md
 ## What to build

@@ -2,6 +2,20 @@
 
 One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
 
+### 2026-12-08 Firebase JS SDK, with an app-level content cache
+
+- Why: runs in Expo Go (the owner's testing path) and in the web build (the agent's testing path). React Native Firebase needs a development build and falls back to Firestore Lite (no listeners) on web. The JS SDK has no Firestore disk cache on React Native, so the app caches content itself in `expo-sqlite/kv-store`; listeners close in the background to keep read costs near today's. Details: `docs/work/port-mbc-app/tickets/08-firebase-access-offline.md`.
+- Instead of: React Native Firebase (`@react-native-firebase/*`).
+- Decided by: owner (approves the `firebase` package)
+- Reversible: with effort
+
+### 2026-12-08 Design system: own tokens and primitives, no library
+
+- Why: no added dependencies and simple maintenance. Consistency is enforced by a review rule and a test that fails on raw colours or sizes outside the theme.
+- Instead of: `@shopify/restyle`, `react-native-paper`, `nativewind`, `tamagui`, `react-native-unistyles`.
+- Decided by: owner (on the coordinator's recommendation)
+- Reversible: with effort
+
 ### 2026-12-08 First release = mbc-app's 2027 work, nothing dropped; Passport meeting-only
 
 - Why: this app will be the first 2027 version to ship (the Angular 2027 build won't). Passport isn't needed in year-round mode.

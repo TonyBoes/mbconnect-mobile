@@ -66,6 +66,8 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 - Current look recorded (navy-led palette, Roboto, 3 tabs, 2-column navy tile Home) with measured improvement candidates; Ionic default colours corrected to 8.8.11 → tickets/05-current-look.md
 - First release = snapshot main with all 2027 work, nothing dropped; this is the first 2027 version to ship. Passport stays meeting-only → tickets/07-first-release-scope.md
 - Owner tests in Expo Go on the iOS Simulator or an Android phone; development-build-only checks wait for the builds ticket → tickets/10-real-device-testing.md
+- Firebase JS SDK (approved); app-level content cache in expo-sqlite kv-store; listeners closed in background; rarely changing content re-fetched by age → tickets/08-firebase-access-offline.md
+- Design system: own typed tokens and a few shared primitives, no library; enforced by review rule and a test → tickets/14-design-system-approach.md
 
 ## Tickets
 
@@ -76,11 +78,11 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 | Native capabilities on Expo SDK 58 → tickets/03-native-capabilities.md | research | none | done |
 | How mbc-app ships today → tickets/04-current-release.md | research | none | done |
 | Current look of mbc-app → tickets/05-current-look.md | research | none | done |
-| Design system approach → tickets/14-design-system-approach.md | decision | none | ready |
-| Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01, 14 | blocked |
+| Design system approach → tickets/14-design-system-approach.md | decision | none | done |
+| Design: today's look and proposed improvements → tickets/06-design-options.md | prototype | 05, 01, 14 | ready |
 | First-release scope → tickets/07-first-release-scope.md | decision | 01, 03 | done |
-| Firebase access and offline → tickets/08-firebase-access-offline.md | decision | 02, 03 | ready |
-| Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | blocked |
+| Firebase access and offline → tickets/08-firebase-access-offline.md | decision | 02, 03 | done |
+| Sign-in and roles → tickets/09-sign-in-and-roles.md | decision | 02, 08 | ready |
 | Testing on real devices → tickets/10-real-device-testing.md | decision | 03 | done |
 | Native builds and store releases → tickets/11-builds-and-releases.md | decision | 04, 10 | ready |
 | Replacing the live app → tickets/12-replacing-the-live-app.md | decision | 04, 07, 11 | blocked |

@@ -12,7 +12,8 @@ Rules for reviewers only. Coding conventions belong in `CLAUDE.md`.
 - Behaviour nobody asked for
 - A change to a stored Firestore shape or a security rule (owned by mbconnect-dashboard; must be a question to the owner)
 - A visible departure from mbc-app's current look that the owner hasn't approved as an improvement
-- A dependency outside the approved stack (Expo SDK 58, TypeScript, Expo Router, pnpm, and what their setup installs) without the owner's approval
+- A dependency outside the approved stack (Expo SDK 58, TypeScript, Expo Router, pnpm, what their setup installs, and the approved `firebase` JS SDK) without the owner's approval
+- A colour, spacing, font size or radius written outside the design tokens
 - A non-`demo-` Firebase project id, or an Expo account, EAS or build credential
 
 ## Look for
