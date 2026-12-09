@@ -67,6 +67,7 @@ export const hairline = 1;
 export const sizes = {
   icon: { s: 16, m: 20, l: 24, xl: 32 },
   thumb: 72,
+  qr: 280, // the completion QR's white square, quiet zone included
   logo: 64,
   badge: 20,
   progress: 8,
@@ -82,6 +83,8 @@ export const layout = {
 } as const;
 export const opacity = { disabled: 0.5, tileDisabled: 0.6 } as const;
 export const ratio = { wide: 16 / 9 } as const;
+// The QR code is black on white in both schemes: scanners need the contrast.
+export const qrColors = { dark: '#000000', light: '#FFFFFF' } as const;
 
 // Text-size rules (round 2).
 export const scaleCaps = {

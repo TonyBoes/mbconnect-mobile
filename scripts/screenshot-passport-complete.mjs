@@ -39,6 +39,7 @@ for (const [tag, fs, scheme] of [['light', '', 'light'], ['dark', '', 'dark'], [
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${base}/passport/hunt/${internal.id}/complete${fs}`, { waitUntil: 'load', timeout: 120000 });
   await page.getByText("You've completed the hunt!").waitFor({ timeout: 30000 });
+  await page.getByLabel("Completion code").waitFor({ timeout: 30000 });
   await page.waitForTimeout(500);
   await page.screenshot({ path: `screenshots/passport-complete-${tag}.png`, fullPage: true });
   if (errors.length) console.error(tag, 'errors:', errors);

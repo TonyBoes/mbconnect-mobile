@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 
-import { completionCode, viewOf, type PassportLocalState } from '../domain/passport';
+import { completionCode, completionPayload, viewOf, type PassportLocalState } from '../domain/passport';
 import { spacing } from '../theme';
 import { Button, Card, Icon, Text } from '../ui';
+import { QrCode } from './QrCode';
 
 export interface CompletionPageProps {
   huntId: string;
@@ -37,6 +38,7 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
   }
   const { hunt, currentTier } = view;
   const code = completionCode(state, huntId);
+  const payload = completionPayload(state, huntId);
   return (
     <Card style={{ gap: spacing.m, alignItems: 'center' }}>
       {hunt.image && !imageFailed ? (
@@ -56,6 +58,7 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
       ) : (
         <Text align="center">{hunt.prizeDescription}</Text>
       )}
+      {payload ? <QrCode payload={payload} /> : null}
       {code ? <Text v="title" align="center">{`Code: ${code}`}</Text> : null}
       <Text align="center">{`Take this screen to: ${hunt.redemptionLocation}`}</Text>
       <Text c="textSecondary" align="center">Staff may check the code above.</Text>
