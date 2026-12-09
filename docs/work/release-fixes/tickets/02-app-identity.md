@@ -1,5 +1,5 @@
 # 02: Version, store ids, splash and icon
-Status: ready
+Status: in-progress
 Blocked by: none
 Spec: ../spec.md
 ## What to build
