@@ -30,3 +30,12 @@ export function formatHuntDate(value: string): string {
   if (Number.isNaN(t.getTime())) return value;
   return t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: CALENDAR_TZ });
 }
+
+/** "Oct 26, 2026, 10:00 AM" in the meeting's time zone, for the time a booth was visited. */
+export function formatVisitTime(iso: string): string {
+  const t = new Date(iso);
+  if (Number.isNaN(t.getTime())) return iso;
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: CALENDAR_TZ, ...o }).format(t);
+  // Newer ICU puts a narrow no-break space before AM/PM; keep the text the same on every engine.
+  return `${f({ month: 'short', day: 'numeric', year: 'numeric' })}, ${f({ hour: 'numeric', minute: '2-digit' })}`.replace(/[\u202f\u00a0]/g, ' ');
+}

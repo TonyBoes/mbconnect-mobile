@@ -4,7 +4,8 @@ import { Linking } from 'react-native';
 
 import { HuntHub } from '../passport/HuntHub';
 import { HuntPage, type HuntPageProps } from '../passport/HuntPage';
-import { applyHunts, emptyState, scan, startRun, type Booth, type Hunt, type PassportLocalState } from '../domain/passport';
+import { BoothPage } from '../passport/BoothPage';
+import { applyHunts, emptyState, scan, startRun, updateAttendee, type Booth, type Hunt, type PassportLocalState } from '../domain/passport';
 import { sha256Hex } from '../domain/sha256';
 import { light, ThemeProvider } from '../theme';
 
@@ -91,7 +92,8 @@ describe('hunt page: details and sign-up', () => {
     const props: HuntPageProps = {
       huntId: 'h1', state, loaded: true, now: NOW,
       startHunt: jest.fn<HuntPageProps['startHunt']>(async () => {}),
-      churches: { status: 'error' }, onBackToHunts: jest.fn(), ...over,
+      churches: { status: 'error' }, onBackToHunts: jest.fn(), onOpenBooth: jest.fn(), onScan: jest.fn(), onShowCode: jest.fn(),
+      saveAttendee: jest.fn<HuntPageProps['saveAttendee']>(async () => {}), ...over,
     };
     await render(themed(<HuntPage {...props} />, fontScale));
     return props;
@@ -231,16 +233,211 @@ describe('hunt page: details and sign-up', () => {
     expect(open).toHaveBeenCalledWith('https://mobaptist.org/app-privacy-policy/');
   });
 
-  it('for a hunt already started shows its details and progress, not the form (the in-progress page is ticket 04)', async () => {
-    const s = running(listed(hunt('h1')), 'h1', [booth('b1', ['h1']), booth('b2', ['h1'])]);
-    await page(s);
-    expect(screen.getByText('Hunt h1')).toBeTruthy();
-    expect(screen.getByText('0 / 2')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
-  });
-
   it('lays out at 200% text without losing the Start button', async () => {
     await page(listed(hunt('h1')), {}, 2);
     expect(start()).toBeTruthy();
+  });
+});
+
+describe('hunt page: run in progress', () => {
+  const tiers = [{ threshold: 1, name: 'Bronze', prize: 'Pen' }, { threshold: 3, name: 'Gold', prize: 'Mug' }];
+  const booths = [booth('b1', ['h1']), booth('b2', ['h1']), booth('b3', ['h1'])];
+  const visit = (s: PassportLocalState, ...ids: string[]) => ids.reduce((acc, id) => scan(acc, 'h1', `MBCB1:CODE-${id}`, NOW).state, s);
+  const base = (extra: Partial<Hunt> = {}) => running(listed(hunt('h1', extra)), 'h1', booths);
+  const page = async (state: PassportLocalState, over: Partial<HuntPageProps> = {}, fontScale = 1) => {
+    const props: HuntPageProps = {
+      huntId: 'h1', state, loaded: true, now: NOW,
+      startHunt: jest.fn<HuntPageProps['startHunt']>(async () => {}),
+      churches: { status: 'error' }, onBackToHunts: jest.fn(), onOpenBooth: jest.fn(), onScan: jest.fn(), onShowCode: jest.fn(),
+      saveAttendee: jest.fn<HuntPageProps['saveAttendee']>(async () => {}), ...over,
+    };
+    await render(themed(<HuntPage {...props} />, fontScale));
+    return props;
+  };
+
+  it('lists every booth under Still to Visit, with the count, and opens one', async () => {
+    const p = await page(base());
+    expect(screen.getByText('Still to Visit (3/3)')).toBeTruthy();
+    expect(screen.queryByText(/^Visited \(/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: /b2/ }));
+    expect(p.onOpenBooth).toHaveBeenCalledWith('b2');
+  });
+
+  it('moves a scanned booth to Visited and says so on its card', async () => {
+    await page(visit(base(), 'b1'));
+    expect(screen.getByText('Still to Visit (2/3)')).toBeTruthy();
+    expect(screen.getByText('Visited (1)')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /b1.*visited/i })).toBeTruthy();
+  });
+
+  it('shows no milestone card in a hunt without tiers, or before the first tier', async () => {
+    await page(visit(base(), 'b1'));
+    expect(screen.queryByText(/You've reached/)).toBeNull();
+    await screen.unmount();
+    await page(base({ prizeTiers: tiers }));
+    expect(screen.queryByText(/You've reached/)).toBeNull();
+  });
+
+  it('shows the tier reached and how many booths to the next, singular and plural', async () => {
+    await page(visit(base({ prizeTiers: tiers }), 'b1'));
+    expect(screen.getByText("You've reached Bronze!")).toBeTruthy();
+    expect(screen.getByText('2 more booths to reach Gold.')).toBeTruthy();
+    await screen.unmount();
+    await page(visit(base({ prizeTiers: tiers }), 'b1', 'b2'));
+    expect(screen.getByText('1 more booth to reach Gold.')).toBeTruthy();
+  });
+
+  it('shows the completion banner with a button to the code when every booth is visited, and no Scan button', async () => {
+    const p = await page(visit(base(), 'b1', 'b2', 'b3'));
+    expect(screen.getByText("You've visited every booth!")).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Scan' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Show my completion code' }));
+    expect(p.onShowCode).toHaveBeenCalled();
+    expect(screen.queryByText(/^Still to Visit/)).toBeNull();
+  });
+
+  it('shows Scan while scanning is open and the hunt is not complete, and hides it outside the window', async () => {
+    const p = await page(base());
+    await fireEvent.press(screen.getByRole('button', { name: 'Scan' }));
+    expect(p.onScan).toHaveBeenCalled();
+    await screen.unmount();
+    await page(base({ endDate: '2026-10-25' }));
+    expect(screen.queryByRole('button', { name: 'Scan' })).toBeNull();
+    await screen.unmount();
+    await page(base({ startDate: '2026-10-27' }));
+    expect(screen.queryByRole('button', { name: 'Scan' })).toBeNull();
+  });
+
+  it('shows Changes waiting to sync only while the outbox has items', async () => {
+    const s = base();
+    await page(s);
+    expect(screen.getByText('Changes waiting to sync')).toBeTruthy();
+    await screen.unmount();
+    await page({ ...s, outbox: [] });
+    expect(screen.queryByText('Changes waiting to sync')).toBeNull();
+  });
+
+  it('keeps the hunt description in a collapsed About this hunt card that opens on tap', async () => {
+    await page(base());
+    expect(screen.queryByText('Visit the booths.')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'About this hunt' }));
+    expect(screen.getByText('Visit the booths.')).toBeTruthy();
+    expect(screen.getByText(/Redeem at:.*Registration desk/)).toBeTruthy();
+  });
+
+  it('shows the details the attendee gave, the hunt disclaimer and the privacy link', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined as never);
+    await page(base());
+    expect(screen.getByText('Your information')).toBeTruthy();
+    for (const t of ['Pat Lee', 'pat@example.org', 'Grace Baptist', 'Joplin']) expect(screen.getByText(t)).toBeTruthy();
+    expect(screen.getByText('Shared with the MBC office only.')).toBeTruthy();
+    expect(screen.queryByText(/You agreed to share/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Privacy policy' }));
+    expect(open).toHaveBeenCalledWith('https://mobaptist.org/app-privacy-policy/');
+  });
+
+  it('in a booths hunt shows the booths disclaimer and, with consent, the consent line', async () => {
+    const s = startRun(listed(hunt('h1', { sharingMode: 'booths' })), { huntId: 'h1', uid: 'u1', attendee, booths, shareConsent: true, now: NOW });
+    await page(s);
+    expect(screen.getByText('Booths see your name, email and church.')).toBeTruthy();
+    expect(screen.getByText('You agreed to share your name, email and church with the booths you visit.')).toBeTruthy();
+  });
+
+  it('edits the details: Save stays off until name, email and church are valid, then saves the trimmed values', async () => {
+    const p = await page(base());
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit your information' }));
+    expect(screen.getByText('All fields are required.')).toBeTruthy();
+    const save = () => screen.getByRole('button', { name: 'Save' });
+    expect(save().props.accessibilityState.disabled).toBe(false);
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'pat@');
+    expect(save().props.accessibilityState.disabled).toBe(true);
+    await fireEvent.changeText(screen.getByLabelText('Email'), ' sam@example.org ');
+    await fireEvent.changeText(screen.getByLabelText('Full name'), ' Sam Roe ');
+    await fireEvent.press(save());
+    expect(p.saveAttendee).toHaveBeenCalledWith({ name: 'Sam Roe', email: 'sam@example.org', churchName: 'Grace Baptist', churchCity: 'Joplin', churchOrgId: null });
+    expect(await screen.findByRole('button', { name: 'Edit your information' })).toBeTruthy();
+  });
+
+  it('Cancel leaves the details as they were', async () => {
+    const p = await page(base());
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit your information' }));
+    await fireEvent.changeText(screen.getByLabelText('Full name'), 'Someone Else');
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText('Pat Lee')).toBeTruthy();
+    expect(p.saveAttendee).not.toHaveBeenCalled();
+  });
+
+  it('keeps the form open and shows the lost-track message when saving fails, then clears it on Cancel', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const saveAttendee = jest.fn<HuntPageProps['saveAttendee']>().mockRejectedValue(new Error('Not signed in.'));
+    await page(base(), { saveAttendee });
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit your information' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/Your details weren't saved because the app lost track of your hunt\. Close and reopen the app, then try again\./)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit your information' }));
+    expect(screen.queryByText(/lost track/)).toBeNull();
+  });
+
+  it('shows the saved attendee after updateAttendee changes the state', async () => {
+    const s = updateAttendee(base(), { ...attendee, name: 'Sam Roe' });
+    await page(s);
+    expect(screen.getByText('Sam Roe')).toBeTruthy();
+  });
+
+  it('lays out at 200% text with the grids and Scan reachable', async () => {
+    await page(base(), {}, 2);
+    expect(screen.getByRole('button', { name: 'Scan' })).toBeTruthy();
+    expect(screen.getByText('Still to Visit (3/3)')).toBeTruthy();
+  });
+});
+
+describe('booth page', () => {
+  const booths = [{ ...booth('b1', ['h1']), name: 'Disaster Relief', location: 'Hall A', description: 'We help after storms.' }];
+  const run = (open = true) => running(listed(hunt('h1', open ? {} : { endDate: '2026-10-25' })), 'h1', booths);
+  const page = async (state: PassportLocalState, boothId = 'b1', loaded = true) => {
+    const props = { huntId: 'h1', boothId, state, loaded, now: NOW, onScan: jest.fn(), onBackToHunt: jest.fn(), onNotFound: jest.fn() };
+    await render(themed(<BoothPage {...props} />));
+    return props;
+  };
+
+  it('shows the booth, not visited yet, with Scan this booth while scanning is open', async () => {
+    const p = await page(run());
+    expect(screen.getByText('Disaster Relief')).toBeTruthy();
+    expect(screen.getByText('Hall A')).toBeTruthy();
+    expect(screen.getByText('We help after storms.')).toBeTruthy();
+    expect(screen.getByText('Not visited yet')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Scan this booth' }));
+    expect(p.onScan).toHaveBeenCalled();
+  });
+
+  it("says scanning isn't open instead of the button outside the window", async () => {
+    await page(run(false));
+    expect(screen.getByText("Scanning isn't open right now.")).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Scan this booth' })).toBeNull();
+  });
+
+  it('shows a Visited chip with the date and time in Central time', async () => {
+    await page(scan(run(), 'h1', 'MBCB1:CODE-b1', NOW).state);
+    expect(screen.getByText('Visited')).toBeTruthy();
+    expect(screen.getByText('Oct 26, 2026, 10:00 AM')).toBeTruthy();
+    expect(screen.queryByText('Not visited yet')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Scan this booth' })).toBeNull();
+  });
+
+  it('shows Booth Not Found and goes back to the hunt by itself', async () => {
+    const p = await page(run(), 'nope');
+    expect(screen.getByText('Booth Not Found')).toBeTruthy();
+    expect(screen.getByText("This booth isn't saved on your device, so we can't show it.")).toBeTruthy();
+    expect(p.onNotFound).toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Back to hunt' }));
+    expect(p.onBackToHunt).toHaveBeenCalled();
+  });
+
+  it('shows neither the booth nor the redirect until the saved record is read', async () => {
+    const p = await page(emptyState(), 'b1', false);
+    expect(screen.queryByText('Booth Not Found')).toBeNull();
+    expect(p.onNotFound).not.toHaveBeenCalled();
   });
 });
