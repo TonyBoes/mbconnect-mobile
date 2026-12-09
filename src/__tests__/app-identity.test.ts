@@ -1,11 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
-import { readFileSync, statSync } from 'fs';
-import { join } from 'path';
-
+import app from '../../app.json';
 import { APP_VERSION_CODE } from '../app-update/version';
+// @types/node is not a project dependency, so declare the little we use (as fonts.test.ts does).
+declare const require: (id: string) => any;
+const { statSync } = require('node:fs');
 
-const root = join(__dirname, '..', '..');
-const expo = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).expo;
+
+const expo = app.expo as any;
 
 describe('app identity', () => {
   it('is version 27.0.0 with the store ids and build numbers', () => {
@@ -25,7 +26,7 @@ describe('app identity', () => {
   });
 
   it('uses the MBC icon under 300 KB and no template images', () => {
-    expect(statSync(join(root, expo.icon)).size).toBeLessThan(300 * 1024);
+    expect(statSync(expo.icon).size).toBeLessThan(300 * 1024);
     expect(expo.android.adaptiveIcon.backgroundColor).toBe('#12314D');
     expect(expo.android.adaptiveIcon.monochromeImage).toBeUndefined();
     expect(expo.android.adaptiveIcon.backgroundImage).toBeUndefined();
