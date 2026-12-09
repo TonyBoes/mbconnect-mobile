@@ -73,3 +73,12 @@ export function buildMenuButtons() {
     'seed-menu-hidden': { label: 'Hidden button', active: false, priority: 4, icon: 'star', link: 'https://mobaptist.org', linkType: 'web' }
   };
 }
+
+/** Bulletins: two for the flags year (2026) and one for the year before, which the app leaves out. */
+export function buildBulletins() {
+  return {
+    'seed-bulletin-1': { title: 'Monday Evening Bulletin', link: 'https://example.com/seed/2026-monday-evening-bulletin.pdf', revision: '1', year: 2026, priority: 1 },
+    'seed-bulletin-2': { title: 'Tuesday Morning Bulletin', link: 'https://example.com/seed/2026-tuesday-morning-bulletin.pdf', revision: '1', year: 2026, priority: 2 },
+    'seed-bulletin-old': { title: '2025 Tuesday Evening Bulletin', link: 'https://example.com/seed/2025-tuesday-evening-bulletin.pdf', revision: '1', year: 2025, priority: 1 }
+  };
+}

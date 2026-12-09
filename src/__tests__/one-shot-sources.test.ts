@@ -20,6 +20,9 @@ const { firestoreMenuButtonsSource } = require('../data/menuButtonsSource') as t
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { firestoreCalendarSource } = require('../data/calendarSource') as typeof import('../data/calendarSource');
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { firestoreBulletinsSource } = require('../data/bulletinsSource') as typeof import('../data/bulletinsSource');
+
 describe('one-shot fetches while offline', () => {
   it('menu buttons fail rather than answer with an empty list', async () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -27,5 +30,9 @@ describe('one-shot fetches while offline', () => {
   });
   it('calendar fails rather than answers with an empty list', async () => {
     await expect(firestoreCalendarSource.fetch()).rejects.toBe(mockOffline);
+  });
+  it('bulletins fail rather than answer with an empty list', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(firestoreBulletinsSource.fetch()).rejects.toBe(mockOffline);
   });
 });

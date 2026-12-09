@@ -3,6 +3,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AlertsProvider } from '../data/AlertsProvider';
 import { AppModeProvider } from '../data/AppModeProvider';
+import { BulletinsProvider } from '../data/BulletinsProvider';
 import { CalendarProvider } from '../data/CalendarProvider';
 import { MenuButtonsProvider } from '../data/MenuButtonsProvider';
 import { NewsProvider } from '../data/NewsProvider';
@@ -19,23 +20,25 @@ export default function RootLayout() {
             <NewsProvider>
               <CalendarProvider>
                 <MenuButtonsProvider>
-                  <Drawer
-                    drawerContent={(props) => <MenuDrawer {...props} />}
-                    screenOptions={{ headerShown: false, drawerPosition: 'right', drawerType: 'front' }}
-                  >
-                    <Drawer.Screen name="(tabs)" />
-                    <Drawer.Screen name="news" />
-                    <Drawer.Screen name="calendar" />
-                    <Drawer.Screen name="media" />
-                    <Drawer.Screen name="baptisms" />
-                    <Drawer.Screen name="meeting" />
-                    <Drawer.Screen name="schedule" />
-                    <Drawer.Screen name="documents" />
-                    <Drawer.Screen name="maps" />
-                    <Drawer.Screen name="events" />
-                    <Drawer.Screen name="speakers" />
-                    <Drawer.Screen name="sponsors" />
-                  </Drawer>
+                  <BulletinsProvider>
+                    <Drawer
+                      drawerContent={(props) => <MenuDrawer {...props} />}
+                      screenOptions={{ headerShown: false, drawerPosition: 'right', drawerType: 'front' }}
+                    >
+                      <Drawer.Screen name="(tabs)" />
+                      <Drawer.Screen name="news" />
+                      <Drawer.Screen name="calendar" />
+                      <Drawer.Screen name="media" />
+                      <Drawer.Screen name="baptisms" />
+                      <Drawer.Screen name="meeting" />
+                      <Drawer.Screen name="schedule" />
+                      <Drawer.Screen name="documents" />
+                      <Drawer.Screen name="maps" />
+                      <Drawer.Screen name="events" />
+                      <Drawer.Screen name="speakers" />
+                      <Drawer.Screen name="sponsors" />
+                    </Drawer>
+                  </BulletinsProvider>
                 </MenuButtonsProvider>
               </CalendarProvider>
             </NewsProvider>

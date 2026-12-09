@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent } from '@testing-library/react-native';
+import { Linking, Platform } from 'react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 
 import MapsScreen from '../app/maps';
+import { meetingLocation } from '../maps/navigation';
 import { CANT_OPEN } from '../documents/openPdf';
 import { fake } from '../test-support/fakeFileSystem';
 
@@ -58,5 +60,20 @@ describe('Maps screen', () => {
     fake.canPreview = false;
     await fireEvent.press(await screen.findByText('Upper Level Map'));
     expect(await screen.findByText(CANT_OPEN)).toBeTruthy();
+  });
+
+  it('shows Directions with the venue and a Navigate button that opens directions', async () => {
+    const original = Platform.OS;
+    Platform.OS = 'web';
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined as never);
+    try {
+      await open();
+      expect(await screen.findByText('Directions')).toBeTruthy();
+      expect(screen.getByText('The 2026 Annual Meeting will take place at the St. Charles Convention Center in St. Charles, MO.')).toBeTruthy();
+      await fireEvent.press(screen.getByText('Navigate to the Meeting'));
+      expect(openURL).toHaveBeenCalledWith(meetingLocation.link);
+    } finally {
+      Platform.OS = original;
+    }
   });
 });

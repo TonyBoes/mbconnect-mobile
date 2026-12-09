@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Seeds the Firestore emulator (project demo-mbc) with flags, alerts, menu buttons, news categories, news and
+ * Seeds the Firestore emulator (project demo-mbc) with flags, alerts, menu buttons, bulletins, news categories, news and
  * calendar events, through the emulator's REST API. No admin SDK, no credentials: the `Bearer owner` header makes
  * the emulator skip the security rules. Only the fixed ids below are written, so a rerun overwrites them.
  *
  * Usage (FIRESTORE_EMULATOR_HOST is required, e.g. 127.0.0.1:8349):
  *   FIRESTORE_EMULATOR_HOST=127.0.0.1:8349 node scripts/seed/seed.mjs [--dry-run] [--set-mode auto|meeting|yearRound]
  */
-import { buildAlerts, buildFlags, buildMenuButtons } from './app-content.mjs';
+import { buildAlerts, buildBulletins, buildFlags, buildMenuButtons } from './app-content.mjs';
 import { buildCalendar, buildNews, buildNewsCategories } from './content.mjs';
 
 const host = process.env.FIRESTORE_EMULATOR_HOST;
@@ -49,6 +49,7 @@ const plan = [
   ['flags', flags],
   ['alerts', buildAlerts()],
   ['menuButtons', buildMenuButtons()],
+  ['bulletins', buildBulletins()],
   ['newsCategories', buildNewsCategories()],
   ['news', buildNews(now)],
   ['calendarEvents', buildCalendar(now)]
