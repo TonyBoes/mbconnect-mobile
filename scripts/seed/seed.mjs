@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+/**
+ * Seeds the Firestore emulator (project demo-mbc) with flags, alerts, menu buttons, news categories, news and
+ * calendar events, through the emulator's REST API. No admin SDK, no credentials: the `Bearer owner` header makes
+ * the emulator skip the security rules. Only the fixed ids below are written, so a rerun overwrites them.
+ *
+ * Usage (FIRESTORE_EMULATOR_HOST is required, e.g. 127.0.0.1:8349):
+ *   FIRESTORE_EMULATOR_HOST=127.0.0.1:8349 node scripts/seed/seed.mjs [--dry-run] [--set-mode auto|meeting|yearRound]
+ */
+import { buildAlerts, buildFlags, buildMenuButtons } from './app-content.mjs';
+import { buildCalendar, buildNews, buildNewsCategories } from './content.mjs';
+
+const host = process.env.FIRESTORE_EMULATOR_HOST;
+if (!host) {
+  console.error(
+    'Refusing to run: FIRESTORE_EMULATOR_HOST is not set (for example 127.0.0.1:8349).\n' +
+      'This seed is test data and only ever goes to the emulator.'
+  );
+  process.exit(1);
+}
+
+const PROJECT_ID = 'demo-mbc';
+const TIME_FIELDS = new Set(['publishAt', 'expiresAt', 'start', 'end']);
+
+const args = process.argv.slice(2);
+const dryRun = args.includes('--dry-run');
+const modeAt = args.indexOf('--set-mode');
+const mode = modeAt >= 0 ? args[modeAt + 1] : undefined;
+if (modeAt >= 0 && !['auto', 'meeting', 'yearRound'].includes(mode)) {
+  console.error('--set-mode needs auto, meeting or yearRound');
+  process.exit(1);
+}
+
+/** Firestore REST value encoding. Time fields hold epoch ms in the builders and become timestamps. */
+function encode(value, key) {
+  if (TIME_FIELDS.has(key)) return { timestampValue: new Date(value).toISOString() };
+  if (value === null) return { nullValue: null };
+  if (typeof value === 'string') return { stringValue: value };
+  if (typeof value === 'boolean') return { booleanValue: value };
+  if (typeof value === 'number') return Number.isInteger(value) ? { integerValue: String(value) } : { doubleValue: value };
+  throw new Error(`cannot encode ${key}: ${typeof value}`);
+}
+const toFields = (doc) => ({ fields: Object.fromEntries(Object.entries(doc).map(([k, v]) => [k, encode(v, k)])) });
+
+const now = Date.now();
+const flags = buildFlags();
+if (mode) flags.current.appMode = mode;
+const plan = [
+  ['flags', flags],
+  ['alerts', buildAlerts()],
+  ['menuButtons', buildMenuButtons()],
+  ['newsCategories', buildNewsCategories()],
+  ['news', buildNews(now)],
+  ['calendarEvents', buildCalendar(now)]
+];
+
+if (dryRun) {
+  console.log(`[DRY RUN] emulator ${host}, project ${PROJECT_ID}`);
+  for (const [col, docs] of plan) for (const [id, d] of Object.entries(docs)) console.log(`  ${col}/${id} - "${d.title ?? d.label ?? d.name ?? ''}"`);
+  process.exit(0);
+}
+
+console.log(`Writing to the emulator at ${host}, project ${PROJECT_ID}...`);
+for (const [col, docs] of plan) {
+  for (const [id, d] of Object.entries(docs)) {
+    // PATCH without an update mask creates the document or replaces it whole: idempotent.
+    const url = `http://${host}/v1/projects/${PROJECT_ID}/databases/(default)/documents/${col}/${encodeURIComponent(id)}`;
+    const res = await fetch(url, {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+      body: JSON.stringify(toFields(d))
+    });
+    if (!res.ok) {
+      console.error(`FAILED ${col}/${id}: ${res.status} ${await res.text()}`);
+      process.exit(1);
+    }
+  }
+  console.log(`  ${col}: ${Object.keys(docs).length} docs`);
+}

@@ -1,0 +1,94 @@
+// THE token file. Every colour, space, size and type style in the app comes from here.
+// Nothing outside src/theme may use a raw colour or a numeric font size, margin, padding or radius
+// (enforced by src/__tests__/theme-rules.test.ts).
+export type Status = { text: string; tint: string };
+export type Colors = {
+  background: string;
+  surface: string;
+  text: string;
+  textSecondary: string;
+  border: string;
+  brandNavy: string;
+  onBrand: string;
+  cream: string;
+  primary: string;
+  tan: string;
+  success: Status;
+  warning: Status;
+  danger: Status;
+  onDanger: string; // text on a solid danger fill (tab badge)
+  logoBg: string; // logos are always shown on white, in both schemes
+  scrim: string; // dim layer behind the drawer
+};
+
+export const light: Colors = {
+  background: '#f2f2f7',
+  surface: '#ffffff',
+  text: '#1a1a1a',
+  textSecondary: '#566f84',
+  border: '#d9dde3',
+  brandNavy: '#13314d',
+  onBrand: '#ffffff',
+  cream: '#f1e6d4',
+  primary: '#2e5a85',
+  tan: '#d9a469',
+  success: { text: '#1a7a35', tint: '#e6f4ea' },
+  warning: { text: '#7a5800', tint: '#fdf3d8' },
+  danger: { text: '#c5000f', tint: '#fde8e9' },
+  onDanger: '#ffffff',
+  logoBg: '#ffffff',
+  scrim: 'rgba(0,0,0,0.5)',
+};
+
+// Dark page is pure black (iOS look, saves OLED power); surface #1c1c1e lifts cards clearly off it.
+export const dark: Colors = {
+  background: '#000000',
+  surface: '#1c1c1e',
+  text: '#f2f2f2',
+  textSecondary: '#93a9bb',
+  border: '#38383a',
+  brandNavy: '#33608a',
+  onBrand: '#ffffff',
+  cream: '#f1e6d4',
+  primary: '#5fa0f0',
+  tan: '#d9a469',
+  success: { text: '#6fd08c', tint: '#14301c' },
+  warning: { text: '#f2c94c', tint: '#352b08' },
+  danger: { text: '#ff8a8a', tint: '#3d1517' },
+  onDanger: '#000000',
+  logoBg: '#ffffff',
+  scrim: 'rgba(0,0,0,0.6)',
+};
+
+export const spacing = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
+export const radii = { s: 8, m: 12, pill: 999 } as const;
+export const minTouch = 48;
+export const hairline = 1;
+export const sizes = {
+  icon: { s: 16, m: 20, l: 24, xl: 32 },
+  thumb: 72,
+  logo: 64,
+  badge: 20,
+  tileMin: 96,
+  drawer: 320,
+} as const;
+export const ratio = { wide: 16 / 9 } as const;
+
+// Text-size rules (round 2).
+export const scaleCaps = {
+  header: 1.5, // header titles, back label, segment tabs
+  fixed: 1, // tab bar labels and badge
+} as const;
+export const unclampAbove = 1.3; // titles lose their line limit, rows stack
+
+export const fontFamily = 'Roboto';
+export const type = {
+  largeTitle: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
+  title: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
+  headline: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
+  body: { fontSize: 16, lineHeight: 22, fontWeight: '400' },
+  subhead: { fontSize: 15, lineHeight: 20, fontWeight: '400' },
+  footnote: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
+  caption: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
+} as const;
+export type TypeVariant = keyof typeof type;

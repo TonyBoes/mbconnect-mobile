@@ -281,6 +281,27 @@ kill -- -"$(cat /tmp/emulators.pid)"; sleep 3; for p in 8349 8350 8351 8352 8353
 
 Expected: `0`. Delete `firestore-debug.log` or leave it (gitignored).
 
+### 6.1 Rules, seed data and the app's emulator host
+
+`firebase.json` points the Firestore emulator at `firestore.rules` and `firestore.indexes.json`, copied verbatim from
+the mbc-app snapshot (owned by mbconnect-dashboard; never edit them here). With them loaded, an unauthenticated list of
+`news` is refused unless it carries `publishAt <= now`, as in production.
+
+Seed the running emulator (the script refuses to run without `FIRESTORE_EMULATOR_HOST`). It writes `flags/current`,
+`alerts`, `menuButtons`, `newsCategories`, `news` and `calendarEvents` over the emulator's REST API with the
+`Authorization: Bearer owner` header (no admin SDK). Fixed ids, so a rerun overwrites; dates are relative to now.
+
+```bash
+export FIRESTORE_EMULATOR_HOST=127.0.0.1:8349
+node scripts/seed/seed.mjs                       # write everything
+node scripts/seed/seed.mjs --set-mode meeting    # same, with flags.appMode = meeting (or yearRound, auto)
+node scripts/seed/seed.mjs --dry-run             # list what it would write
+```
+
+Emulator data is lost when the emulators stop; seed again after each start. The app picks its emulator host in
+`src/data/firebaseConfig.ts`: web uses `127.0.0.1`; Expo Go uses the dev server's host (`hostUri`), else `127.0.0.1`;
+port 8349. Outside development it throws (no production config yet). The web build's cache is `localStorage`.
+
 ## 7. Results of the first run (2026-12-08)
 
 | Check | Result |

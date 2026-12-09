@@ -1,0 +1,75 @@
+// Seed documents for flags, alerts and menu buttons (shapes: docs/work/port-mbc-app/research/02-data-contract.md).
+// Fixed ids, so a rerun overwrites. News, categories and calendar come from content.mjs (ported from mbc-app).
+
+export function buildFlags() {
+  return {
+    current: {
+      alerts: true,
+      livestream: false,
+      livestreamLink: '#',
+      versionAndroid: '262000',
+      versionIOS: '262000',
+      linkIOS: 'https://mobaptist.org/app',
+      linkAndroid: 'https://mobaptist.org/app',
+      year: 2026,
+      baptismUpdates: true,
+      meetingStart: '2026-10-26',
+      meetingEnd: '2026-10-27',
+      appMode: 'auto'
+    }
+  };
+}
+
+export function buildAlerts() {
+  return {
+    'seed-alert-1': {
+      title: 'Severe weather: Camp closed Saturday',
+      subtitle: 'Urgent',
+      content: '<p>Camp is <strong>closed</strong> on Saturday because of the storm forecast. Registered campers will be contacted.</p>',
+      priority: 1,
+      color: 'danger',
+      webLink: 'https://mobaptist.org/camp',
+      webLabel: 'Camp updates',
+      year: 2026
+    },
+    'seed-alert-2': {
+      title: 'Annual Meeting registration is open',
+      subtitle: 'Register by October 9',
+      content: '<p>Register online for the Annual Meeting.</p><ul><li>Pastors and spouses</li><li>Messengers</li><li>Guests</li></ul>',
+      priority: 2,
+      webLink: 'https://mobaptist.org/register',
+      webLabel: 'Register',
+      year: 2026
+    },
+    'seed-alert-3': {
+      title: 'Church directory update',
+      content: '<p>Please check your church\'s <em>contact details</em> and send corrections to <a href="mailto:info@mobaptist.org">the office</a>.</p>',
+      priority: 3,
+      year: 2026
+    },
+    'seed-alert-4': {
+      title: 'Giving report is available',
+      subtitle: 'PDF',
+      content: '<p>The quarterly giving report is ready to read.</p>',
+      priority: 4,
+      pdfLink: 'assets/pdfs/giving-report.pdf',
+      pdfLabel: 'Open the report',
+      year: 2026
+    },
+    'seed-alert-old': {
+      title: 'Last year\'s notice',
+      content: '<p>From 2025: the app hides it in 2026.</p>',
+      priority: 1,
+      year: 2025
+    }
+  };
+}
+
+export function buildMenuButtons() {
+  return {
+    'seed-menu-1': { label: 'Give', active: true, priority: 1, icon: 'heart', link: 'https://mobaptist.org/give', linkType: 'web' },
+    'seed-menu-2': { label: 'Camp', active: true, priority: 2, icon: 'map', link: 'https://mobaptist.org/camp', linkType: 'web' },
+    'seed-menu-3': { label: 'Directory', active: true, priority: 3, icon: 'book', link: 'assets/pdfs/directory.pdf', linkType: 'pdf' },
+    'seed-menu-hidden': { label: 'Hidden button', active: false, priority: 4, icon: 'star', link: 'https://mobaptist.org', linkType: 'web' }
+  };
+}
