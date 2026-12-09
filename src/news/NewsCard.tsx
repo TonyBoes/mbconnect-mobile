@@ -7,21 +7,13 @@ import { Card, Chip, Icon, Text } from '../ui';
 import { ExternalBadge } from './ExternalBadge';
 import { formatNewsDate } from './format';
 import { NewsImage } from './NewsImage';
-import { PDF_UNAVAILABLE_NOTE, storyAction } from './openStory';
 
-/** Current tab: a full image card. A link-only story carries its badge; a PDF-only one is shown disabled with a note. */
+/** Current tab: a full image card. A link-only story carries its badge; a PDF-only one carries the PDF badge. */
 export function NewsCard({ item, categories, onPress, lead }: { item: NewsItem; categories: NewsCategory[]; onPress: () => void; /** The Home lead story: a larger title. */ lead?: boolean }) {
   const label = categoryLabel(item, categories);
   const linkOnly = isLinkOnly(item);
-  const unavailable = storyAction(item).kind === 'unavailable';
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={unavailable ? { disabled: true } : undefined}
-      disabled={unavailable}
-      onPress={onPress}
-      style={unavailable ? { opacity: 0.6 } : undefined}
-    >
+    <Pressable accessibilityRole="button" onPress={onPress}>
       <Card flush>
         <NewsImage item={item} categories={categories} />
         <View style={{ padding: spacing.l, gap: spacing.s }}>
@@ -33,7 +25,6 @@ export function NewsCard({ item, categories, onPress, lead }: { item: NewsItem; 
           </View>
           <Text v={lead ? 'title' : 'headline'} clamp={3}>{item.title}</Text>
           <Text v="subhead" c="textSecondary" numberOfLines={2}>{item.summary}</Text>
-          {unavailable ? <Text v="footnote" c="textSecondary">{PDF_UNAVAILABLE_NOTE}</Text> : null}
         </View>
       </Card>
     </Pressable>

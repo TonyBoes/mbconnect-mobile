@@ -73,3 +73,28 @@ export function buildMenuButtons() {
     'seed-menu-hidden': { label: 'Hidden button', active: false, priority: 4, icon: 'star', link: 'https://mobaptist.org', linkType: 'web' }
   };
 }
+
+/** Bulletins: two for the flags year (2026) and one for the year before, which the app leaves out. */
+export function buildBulletins() {
+  return {
+    'seed-bulletin-1': { title: 'Monday Evening Bulletin', link: 'https://example.com/seed/2026-monday-evening-bulletin.pdf', revision: '1', year: 2026, priority: 1 },
+    'seed-bulletin-2': { title: 'Tuesday Morning Bulletin', link: 'https://example.com/seed/2026-tuesday-morning-bulletin.pdf', revision: '1', year: 2026, priority: 2 },
+    'seed-bulletin-old': { title: '2025 Tuesday Evening Bulletin', link: 'https://example.com/seed/2025-tuesday-evening-bulletin.pdf', revision: '1', year: 2025, priority: 1 }
+  };
+}
+
+/**
+ * Media archive, a subset of mbc-app's own seed (src/app/data/media.ts). Like there, none has a `thumb`, so video
+ * cards ask Vimeo for one and audio cards show the placeholder. One item is on hold and the app leaves it out.
+ */
+export function buildMedia() {
+  const vimeo = (id, s) => `https://player.vimeo.com/external/${id}.m3u8?s=${s}&logging=false`;
+  return {
+    'seed-media-2024-am-1': { year: 2024, event: 'am', priority: 1, hold: false, title: "Executive Director's Address", speakerName: 'Wes Fowler' },
+    'seed-media-2024-am-2': { year: 2024, event: 'am', priority: 2, hold: false, title: "President's Address", speakerName: 'Chris Williams' },
+    'seed-media-2024-held': { year: 2024, event: 'am', priority: 3, hold: true, title: 'Held back', speakerName: 'Nobody' },
+    'seed-media-2023-am-1': { year: 2023, event: 'am', priority: 1, hold: false, title: "President's Address", speakerName: 'Chris Williams', videoLink: vimeo('877626717', '6ff548212be932f0449eab08c6077a39390a7378') },
+    'seed-media-2023-am-2': { year: 2023, event: 'am', priority: 2, hold: false, title: 'Executive Director Address', speakerName: 'Wes Fowler', videoLink: vimeo('877269804', 'fa8ca88a7577e677c555f5f8c91db5c8c5e5e013') },
+    'seed-media-2019-am-1': { year: 2019, event: 'am', priority: 1, hold: false, title: 'Guest Speaker', speakerName: 'J.D. Greear', audioLink: 'https://mobap-media.s3.us-west-2.amazonaws.com/public/audio/annual-meeting-2019/am/jd-greear.mp3' }
+  };
+}

@@ -13,6 +13,12 @@ import type { CategoriesSnapshot, NewsQuery, NewsSnapshot } from '../data/newsCo
 import type { MenuButton } from '../domain/menuButtons';
 import type { NewsItem } from '../domain/news';
 
+const mockOpenPdf = jest.fn<(source: unknown) => Promise<unknown>>();
+jest.mock('../documents/openPdf', () => ({
+  ...(jest.requireActual('../documents/openPdf') as object),
+  openPdf: (source: unknown) => mockOpenPdf(source),
+}));
+
 // Fake data layer: in-memory storage, an empty cache, and hand-driven news, flags and menu buttons.
 jest.mock('../data/kvStore', () => ({ kvStore: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 jest.mock('../data/cache', () => ({ contentCache: { get: async () => null, set: async () => {}, remove: async () => {} } }));
@@ -52,7 +58,7 @@ const button = (label: string, extra: Partial<MenuButton> = {}): MenuButton => (
 // The drawer and tab bar list Media and MB Baptisms too, so tile queries stay inside the tile grid.
 const tiles = () => within(screen.getByTestId('home-tiles'));
 const tilesFind = async (text: string) => within(await screen.findByTestId('home-tiles')).findByText(text);
-const routes = { _layout: RootLayout, '(tabs)/_layout': TabsLayout, '(tabs)/index': HomeScreen, '(tabs)/alerts': () => null, '(tabs)/menu': () => null, '(tabs)/dev': () => null, 'news/_layout': NewsLayout, 'news/index': () => null, 'news/[id]': () => null, calendar: () => null, media: () => null, baptisms: () => null, meeting: () => null };
+const routes = { _layout: RootLayout, '(tabs)/_layout': TabsLayout, '(tabs)/index': HomeScreen, '(tabs)/alerts': () => null, '(tabs)/menu': () => null, '(tabs)/dev': () => null, 'news/_layout': NewsLayout, 'news/index': () => null, 'news/[id]': () => null, calendar: () => null, media: () => null, player: () => null, baptisms: () => null, meeting: () => null };
 
 // Renders the app at Home, then answers the news listeners and (optionally) the flags.
 const openHome = async ({ news = [] as NewsItem[], fromCache = false, flags = {} as Partial<Flags>, buttons = [] as MenuButton[] } = {}) => {
@@ -71,6 +77,7 @@ let openURL: ReturnType<typeof jest.spyOn>;
 beforeEach(() => {
   openURL = jest.spyOn(Linking, 'openURL').mockClear().mockResolvedValue(undefined as never);
   mockLive.length = 0;
+  mockOpenPdf.mockReset().mockResolvedValue({ ok: true });
   mockCats = null;
   mockFlags = null;
 });
@@ -134,10 +141,11 @@ describe('Year-round Home: latest news', () => {
     expect(openURL).toHaveBeenCalledWith('https://example.org/x');
   });
 
-  it('shows a PDF-only story disabled with the note', async () => {
+  it('opens a PDF-only story through the PDF opener', async () => {
     await openHome({ news: [story(1), story(2, { body: '', link: 'https://example.org/a.pdf', linkType: 'pdf' })] });
-    expect(await screen.findByText("PDFs can't be opened in the app yet.")).toBeTruthy();
-    await fireEvent.press(screen.getByText('Story 2'));
+    expect(screen.queryByText(/can't be opened/)).toBeNull();
+    await fireEvent.press(await screen.findByText('Story 2'));
+    await waitFor(() => expect(mockOpenPdf).toHaveBeenCalledWith({ url: 'https://example.org/a.pdf' }));
     expect(openURL).not.toHaveBeenCalled();
   });
 });
@@ -156,10 +164,11 @@ describe('Year-round Home: tiles', () => {
     expect(openURL).toHaveBeenCalledWith('https://example.org/Give');
   });
 
-  it('shows a PDF admin button disabled with the note, and does not open it', async () => {
+  it('opens a PDF admin button through the PDF opener', async () => {
     await openHome({ buttons: [button('Directory', { linkType: 'pdf' })] });
     await fireEvent.press(await tilesFind('Directory'));
-    expect(tiles().getByText("PDFs can't be opened in the app yet.")).toBeTruthy();
+    await waitFor(() => expect(mockOpenPdf).toHaveBeenCalledWith({ url: 'https://example.org/Directory' }));
+    expect(screen.queryByText(/can't be opened/)).toBeNull();
     expect(openURL).not.toHaveBeenCalled();
   });
 
@@ -181,10 +190,19 @@ describe('Year-round Home: tiles', () => {
     await waitFor(() => expect(screen).toHavePathname('/baptisms'));
   });
 
-  it('shows Watch Live only when the livestream flag is on, and opens its link', async () => {
-    await openHome({ flags: { livestream: true, livestreamLink: 'https://example.org/live' } });
+  it('shows Watch Live only when the livestream flag is on, and opens it in the player', async () => {
+    await openHome({ flags: { livestream: true, livestreamLink: 'https://example.org/live.m3u8' } });
     await fireEvent.press(await tilesFind('Watch Live'));
-    expect(openURL).toHaveBeenCalledWith('https://example.org/live');
+    await waitFor(() => expect(screen).toHavePathname('/player'));
+    expect(screen).toHaveSearchParams({ kind: 'video', url: 'https://example.org/live.m3u8' });
+    expect(openURL).not.toHaveBeenCalled();
+  });
+
+  it('does nothing for a livestream link that is not https', async () => {
+    await openHome({ flags: { livestream: true, livestreamLink: 'http://example.org/live.m3u8' } });
+    await fireEvent.press(await tilesFind('Watch Live'));
+    expect(screen).toHavePathname('/');
+    expect(openURL).not.toHaveBeenCalled();
   });
 
   it('has no Watch Live while the flag is off', async () => {

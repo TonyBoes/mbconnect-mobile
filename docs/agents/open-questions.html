@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBC app open questions</title>
+<meta name="claude:search" content="A tabbed list of open questions for the MBC app port, sorted into blocking, upcoming and on-hold tabs. Each question carries a recommendation, what it holds up, and buttons to open what needs looking at. Links at the top open the local Firebase emulator console and the app's web build. Like a decision log or an issue tracker.">
+<style>
+/* VOICE work: a decision queue for one busy owner, read on a phone between meetings
+   IDEA the clipboard of open items a project lead carries: one card per question, answer-first
+   PICTURE the queue itself, three tabs with counts, each card with its ask, recommendation and buttons
+   COLOUR white ground, MBC navy #1b3a6b as ink-accent, one warm red for blocking, quiet grey for on hold
+   TYPE Roboto (the app's own face) throughout, Roboto Slab for titles
+   LAYOUT links strip on top, tab bar, one column of cards up to 760px; same on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1520);--ink:light-dark(#141a24,#e8edf5);--mute:light-dark(#5a6475,#9aa6b8);--line:light-dark(#dde3ec,#273244);--card:light-dark(#f6f8fb,#161f2d);--navy:light-dark(#1b3a6b,#8fb2ec);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#3a1d1c);--amb:light-dark(#8a5a00,#f0c062);--ambbg:light-dark(#fff4dc,#33290f);--grey:light-dark(#5a6475,#9aa6b8);--greybg:light-dark(#eef1f5,#212b3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(16px,4vw) 48px}
+h1{font:700 clamp(30px,5vw,40px)/1.05 "Roboto Slab",Georgia,serif;letter-spacing:-.02em;margin:8px 0 6px;color:var(--ink);text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.links{background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:22px}
+:root .links{color:light-dark(#fff,#0f1520)}
+.links h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.links .row{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:light-dark(rgba(255,255,255,.14),rgba(15,21,32,.12));color:inherit;text-decoration:none;font-weight:600;font-size:15px}
+.links a:hover{background:light-dark(rgba(255,255,255,.26),rgba(15,21,32,.22))}
+.links a:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.links p{margin:10px 0 0;font-size:13px;opacity:.9}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{appearance:none;border:0;background:none;color:var(--mute);font:600 16px/1 inherit;padding:14px 12px 12px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--navy)}
+.n{font-size:13px;font-weight:700;border-radius:99px;padding:3px 8px;background:var(--greybg);color:var(--grey)}
+.tab[data-k=blocking] .n{background:var(--redbg);color:var(--red)}
+.tab[data-k=upcoming] .n{background:var(--ambbg);color:var(--amb)}
+.intro{color:var(--mute);font-size:15px;margin:0 0 14px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.q h3{font-size:18px;line-height:1.3;margin:0 0 6px}
+.qid{display:inline-block;font-weight:700;font-size:15px;color:var(--bg);background:var(--navy);border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:2px;font-variant-numeric:tabular-nums}
+.q p{margin:6px 0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-bottom:6px}
+.rec{border-left:3px solid var(--navy);padding:4px 0 4px 12px;margin:10px 0}
+.rec b{color:var(--navy)}
+.opts{margin:6px 0;padding-left:20px}
+.opts li{margin:3px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--navy);color:var(--navy);background:var(--bg);font:600 15px/1.2 inherit;text-decoration:none;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--navy) 10%,var(--bg))}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--greybg);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.cmd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.cmd code{flex:1 1 260px;padding:10px;display:block}
+.empty{color:var(--mute);padding:24px 0}
+details.done{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+details.done summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.done li{margin:4px 0;color:var(--mute);font-size:15px}
+.foot{margin-top:24px;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>MBC app: open questions</h1>
+<p class="sub">Updated <span id="upd">2026-12-09, evening</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
+
+<section class="links" aria-label="Local links">
+<h2>Open the local versions</h2>
+<div class="row">
+<a href="http://100.83.0.115:8351/firestore/default/data">Emulator data (Firestore)</a>
+<a href="http://100.83.0.115:8351/auth">Emulator sign-ins (Auth)</a>
+<a href="http://100.83.0.115:8351/">Emulator console home</a>
+<a href="http://100.83.0.115:8348/">App, web build</a>
+</div>
+<p>These open over Tailscale from your Mac or phone, and work while the emulators (8351) and the web build (8348) are running in the sandbox with those ports published. The data is sample data from the seed script, not the live database.</p>
+</section>
+
+<div class="tabs" role="tablist" aria-label="Question groups">
+<button class="tab" role="tab" id="t-blocking" data-k="blocking" aria-controls="panel">Blocking <span class="n"></span></button>
+<button class="tab" role="tab" id="t-upcoming" data-k="upcoming" aria-controls="panel">Upcoming <span class="n"></span></button>
+<button class="tab" role="tab" id="t-on-hold" data-k="on-hold" aria-controls="panel">On hold <span class="n"></span></button>
+</div>
+<div id="panel" role="tabpanel"></div>
+
+<details class="done">
+<summary>Recently answered</summary>
+<ul id="done"></ul>
+</details>
+<p class="foot">Kept up to date by Claude, the project coordinator, from the project's state file.</p>
+</div>
+
+<script>
+{
+const intros={
+ 'blocking':'I need these to start the next piece of work. Everything else keeps moving meanwhile.',
+ 'upcoming':'Needed soon, but nothing is waiting on them today.',
+ 'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
+};
+const Q=[
+{id:'Q13',tab:'blocking',title:'Merge Documents, Maps and Media into main?',holds:'starting the next feature on a clean main',
+ body:'Built and reviewed on feature/documents-and-media: PDFs open in the phone\u2019s viewer (all eight bundled), PDF links work in news, alerts and menu buttons, Documents with bulletins, Maps with directions, the media archive with search and thumbnails, and an in-app player for video, audio and the livestream. 469 tests pass; two reviews found nothing that had to be fixed, and the should-fix items are fixed.',
+ rec:'Yes, merge.',links:[['App, web build','http://100.83.0.115:8348/']]},
+
+{id:'Q1',tab:'blocking',title:'Sign-in for Passport and MB Baptisms',holds:'Passport and MB Baptisms',
+ body:'Reading anything in the app needs no sign-in. Passport visits and baptism updates do: the database accepts them only when they carry the ID of the phone that sent them. Today that ID comes from invisible anonymous sign-in, created the first time someone starts a hunt or sends an update.',
+ opts:['Keep anonymous sign-in for both, as today. Nobody signs up; nothing changes on the dashboard.','Accounts you create for MB Baptisms, anonymous for Passport. Only if baptism updates should come from people you approved.','Accounts for everyone who uses Passport. Means an account per attendee who wants the hunt.'],
+ rec:'Option 1, keep anonymous sign-in as today.',links:[]},
+
+{id:'Q2',tab:'upcoming',title:'Which dashboard should the links at the top open?',holds:'nothing',
+ body:'The links above open the Firebase emulator console, where you can see and edit the sample data the app reads. If you meant mbconnect-dashboard itself running against these emulators: that repository is not in this sandbox, so I can’t run it here.',
+ rec:'Use the emulator console for now. If you want mbconnect-dashboard here, add it to the sandbox and I’ll point it at the emulators.',links:[['Emulator console','http://100.83.0.115:8351/']]},
+
+{id:'Q3',tab:'upcoming',title:'Design round 2 sign-off',holds:'nothing yet; later screens copy these patterns',
+ body:'Round 2 with the large-text fixes and the tab bar headroom is on the design page. The built app follows it; the overnight page shows the real screens.',
+ rec:'Sign off, or tell me what still looks wrong.',links:[['Design options page','https://claude.ai/artifact/BSJWFPUyd2oP54CiRvy8NX'],['Overnight build screenshots','https://claude.ai/artifact/3xmZhsXEMgeQaDYKuQbKVk']]},
+
+{id:'Q4',tab:'upcoming',title:'Check the app in Expo Go',holds:'nothing; finds phone-only problems early',
+ body:'Things only a phone can show: times in Central Time, Reduce Motion stopping the meeting carousel, large text, leaving the app and coming back; and now a PDF opening (Documents or Maps), a video, an audio talk and the livestream playing, with the silent switch on.',
+ rec:'When you have 20 minutes: Expo Go on the iOS Simulator or an Android phone, at the address below.',links:[['App, web build','http://100.83.0.115:8348/']],
+ cmd:'exp://100.83.0.115:8348'},
+
+{id:'Q5',tab:'upcoming',title:'Allow vimeo.com in the sandbox',holds:'checking real video thumbnails and playback here (tests use fakes meanwhile)',
+ body:'Research hit vimeo.com and left a pending approval on your host. The app’s own calls to Vimeo come from the phone, not the sandbox, so this only matters for testing here.',
+ rec:'Approve it, plus player.vimeo.com and i.vimeocdn.com if you want real thumbnails in my screenshots.',links:[],
+ cmd:'sbx policy approval ls'},
+
+{id:'Q6',tab:'upcoming',title:'Ship date for 27.0.0 and when to raise the update prompt',holds:'nothing until release',
+ body:'Settled: same store listings, no shipping during a hunt, Passport progress on the old app may be lost. Still open: the date, and the date to raise flags/current to 270000. That must wait until 27.0.0 is live in both stores, or 26.x users get told to install something they can’t download.',
+ rec:'Pick a date outside the meeting window once Passport and Baptisms are built.',links:[]},
+
+{id:'Q7',tab:'upcoming',title:'Push REVIEW.md to GitHub',holds:'Claude Code’s built-in review reading the project’s review rules',
+ body:'I never push. The built-in code review reads REVIEW.md from the default branch on GitHub, so it only applies after you push main.',
+ rec:'Push main at your next convenient moment.',links:[]},
+
+{id:'Q8',tab:'upcoming',title:'Allow docs.swmansion.com (optional)',holds:'nothing now',
+ body:'Blocked once while building the drawer: documentation for the animation and gesture libraries. Not needed so far.',
+ rec:'Leave it blocked unless I ask again.',links:[]},
+
+{id:'Q9',tab:'upcoming',title:'Screenshots of the live app (optional)',holds:'nothing',
+ body:'Light and dark iPhone screenshots of today’s store app would sharpen the comparison with the new look.',
+ rec:'Only if it’s easy; the snapshot is enough to work from.',links:[]},
+
+{id:'Q10',tab:'on-hold',title:'Hosting and backend for the release',holds:'the release build only',
+ body:'Which Firebase project (or other backend) 27.0.0 points at. Until then everything runs against the local emulators.',
+ rec:'Decide before the first release build.',links:[]},
+
+{id:'Q11',tab:'on-hold',title:'Testing on your iPhone or with a development build',holds:'background audio and the real splash screen checks',
+ body:'Expo Go on a physical iPhone needs an Expo account, which this sandbox doesn’t have. You test in the iOS Simulator or on Android meanwhile.',
+ rec:'Revisit at the first release build on your Mac.',links:[]},
+
+{id:'Q12',tab:'on-hold',title:'Move the big PDFs to downloads',holds:'nothing',
+ body:'You decided the big PDFs stay packaged in the app, mainly in the lead-up to the meeting. Revisit only if app size becomes a problem.',
+ rec:'Keep them bundled.',links:[]}
+];
+const DONE=[
+ '2026-12-09: merge the foundation into main: yes, merged',
+ '2026-12-09: Passport progress on the old app: accept losing it; no migration',
+ '2026-12-09: PDF and media packages approved; big PDFs stay in the app; thumbnails from the dashboard, else Vimeo; livestream is an HLS stream',
+ '2026-12-09: social buttons stay icon-only',
+ '2026-12-09: drawer from the right, carousel pauses only with Reduce Motion, link-only stories open directly'
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keys=['blocking','upcoming','on-hold'];
+const panel=document.getElementById('panel');
+const card=q=>`<article class="q" id="${esc(q.id)}"><h3><span class="qid">${esc(q.id)}</span> ${esc(q.title)}</h3><div class="meta"><span>Holds up: ${esc(q.holds)}</span></div><p>${esc(q.body)}</p>${q.opts?`<ol class="opts">${q.opts.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>`:''}<p class="rec"><b>Recommendation:</b> ${esc(q.rec)}</p>${q.cmd?`<div class="cmd"><code>${esc(q.cmd)}</code><button class="btn" type="button" data-copy="${esc(q.cmd)}">Copy</button></div>`:''}${q.links.length?`<div class="acts">${q.links.map(([t,u])=>`<a class="btn" href="${esc(u)}">${esc(t)} ↗</a>`).join('')}</div>`:''}</article>`;
+function show(k){
+ const hit=Q.find(q=>q.id.toLowerCase()===String(k).toLowerCase());
+ if(hit)k=hit.tab;
+ if(!keys.includes(k))k='blocking';
+ for(const b of document.querySelectorAll('.tab')){const on=b.dataset.k===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;}
+ panel.setAttribute('aria-labelledby','t-'+k);
+ const list=Q.filter(q=>q.tab===k);
+ panel.innerHTML=`<p class="intro">${intros[k]}</p>`+(list.length?list.map(card).join(''):'<p class="empty">Nothing here right now.</p>');
+ if(hit)document.getElementById(hit.id)?.scrollIntoView();
+}
+for(const b of document.querySelectorAll('.tab')){
+ b.querySelector('.n').textContent=Q.filter(q=>q.tab===b.dataset.k).length;
+ b.addEventListener('click',()=>{try{history.replaceState(null,'','#'+b.dataset.k)}catch(e){}show(b.dataset.k)});
+ b.addEventListener('keydown',e=>{const i=keys.indexOf(b.dataset.k);let j=null;if(e.key==='ArrowRight')j=(i+1)%3;if(e.key==='ArrowLeft')j=(i+2)%3;if(j!==null){const t=document.getElementById('t-'+keys[j]);t.focus();t.click();}});
+}
+panel.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied'}catch(err){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',2000)});
+document.getElementById('done').innerHTML=DONE.map(d=>`<li>${esc(d)}</li>`).join('');
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

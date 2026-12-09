@@ -5,7 +5,8 @@ import { activeNewsCategories, type NewsCategory, type NewsItem } from '../domai
 import { Card, FreshnessNotice, Tabs, Text } from '../ui';
 import { NewsCard } from './NewsCard';
 import { NewsRows } from './NewsRows';
-import { openStory, storyAction } from './openStory';
+import { usePdfOpener } from '../documents/usePdfOpener';
+import { openStory } from './openStory';
 
 export interface TabFeed {
   items: NewsItem[];
@@ -41,12 +42,14 @@ export function NewsFeed({
 }) {
   const { items, freshness, syncedAt, loaded } = feed;
   const empty = items.length === 0;
-  const open = (item: NewsItem) => openStory(item, onDetail);
+  const pdf = usePdfOpener();
+  const open = (item: NewsItem) => openStory(item, onDetail, (url) => void pdf.open({ url }));
   return (
     <>
       <FreshnessNotice state={freshness} syncedAt={syncedAt} noun="news" empty={empty} />
+      {pdf.status}
       {category === null
-        ? items.map((item) => <NewsCard key={item.id} item={item} categories={categories} onPress={() => storyAction(item).kind !== 'unavailable' && open(item)} />)
+        ? items.map((item) => <NewsCard key={item.id} item={item} categories={categories} onPress={() => open(item)} />)
         : !empty && <NewsRows items={items} categories={categories} onOpen={open} />}
       {empty && !loaded ? (
         <Card>

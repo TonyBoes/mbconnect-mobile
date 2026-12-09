@@ -5,7 +5,7 @@ import { hairline, minTouch, radii, spacing, useTheme } from '../theme';
 import { Icon } from './Icon';
 import { Text } from './Text';
 
-// A full-width outlined button for opening a link or document; `disabled` shows what is not available yet.
+// A full-width outlined button for opening a link or document; `disabled` while it is busy.
 export function LinkButton({ label, icon, disabled, onPress }: { label: string; icon: 'open-outline' | 'document-text-outline'; disabled?: boolean; onPress?: () => void }) {
   const { colors } = useTheme();
   return (

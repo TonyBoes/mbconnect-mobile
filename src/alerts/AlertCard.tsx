@@ -6,6 +6,7 @@ import { isSafeUrl } from '../html/parseHtml';
 import { HtmlContent } from '../html/HtmlContent';
 import { spacing, useTheme } from '../theme';
 import { Card, Icon, LinkButton, Photo, Text } from '../ui';
+import { usePdfOpener } from '../documents/usePdfOpener';
 import { openSafeUrl } from '../html/openUrl';
 
 const tones = ['success', 'warning', 'danger'] as const;
@@ -13,6 +14,7 @@ const tones = ['success', 'warning', 'danger'] as const;
 /** One alert. The dashboard's colour (danger, warning, success) tints the card; any other colour name is plain. */
 export function AlertCard({ alert }: { alert: Alert }) {
   const { colors } = useTheme();
+  const pdf = usePdfOpener();
   const tone = tones.find((t) => t === alert.color);
   return (
     <Card flush style={tone ? { backgroundColor: colors[tone].tint } : undefined}>
@@ -30,9 +32,9 @@ export function AlertCard({ alert }: { alert: Alert }) {
           <LinkButton label={alert.webLabel || 'Open link'} icon="open-outline" onPress={() => void openSafeUrl(alert.webLink)} />
         ) : null}
         {alert.pdfLink ? (
-          <View style={{ gap: spacing.xs }}>
-            <LinkButton label={alert.pdfLabel || 'Open PDF'} icon="document-text-outline" disabled />
-            <Text v="footnote" c="textSecondary">Opening PDFs is not available in this version of the app yet.</Text>
+          <View style={{ gap: spacing.s }}>
+            <LinkButton label={alert.pdfLabel || 'Open PDF'} icon="document-text-outline" disabled={pdf.busy} onPress={() => void pdf.open({ url: alert.pdfLink! })} />
+            {pdf.status}
           </View>
         ) : null}
       </View>

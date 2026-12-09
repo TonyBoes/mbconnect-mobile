@@ -10,3 +10,8 @@ export function openSafeUrl(url: string | null | undefined, opts: { httpsOnly?: 
     () => undefined, // no app can open it: nothing to do
   );
 }
+
+/** Opens a URL the app built itself (a maps deep link), never one from content. Rejects when no app can open it. */
+export function openOwnUrl(url: string): Promise<void> {
+  return Promise.resolve(Linking.openURL(url)).then(() => undefined);
+}
