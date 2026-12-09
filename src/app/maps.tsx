@@ -15,7 +15,7 @@ export default function MapsScreen() {
       {pdf.status}
       <Card style={{ gap: spacing.m }}>
         <Text v="headline" accessibilityRole="header">Facility Layout</Text>
-        <Text>Click the buttons below to view Annual Meeting layout maps.</Text>
+        <Text>Tap the buttons below to view Annual Meeting layout maps.</Text>
         <Button label="Upper Level Map" onPress={() => pdf.open(bundledPdf.upperMap)} />
         <Button label="Lower Level Map" onPress={() => pdf.open(bundledPdf.lowerMap)} />
       </Card>

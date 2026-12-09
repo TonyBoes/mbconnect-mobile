@@ -15,3 +15,4 @@ Done in 8da6c3b. Bulletins: domain/bulletins.ts, data/bulletins{Source,Controlle
 Added `openOwnUrl` to html/openUrl.ts (the only file allowed to call Linking.openURL) for the maps deep links.
 Screenshots (gitignored): screenshots/documents-*.png, maps-*.png (light, dark, fs200-light).
 Not covered: real Apple/Google Maps launch (on-device checklist); remote bulletin PDF download against a real host (seed links are example.com).
+- Coordinator: verified 418 tests, typecheck, lint; viewed Documents light and Maps 200%. Fix: Button primitive gets vertical padding (labels touched the border at 200%); Maps text says "Tap" (mbc-app said "Click").

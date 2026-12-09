@@ -1,5 +1,5 @@
 # 04: Media archive
-Status: ready
+Status: in-progress
 Blocked by: none
 Spec: ../spec.md
 ## What to build
