@@ -1,12 +1,13 @@
 # State
 
-Updated: 2026-12-09 CST. True when written; check branches and tickets before acting on it.
+Updated: 2026-12-09 overnight. True when written; check branches and tickets before acting on it.
 
 ## Current work
 
-- Feature: port-mbc-app (phase: wayfinding)
-- Spec: none yet; map at `docs/work/port-mbc-app/map.md`
-- Branch: main
+- Feature: app-foundation (phase: building, unattended overnight at the owner's request)
+- Spec: `docs/work/app-foundation/spec.md`; tickets in `docs/work/app-foundation/tickets/`
+- Branch: `feature/app-foundation` (merge to main waits for the owner)
+- Wayfinding for the port continues in `docs/work/port-mbc-app/map.md`
 
 ## Done since the last report
 
@@ -15,10 +16,13 @@ Updated: 2026-12-09 CST. True when written; check branches and tickets before ac
 
 ## Next action
 
-- Design round 2 on `prototype/design-options` (drawer package approved; in progress): Y1 without title + external badge, M1 with today's carousel (Reduce Motion pause only), news Current/category tabs, right-hand drawer from the Menu tab.
-- Sign-in: owner wants admin-created accounts instead of anonymous; settle which features need an account, then write the dashboard question.
+- Run app-foundation tickets in order (01 scaffold first). If one blocks on the owner, park it with a question here and take the next unblocked one.
 
 ## Waiting on the owner
+
+- Design round 2 sign-off (review page updated with the large-text fixes).
+- Sign-in: which features need an admin-created account (recommended: MB Baptisms only).
+- Replacing the live app: accept losing on-device Passport state (recommended, ship outside the meeting window); ship date and when to raise the update flag.
 
 - Optional: screenshots of the live mbc-app (light and dark, iPhone) to sharpen the current-look research.
 
