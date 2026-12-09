@@ -1,5 +1,5 @@
 # 11: Schedule, Events, Speakers, Sponsors
-Status: ready
+Status: in-progress
 Blocked by: 02, 10
 Spec: ../spec.md
 ## What to build
