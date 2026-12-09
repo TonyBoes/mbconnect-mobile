@@ -20,6 +20,8 @@ Updated: 2026-12-09 morning. True when written; check branches and tickets befor
 
 ## Waiting on the owner
 
+Mirrored on the open questions page: https://claude.ai/artifact/2mCipZrVQR5fQV4SdnQv62 (update both).
+
 - Blocked host during research: `vimeo.com` ("Approval required"; a pending approval exists). Not worked around. The app itself will call player.vimeo.com, vimeo.com, *.vimeocdn.com and mobap-media.s3.us-west-2.amazonaws.com from the device.
 
 - On-device checks for the foundation (Expo Go): Chicago time zone formatting on Hermes, Reduce Motion stopping the carousel, text size, background/resume.
