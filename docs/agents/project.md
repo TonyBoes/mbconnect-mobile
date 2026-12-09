@@ -1,6 +1,6 @@
 # Project profile
 Kind: mobile app (Expo Go on device; web build for agent testing). Not scaffolded yet: re-run setup once it is.
-Stack: React Native, Expo SDK 58, TypeScript, Expo Router, pnpm; Firebase JS SDK; own design tokens; Firebase emulators
+Stack: React Native, Expo SDK 58, TypeScript, Expo Router, pnpm; Firebase JS SDK; @react-navigation/drawer; own design tokens; Firebase emulators
 Work folder: docs/work/
 
 ## Commands

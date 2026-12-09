@@ -2,6 +2,13 @@
 
 One entry per decision a future session would otherwise re-argue or get wrong. Newest first. Read when working in an area a decision touches.
 
+### 2026-12-09 Dependency approved: `@react-navigation/drawer`
+
+- Why: the Menu tab opens a drawer from the right; the package gives the gesture and screen-reader handling, and Expo Router's `expo-router/drawer` wraps it. Its required peers (gesture handler, Reanimated) come with it.
+- Instead of: a hand-built drawer.
+- Decided by: owner
+- Reversible: yes
+
 ### 2026-12-09 Builds and releases: the owner's Mac, manual, at release time
 
 - Why: the owner clones the repo locally and builds and submits where the credentials live; agents work between releases. Next version 27.0.0 (26.1.0 and 26.2.0 are live). Details: `docs/work/port-mbc-app/tickets/11-builds-and-releases.md`.
