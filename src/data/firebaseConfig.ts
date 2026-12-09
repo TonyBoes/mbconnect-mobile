@@ -3,6 +3,7 @@
 import type { FirebaseOptions } from 'firebase/app';
 
 export const FIRESTORE_EMULATOR_PORT = 8349;
+export const AUTH_EMULATOR_PORT = 8350;
 const LOOPBACK = '127.0.0.1';
 
 export interface FirebaseSetup {
