@@ -15,3 +15,4 @@ Jest; web screenshots.
 - Cache: 24 h in `churchesController`; an expired copy is used if the re-read fails; an empty answer is not cached.
 - Seed: churches (1,691 from `scripts/seed/church-list.csv`, a copy of the snapshot CSV) written with `:commit` batches of 500. The `baptismTotals` demo doc is left for ticket 03.
 - Screenshots (390 px, light and dark) checked in a temporary route and not kept: search with results; manual entry. 200% text not checked.
+- fa42f4b. Coordinator: 504 tests, typecheck, lint; CSV copied byte-identical (1,690 churches + header). 200% text of the modal to check in ticket 03. Stale cached list used when a re-read fails.

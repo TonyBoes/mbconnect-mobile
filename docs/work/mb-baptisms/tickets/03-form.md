@@ -1,5 +1,5 @@
 # 03: Baptisms form and totals
-Status: ready
+Status: in-progress
 Blocked by: 02
 Spec: ../spec.md
 ## What to build
