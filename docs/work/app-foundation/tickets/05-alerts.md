@@ -1,5 +1,5 @@
 # 05: Alerts, unread badge and banner
-Status: ready
+Status: in-progress
 Blocked by: 02, 03
 Spec: ../spec.md
 ## What to build
