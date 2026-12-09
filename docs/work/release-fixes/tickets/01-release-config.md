@@ -1,5 +1,5 @@
 # 01: Release build starts and fails gracefully
-Status: in-progress
+Status: done
 Blocked by: none
 Spec: ../spec.md
 ## What to build
@@ -11,3 +11,4 @@ Behaviours 1 and 2.
 ## Test seam
 Jest; web build.
 ## Notes
+Not configured: Firestore kept offline (disableNetwork) so existing unavailable/stale states show, plus a danger Banner above the drawer. Auth in that state still tries the network and fails as an offline/submit error (placeholder key). Env names: EXPO_PUBLIC_FIREBASE_{API_KEY,AUTH_DOMAIN,PROJECT_ID,APP_ID} required; STORAGE_BUCKET, MESSAGING_SENDER_ID, MEASUREMENT_ID optional.
