@@ -1,5 +1,5 @@
 # 01: Open a PDF
-Status: ready
+Status: in-progress
 Blocked by: none
 Spec: ../spec.md
 ## What to build
