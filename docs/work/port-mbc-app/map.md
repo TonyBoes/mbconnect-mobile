@@ -38,32 +38,34 @@ takes over: one piece of use at a time, verified, and the old one retired only w
   | `bulletins` | read |
   | `media` | read |
   | `menuButtons` | read |
-  | `news` | read |
+  | `news` | read (query must bound `publishAt <= now`, or the rules refuse it) |
   | `newsCategories` | read |
   | `calendarEvents` | read |
-  | `churches` | read |
+  | `churches` | read (one-shot) |
   | `hunts` | read (query `active == true`, live listener) |
   | `booths` | read (live listener) |
   | `runs` | write (passport outbox, deterministic id) |
   | `scans` | write (passport outbox, deterministic id) |
-  | `baptismUpdates` | read + write (transaction) |
+  | `baptismUpdates` | get + create (transaction; no listing) |
   | `baptismSubmitters` | read + write (transaction, cooldown) |
-  | `baptismTotals` | read + write (transaction) |
+  | `baptismTotals` | read (one-shot) + write (transaction) |
 
-  In the rules but not used by the app: `admins`, `workers`, `formerStaff`, `boothCodes`, `redemptions`, `newsDrafts`.
+  Confirmed complete by the data-contract research. Also one unauthenticated Vimeo HTTP call (media). In the rules but
+  not used by the app: `admins`, `workers`, `formerStaff`, `boothCodes`, `redemptions`, `newsDrafts`.
 - Agent testing is device-free: Jest, the web build in headless Chromium, and emulator tests. On-device checks are the
   real-device ticket's question.
 
 ## Decisions so far
 
 - mbc-app ships from Tony's Mac; ids, versions and update-in-place constraints are recorded → tickets/04-current-release.md
+- Data contract recorded: reads need no sign-in; writes need the same anonymous uid that's in the payload → tickets/02-data-contract.md
 
 ## Tickets
 
 | Ticket | Type | Blocked by | Status |
 |---|---|---|---|
 | Feature inventory → tickets/01-feature-inventory.md | research | none | in-progress |
-| Data contract → tickets/02-data-contract.md | research | none | in-progress |
+| Data contract → tickets/02-data-contract.md | research | none | done |
 | Native capabilities on Expo SDK 58 → tickets/03-native-capabilities.md | research | none | in-progress |
 | How mbc-app ships today → tickets/04-current-release.md | research | none | done |
 | Current look of mbc-app → tickets/05-current-look.md | research | none | in-progress |
