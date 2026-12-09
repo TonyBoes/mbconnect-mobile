@@ -31,6 +31,9 @@ Balanced policy. Hosts this setup touches:
 | `storage.googleapis.com` | allowed by default | `firebase setup:emulators:*` jar downloads (install only) |
 | `docs.expo.dev` | allowed for this sandbox | Expo docs (SDK / Expo Go version checks) |
 | `api.expo.dev` | allowed for this sandbox | Expo CLI API: SDK and package version data for `expo start` / `expo install` |
+| `expo.fyi` | allowed for this sandbox | Expo's short-link guides (e.g. Firebase JS SDK auth persistence) |
+| `rnfirebase.io` | allowed for this sandbox | React Native Firebase docs (research) |
+| `firebase.google.com` | allowed for this sandbox | Firebase docs (research: Firestore, Auth, billing) |
 | `firebase-public.firebaseio.com` | **blocked, leave it** | firebase-tools MOTD / remote config fetch |
 | `cdp.expo.dev` | **blocked on purpose** | likely Expo CLI telemetry; `EXPO_NO_TELEMETRY=1` is set (3.3) |
 | `reactnative.directory` | **blocked on purpose** | likely `expo-doctor`'s package check, which may not work here |
