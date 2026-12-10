@@ -1,0 +1,99 @@
+// DO NOT DEPLOY: production baseline unconfirmed until Tony's console read-back.
+// Copied from the old dashboard's storage.rules (the one rules file it owned and deployed).
+// ============================================================================
+// Storage rules for the admin dashboard. THIS FILE IS OWNED BY THIS REPO.
+//
+// That is deliberately different from the Firestore rules. Firestore rules are
+// read by both this dashboard and the mobile app, so the one authoritative
+// copy lives in the MOBILE APP repo and this repo must never deploy them
+// (firebase.json has no `firestore` key on purpose; emulator/firestore.rules
+// is a local mirror only). Storage is different: only this dashboard uploads
+// to it, and the mobile app just loads the resulting https:// URLs with a
+// plain <img src>. With no second owner, these rules live and deploy here.
+// The top-level `storage` key in firebase.json is what points at this file.
+//
+// WHY THE WRITE GATE IS A VERIFIED-DOMAIN CHECK
+// The Firestore rules decide admin-ness by looking for an admins/{uid}
+// document (isAdmin()). Storage rules cannot query Firestore, so that check is
+// unreachable from here. They CAN read claims off the caller's token, so the
+// gate is "a verified @mobaptist.org address".
+//
+// This replaced a bare "is signed in" gate on 2026-10-05. That gate was
+// documented here as equivalent to "is an admin" because self-signup had been
+// removed and every account was hand-made. BOTH HALVES OF THAT WERE FALSE:
+//
+//   - The mobile app signs attendees in ANONYMOUSLY. Every attendee phone at
+//     the event therefore held a credential satisfying `request.auth != null`.
+//   - The project's `accounts:signUp` endpoint was open to anyone holding the
+//     public web API key, which ships inside this dashboard's own JavaScript.
+//     Confirmed against production, not inferred: a plain curl created a
+//     working account.
+//
+// Either one alone meant a stranger could overwrite or DELETE every hunt and
+// booth image - the pictures the mobile app renders on its hunt and completion
+// screens. The file had even predicted the failure ("silently stops being true
+// if a non-admin account type is ever added"); it had simply already happened.
+//
+// WHY BOTH HALVES OF THE CHECK MATTER
+//   - `email_verified` is load-bearing, NOT decorative. Without it the rule
+//     tests "can you type a mobaptist.org address", not "do you have one" -
+//     and while self-signup is open, anyone could register an unclaimed name
+//     such as facilities@mobaptist.org and let themselves in. Verification
+//     requires actually receiving mail at the domain.
+//   - The domain check excludes anonymous attendees for free: an anonymous
+//     token carries no `email` claim at all.
+//
+// BOOTH WORKERS are deliberately excluded. They redeem prizes and never upload
+// images, and they may not have a mobaptist.org address at all. Their access
+// is governed by workers/{uid} in the Firestore rules, not by this file.
+//
+// ADDING SOMEONE: see dev-notes/storage-upload-access.md. Granting Firestore
+// admin rights and granting image-upload rights are separate; with this rule,
+// a verified mobaptist.org address needs no change to this file at all.
+//
+// A custom `admin` claim would be tighter still, but it needs the Admin SDK
+// and therefore a server, which this repo does not have.
+//
+// DELETE AND LIST (Q47): admins only, via firestore.exists on admins/{uid}.
+// READS (get) are public on purpose: the mobile app loads images with a plain
+// <img src>, and a broken image at the event is very visible.
+// Only paths under images/ are covered; everything else is denied by default.
+// ============================================================================
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Cross-service check: the same admins/{uid} document the Firestore rules use.
+    function isAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    match /images/{allPaths=**} {
+      // get stays public (phones load pictures by URL). list is for admins only (Q47, 2026-12-10).
+      allow get: if true;
+      allow list: if isAdmin();
+      // delete is for admins only (Q47). It is split from create and update because the size
+      // and type checks below read request.resource, which a delete does not have.
+      allow delete: if isAdmin();
+      allow create, update: if request.auth != null
+        // Guarded explicitly: an anonymous token carries no `email` claim, and
+        // reading a missing claim is an evaluation error rather than a clean
+        // false.
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        // Anchored at both ends on purpose: an unanchored pattern would also
+        // admit someone@mobaptist.org.attacker.com.
+        && request.auth.token.email.matches('^[^@]+@mobaptist[.]org$')
+        && request.resource.size < 5 * 1024 * 1024
+        // Raster formats only, listed explicitly. `image/.*` would also admit
+        // image/svg+xml, and an SVG is a document that can carry script - opened
+        // directly rather than through an <img> tag, it runs on the storage
+        // origin. The mobile app only ever loads these through <img src>, so
+        // vector uploads buy nothing and this costs nothing.
+        && request.resource.contentType in [
+             'image/png', 'image/jpeg', 'image/webp', 'image/gif'
+           ];
+    }
+  }
+}
