@@ -12,12 +12,13 @@ simple, otherwise skip. Same check for `announceForAccessibility` if web lacks i
 line calls itself a "listener"; it is a one-time read, so word it as such.
 
 ## Acceptance criteria
-- [ ] Test: with `sendAccessibilityEvent` (and `announceForAccessibility`) undefined, the completion page renders and
+- [x] Test: with `sendAccessibilityEvent` (and `announceForAccessibility`) undefined, the completion page renders and
       shows the title, the code and "Prize collected" when collected
-- [ ] `node scripts/screenshot-passport-complete.mjs` completes with the emulators in meeting mode (set
+- [x] `node scripts/screenshot-passport-complete.mjs` completes with the emulators in meeting mode (set
       `flags/current.appMode` to `meeting` first and back to `yearRound` after; check it), and the light screenshot
       shows the completion page with the QR
-- [ ] `pnpm typecheck && pnpm lint && pnpm test` pass
+- [x] `pnpm typecheck && pnpm lint && pnpm test` pass
 ## Test seam
 Component test with the functions removed; the web screenshot script.
 ## Notes
+- Verified 5e889fd: full verify 895 pass, emulator 18/18, appMode back to yearRound; web screenshot shows the completion page.
