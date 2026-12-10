@@ -256,9 +256,10 @@ export function enqueue(outbox: OutboxItem[], item: OutboxItem): OutboxItem[] {
   return [...rest, old ? { ...item, attempts: old.attempts, lastAttemptAt: old.lastAttemptAt } : item];
 }
 
-/** Items to try now: never tried, or past their backoff window. */
+/** Items to try now, in order: never tried, or past their backoff window. Stops at the first item still waiting, so nothing is sent ahead of it. */
 export function dueItems(outbox: OutboxItem[], nowMs: number): OutboxItem[] {
-  return outbox.filter((i) => i.lastAttemptAt === null || nowMs - i.lastAttemptAt >= backoffMs(i.attempts));
+  const waiting = outbox.findIndex((i) => i.lastAttemptAt !== null && nowMs - i.lastAttemptAt < backoffMs(i.attempts));
+  return waiting < 0 ? outbox : outbox.slice(0, waiting);
 }
 
 export function recordFailure(outbox: OutboxItem[], docId: string, nowMs: number): OutboxItem[] {
@@ -464,6 +465,7 @@ export function applyHunts(s: PassportLocalState, hunts: Hunt[], fromCache: bool
 
 const MAX_BOOTH_TOKENS = 100;
 const MIN_TOKEN = 5;
+const MAX_TOKEN_LENGTH = 100;
 const MAX_CHURCH_NAME = 160;
 
 /** The shortest start of `id`, at least 5 characters, that no other known id starts with; the whole id if none is. */
@@ -484,8 +486,9 @@ function visitedTokens(s: PassportLocalState, p: HuntProgress): string {
     .sort(([, a], [, b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([id]) => id)
     .filter((id) => !/[|,]/.test(id))
-    .slice(0, MAX_BOOTH_TOKENS)
     .map((id) => boothToken(id, all))
+    .filter((t) => t.length <= MAX_TOKEN_LENGTH)
+    .slice(0, MAX_BOOTH_TOKENS)
     .join(',');
 }
 
@@ -494,7 +497,7 @@ export function completionPayload(s: PassportLocalState, huntId: string): string
   const p = s.hunts[huntId];
   if (!p?.completedAt || !s.attendee || !s.uid) return null;
   const clean = (x: string) => x.replace(/\|/g, ' ').trim();
-  const orgId = s.attendee.churchOrgId || '';
+  const orgId = /^\d{1,20}$/.test(s.attendee.churchOrgId ?? '') ? s.attendee.churchOrgId! : '';
   const typed = orgId ? '' : clean(s.attendee.churchName ?? '').slice(0, MAX_CHURCH_NAME).trim();
   return [
     COMPLETION_QR_PREFIX, huntId, s.uid, clean(s.attendee.name), clean(s.attendee.email),

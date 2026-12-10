@@ -1,5 +1,5 @@
 # 04: Review fixes for the prize QR
-Status: in-progress
+Status: done
 Blocked by: 01, 02, 03
 Spec: ../spec.md
 

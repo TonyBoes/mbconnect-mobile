@@ -252,6 +252,18 @@ describe('passport controller: sending', () => {
     expect(t.log.written).toEqual(['h1_u1']);
   });
 
+  it('a scan queued behind a failed run write is not sent until the run has been sent', async () => {
+    const t = setup({ saved: started(), writeFails: (_i, n) => (n === 1 ? transient : null) });
+    await t.controller.start();
+    await settle();
+    await t.controller.change((s) => scan(s, 'h1', 'MBCB1:AAAA-AAAA-AAAA-AAAA', NOW).state);
+    await settle();
+    expect(t.log.written).toEqual([]);
+    t.t.now += 5000;
+    await t.controller.flush('open');
+    expect(t.log.written).toEqual(['h1_u1', 'h1_u1_b1']);
+  });
+
   it('flushes on resume', async () => {
     const t = setup({ saved: started(), signInFails: true });
     await t.controller.start();

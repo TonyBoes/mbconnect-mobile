@@ -375,6 +375,11 @@ describe('outbox policy', () => {
     expect(out.map((i) => i.docId)).toEqual(['x', 'a']);
     expect(out[1]).toMatchObject({ data: { id: 'new' }, attempts: 4, lastAttemptAt: 1000 });
   });
+  it('dueItems: nothing behind an item that is waiting out its backoff', () => {
+    const items = [run('waiting', { attempts: 1, lastAttemptAt: 10_000 }), run('fresh')];
+    expect(dueItems(items, 12_000)).toEqual([]);
+    expect(dueItems(items, 15_000).map((i) => i.docId)).toEqual(['waiting', 'fresh']);
+  });
   it('dueItems: never tried is due; inside the backoff window is not; after it is', () => {
     const items = [run('fresh'), run('waiting', { attempts: 1, lastAttemptAt: 10_000 })];
     expect(dueItems(items, 10_000 + 4_999).map((i) => i.docId)).toEqual(['fresh']);
@@ -458,6 +463,17 @@ describe('completion payload MBCP2 booths and church', () => {
   it('a picked church gives only field 10', () => {
     const s = mk(['b1'], [], { churchOrgId: '1234567890', churchName: 'Pick' });
     expect(f(s).slice(9)).toEqual(['1234567890', '']);
+  });
+  it('a church id that is not 1 to 20 digits is not sent; the typed name is', () => {
+    expect(f(mk(['b1'], [], { churchOrgId: 'abc', churchName: 'Typed' })).slice(9)).toEqual(['', 'Typed']);
+    expect(f(mk(['b1'], [], { churchOrgId: '1'.repeat(21), churchName: 'Typed' })).slice(9)).toEqual(['', 'Typed']);
+    expect(f(mk(['b1'], [], { churchOrgId: '1'.repeat(20), churchName: 'Typed' })).slice(9)).toEqual(['1'.repeat(20), '']);
+  });
+  it('a booth id whose token would be over 100 characters is left out', () => {
+    // Two ids sharing 100 characters need a 101-character token each to tell them apart.
+    const x = `${'a'.repeat(100)}x`;
+    const y = `${'a'.repeat(100)}y`;
+    expect(toks(mk(['b1', x, y]))).toBe('b1');
   });
   it('a typed church gives only field 11: pipes become spaces, trimmed, cut to 160', () => {
     expect(f(mk(['b1'], [], { churchName: '  A|B  ' })).slice(9)).toEqual(['', 'A B']);

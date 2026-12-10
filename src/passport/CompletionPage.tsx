@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Image, View } from 'react-native';
 
 import { altText } from '../domain/altText';
@@ -31,12 +31,20 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
   }, [loaded, complete]);
   const [collected, setCollected] = useState<{ tier: string | null } | null>(null);
   const runId = state.uid ? runIdFor(huntId, state.uid) : null;
+  // Kept in a ref so a new function from the parent does not repeat the read: it runs once per finished run.
+  const readRef = useRef(readRedemption);
+  useEffect(() => { readRef.current = readRedemption; });
   useEffect(() => {
-    if (!complete || !runId || !readRedemption) return;
+    const read = readRef.current;
+    if (!complete || !runId || !read) return;
     let cancelled = false;
-    readRedemption(runId).then((r) => { if (!cancelled) setCollected(r); }, () => {});
+    read(runId).then(
+      (r) => { if (!cancelled) setCollected(r); },
+      // The "Prize collected" record is optional. If the read fails the page simply shows no such line: it must
+      // neither break nor nag the attendee about something they cannot fix.
+      () => { if (!cancelled) setCollected(null); },
+    );
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- one read per finished run
   }, [complete, runId]);
   if (!loaded) return <Text c="textSecondary">Loading…</Text>;
   if (!view || !complete) {
