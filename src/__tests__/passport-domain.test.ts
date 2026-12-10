@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   HuntUnavailableError, applyBooths, applyHunts, backoffMs, completionCode, completionPayload, dueItems, emptyState,
   enqueue, featureAvailable, huntWindowState, isPermanentError, listedHuntIds, normalizeManualCode, recordFailure,
-  removeSent, runIdFor, scan, scanIdFor, setShareConsent, startRun, updateAttendee, viewOf, type Booth, type Hunt,
+  claimTier, removeSent, runIdFor, scan, scanIdFor, setShareConsent, startRun, updateAttendee, viewOf, type Booth, type Hunt,
   type OutboxItem, type PassportLocalState, type PassportRun,
 } from '../domain/passport';
 import { sha256Hex } from '../domain/sha256';
@@ -208,8 +208,8 @@ describe('scan', () => {
     expect(out.result).toMatchObject({ status: 'visited', completed: true });
     expect(s.hunts['h1']).toMatchObject({ completedAt: at(2).toISOString(), tier: 'Gold' });
     expect(viewOf(s, 'h1')!.isComplete).toBe(true);
-    expect(s.outbox.map((i) => i.docId)).toEqual(['h1_uid1', 'h1_uid1_b1', 'h1_uid1_b2']);
-    expect(s.outbox[0].data).toMatchObject({ completedAt: at(2).toISOString(), tier: 'Gold', visitedCount: 2, totalBooths: 2 });
+    expect(s.outbox.map((i) => i.docId)).toEqual(['h1_uid1_b1', 'h1_uid1_b2', 'h1_uid1']);
+    expect(s.outbox[2].data).toMatchObject({ completedAt: at(2).toISOString(), tier: 'Gold', visitedCount: 2, totalBooths: 2 });
   });
   it('a booth shared with another hunt credits only the hunt it was scanned from', () => {
     const shared = booth('bs', 'Shared', 'CODE-S', ['h1', 'h2']);
@@ -478,5 +478,61 @@ describe('completion payload MBCP2 booths and church', () => {
     const head = 'MBCP2|h8sK2pQ1vX9cRt4LmN0a|Zk3QpL9vR2tY8wXc1mN4bA7sD0eF|Jordan Sample|jordan.sample@example.com|1|Silver|2026-03-15T16:42:07.123Z|Xq3vT,b7KpR,M2nwz|';
     expect(mkH({ churchOrgId: '1234567890' })).toBe(`${head}1234567890|`);
     expect(mkH({ churchName: 'Iglesia Bautista Nueva Vida, Sedalia' })).toBe(`${head}|Iglesia Bautista Nueva Vida, Sedalia`);
+  });
+});
+
+describe('claiming a reached tier', () => {
+  const oneVisit = () => scan(started(), 'h1', 'MBCB1:CODE-A', at(1)).state;
+  it('ends the hunt with the highest tier reached and queues the run', () => {
+    const s = claimTier(oneVisit(), 'h1', at(2));
+    expect(s.hunts.h1.completedAt).toBe(at(2).toISOString());
+    expect(s.hunts.h1.tier).toBe('Bronze');
+    expect(s.outbox.find((i) => i.docId === 'h1_uid1')?.data).toMatchObject({ completedAt: at(2).toISOString(), tier: 'Bronze', visitedCount: 1 });
+    expect(viewOf(s, 'h1')!.isComplete).toBe(true);
+  });
+  it('is refused when no tier is reached', () => {
+    const s = started();
+    expect(claimTier(s, 'h1', at(2))).toBe(s);
+  });
+  it('is refused when the hunt has no tiers', () => {
+    const s = scan(started('h2'), 'h2', 'MBCB1:CODE-C', at(1)).state;
+    const before = viewOf(s, 'h2')!;
+    expect(before.canClaim).toBe(false);
+    expect(claimTier(s, 'h2', at(2))).toBe(s);
+  });
+  it('is refused when already finished', () => {
+    const once = claimTier(oneVisit(), 'h1', at(2));
+    expect(claimTier(once, 'h1', at(3))).toBe(once);
+    expect(viewOf(once, 'h1')!.canClaim).toBe(false);
+  });
+  it('canClaim is true with a tier reached and the hunt open', () => {
+    expect(viewOf(oneVisit(), 'h1')!.canClaim).toBe(true);
+    expect(viewOf(started(), 'h1')!.canClaim).toBe(false);
+  });
+});
+
+describe('a finished run takes no more scans', () => {
+  it('returns finished, records no visit, queues nothing', () => {
+    const done = claimTier(scan(started(), 'h1', 'MBCB1:CODE-A', at(1)).state, 'h1', at(2));
+    const r = scan(done, 'h1', 'MBCB1:CODE-B', at(3));
+    expect(r.result).toEqual({ status: 'finished' });
+    expect(r.state).toBe(done);
+    expect(r.state.hunts.h1.visits.b2).toBeUndefined();
+    expect(r.state.outbox.some((i) => i.docId === 'h1_uid1_b2')).toBe(false);
+  });
+});
+
+describe('outbox order', () => {
+  it('a run update queued while scans wait is sent after them', () => {
+    let s = started();
+    s = scan(s, 'h1', 'MBCB1:CODE-A', at(1)).state;
+    s = claimTier(s, 'h1', at(2));
+    expect(s.outbox.map((i) => i.docId)).toEqual(['h1_uid1_b1', 'h1_uid1']);
+  });
+  it('enqueue moves a replaced item to the end, keeping attempts', () => {
+    const it = (docId: string, attempts = 0): OutboxItem => ({ collection: 'runs', docId, data: { id: docId } as unknown as PassportRun, attempts, lastAttemptAt: attempts ? 7 : null });
+    const out = enqueue([it('a', 3), it('b')], it('a'));
+    expect(out.map((i) => i.docId)).toEqual(['b', 'a']);
+    expect(out[1]).toMatchObject({ attempts: 3, lastAttemptAt: 7 });
   });
 });

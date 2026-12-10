@@ -63,6 +63,16 @@ describe('scan by typing the code', () => {
     expect(p.onBackToHunt).not.toHaveBeenCalled();
   });
 
+  it('finished: says so, records nothing, and offers the completion code', async () => {
+    let s = scan(world(), 'h1', `MBCB1:${CODE}`, NOW).state;
+    s = { ...s, hunts: { ...s.hunts, h1: { ...s.hunts.h1, completedAt: NOW.toISOString() } } };
+    const p = await setup(s);
+    await submit('b2');
+    expect(await screen.findByText('This hunt is finished')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Show my completion code' }));
+    expect(p.onComplete).toHaveBeenCalledTimes(1);
+  });
+
   it('visited: OK goes back to the hunt when the hunt is not complete', async () => {
     const p = await setup();
     await submit(CODE);

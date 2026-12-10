@@ -5,7 +5,7 @@ import { Linking } from 'react-native';
 import { HuntHub } from '../passport/HuntHub';
 import { HuntPage, type HuntPageProps } from '../passport/HuntPage';
 import { BoothPage } from '../passport/BoothPage';
-import { applyHunts, emptyState, scan, startRun, updateAttendee, type Booth, type Hunt, type PassportLocalState } from '../domain/passport';
+import { applyHunts, claimTier, emptyState, scan, startRun, updateAttendee, type Booth, type Hunt, type PassportLocalState } from '../domain/passport';
 import { sha256Hex } from '../domain/sha256';
 import { light, ThemeProvider } from '../theme';
 
@@ -92,7 +92,7 @@ describe('hunt page: details and sign-up', () => {
     const props: HuntPageProps = {
       huntId: 'h1', state, loaded: true, now: NOW,
       startHunt: jest.fn<HuntPageProps['startHunt']>(async () => {}),
-      churches: { status: 'error' }, onBackToHunts: jest.fn(), onOpenBooth: jest.fn(), onScan: jest.fn(), onShowCode: jest.fn(),
+      churches: { status: 'error' }, onBackToHunts: jest.fn(), onOpenBooth: jest.fn(), onScan: jest.fn(), onShowCode: jest.fn(), onClaim: jest.fn(),
       saveAttendee: jest.fn<HuntPageProps['saveAttendee']>(async () => {}), ...over,
     };
     await render(themed(<HuntPage {...props} />, fontScale));
@@ -248,7 +248,7 @@ describe('hunt page: run in progress', () => {
     const props: HuntPageProps = {
       huntId: 'h1', state, loaded: true, now: NOW,
       startHunt: jest.fn<HuntPageProps['startHunt']>(async () => {}),
-      churches: { status: 'error' }, onBackToHunts: jest.fn(), onOpenBooth: jest.fn(), onScan: jest.fn(), onShowCode: jest.fn(),
+      churches: { status: 'error' }, onBackToHunts: jest.fn(), onOpenBooth: jest.fn(), onScan: jest.fn(), onShowCode: jest.fn(), onClaim: jest.fn(),
       saveAttendee: jest.fn<HuntPageProps['saveAttendee']>(async () => {}), ...over,
     };
     await render(themed(<HuntPage {...props} />, fontScale));
@@ -386,6 +386,42 @@ describe('hunt page: run in progress', () => {
     expect(screen.getByText('Sam Roe')).toBeTruthy();
   });
 
+  describe('claiming a reached tier', () => {
+    const claimable = () => visit(base({ prizeTiers: tiers }), 'b1');
+    it('offers the claim only when a tier is reached and the hunt is not finished', async () => {
+      await page(base({ prizeTiers: tiers }));
+      expect(screen.queryByRole('button', { name: /Claim my/ })).toBeNull();
+    });
+    it('offers no claim without tiers', async () => {
+      await page(visit(base(), 'b1'));
+      expect(screen.queryByRole('button', { name: /Claim my/ })).toBeNull();
+    });
+    it('offers no claim once finished', async () => {
+      await page(claimTier(claimable(), 'h1', NOW));
+      expect(screen.queryByRole('button', { name: /Claim my/ })).toBeNull();
+    });
+    it('asks first, with the next tier line, and Keep going changes nothing', async () => {
+      const p = await page(claimable());
+      await fireEvent.press(screen.getByRole('button', { name: 'Claim my Bronze prize' }));
+      expect(screen.getByText('Claim the Bronze prize?')).toBeTruthy();
+      expect(screen.getByText("Your hunt ends here. Booths you visit later won't count. 2 more booths would reach Gold.")).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Keep going' }));
+      expect(p.onClaim).not.toHaveBeenCalled();
+      expect(screen.queryByText('Claim the Bronze prize?')).toBeNull();
+    });
+    it('Claim prize calls onClaim', async () => {
+      const p = await page(claimable());
+      await fireEvent.press(screen.getByRole('button', { name: 'Claim my Bronze prize' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Claim prize' }));
+      expect(p.onClaim).toHaveBeenCalledTimes(1);
+    });
+    it('says "1 more booth" in the singular', async () => {
+      await page(visit(base({ prizeTiers: tiers }), 'b1', 'b2'));
+      await fireEvent.press(screen.getByRole('button', { name: 'Claim my Bronze prize' }));
+      expect(screen.getByText("Your hunt ends here. Booths you visit later won't count. 1 more booth would reach Gold.")).toBeTruthy();
+    });
+  });
+
   it('lays out at 200% text with the grids and Scan reachable', async () => {
     await page(base(), {}, 2);
     expect(screen.getByRole('button', { name: 'Scan' })).toBeTruthy();
@@ -415,6 +451,12 @@ describe('booth page', () => {
   it("says scanning isn't open instead of the button outside the window", async () => {
     await page(run(false));
     expect(screen.getByText("Scanning isn't open right now.")).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Scan this booth' })).toBeNull();
+  });
+
+  it('shows no Scan button on a finished hunt', async () => {
+    const s = run();
+    await page({ ...s, hunts: { ...s.hunts, h1: { ...s.hunts.h1, completedAt: NOW.toISOString() } } });
     expect(screen.queryByRole('button', { name: 'Scan this booth' })).toBeNull();
   });
 
