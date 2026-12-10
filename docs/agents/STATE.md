@@ -5,14 +5,14 @@ Updated: 2026-12-09 morning. True when written; check branches and tickets befor
 ## Current work
 
 - Main (`4d0a567`) has every screen of mbc-app: foundation, documents and media, design follow-ups, MB Baptisms, Passport, bundled Roboto. Features merged 2026-12-09.
-- Release audit done (`docs/work/release-audit/report.md`). Ready to merge (Q26): `feature/release-fixes` (tickets 01-05 done, review fixes `c4d5426`, screenshot tool `e1f7968`; 815 tests + 14 emulator). Owner questions Q21-Q25. The web build serves this branch's working tree.
+- Release audit done (`docs/work/release-audit/report.md`). Release fixes merged to main 2026-12-10 (`157266b`). Owner questions Q19, Q21-Q25. The web build serves main.
 - Distribution is the owner's (manual, local). Release note for him, not a question: raise `flags/current` to 270000 only after 27.0.0 is live in both stores.
 - The web build runs for the owner at http://100.83.0.115:8348/ (watch mode, serves the working tree); emulators seeded on 8349/8351, meeting mode on. Agents reuse them; never pkill.
 - Wayfinding: `docs/work/port-mbc-app/map.md`
 
 ## Next action
 
-- Nothing unblocked: waiting on Q26 (merge), Q19, Q21-Q25. On yes to Q22/Q23, write tickets and build.
+- Nothing unblocked: waiting on Q19, Q21-Q25. On yes to Q22/Q23, write tickets and build.
 
 ## Waiting on the owner
 

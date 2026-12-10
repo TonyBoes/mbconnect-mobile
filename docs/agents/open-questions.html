@@ -60,7 +60,7 @@ details.done li{margin:4px 0;color:var(--mute);font-size:15px}
 <body>
 <div class="wrap">
 <h1>MBC app: open questions</h1>
-<p class="sub">Updated <span id="upd">2026-12-09, night</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
+<p class="sub">Updated <span id="upd">2026-12-10</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
 
 <section class="links" aria-label="Local links">
 <h2>Open the local versions</h2>
@@ -95,10 +95,6 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
-{id:'Q26',tab:'blocking',title:'Merge the release fixes into main?',holds:'main being ready for a store build',
- body:'Fixes from the release audit, on feature/release-fixes: a store build no longer crashes without live Firebase settings (it shows a plain notice; the settings go in at build time, see docs/RELEASE.md); an error screen with Try again; version 27.0.0 with today’s store ids and build numbers; the MB logo for the icon, splash and browser tab; readable dark-mode buttons and visible field and chip borders; chips announce their selection; tab labels and long titles work at large text; long calendar lists draw only what’s on screen. 815 tests and the 14 database tests pass; two reviews, no must-fix, every should-fix fixed.',
- rec:'Yes, merge.',links:[['App in your browser (serving this branch now)','http://100.83.0.115:8348/'],['Calendar','http://100.83.0.115:8348/calendar'],['MB Baptisms','http://100.83.0.115:8348/baptisms']]},
-
 {id:'Q21',tab:'upcoming',title:'Security points for the dashboard project (rules and backend)',holds:'nothing in the app; the release is safer with them',
  body:'The security check found three things only the dashboard side can fix (its rules and Firebase project). 1) Anyone can make unlimited anonymous accounts, and the 10-minute baptism pause is per account, so a script could inflate the public baptism totals. 2) Booth workers and admins can list every hunt player’s name and email (a comment in the rules says this was accepted). 3) Booth codes are checked on the phone against hashes anyone can read, so short codes can be guessed offline.',
  opts:['1) Turn on Firebase App Check and sign-in rate limits when the production project is set up','2) Confirm the worker/admin access is still wanted, and that the hunt sign-up text says so','3) Make booth codes long and random (say 8+ characters) in the dashboard'],
@@ -152,6 +148,7 @@ const Q=[
  rec:'Keep them bundled.',links:[]}
 ];
 const DONE=[
+ '2026-12-10 Q26: merge the release fixes: yes, merged',
  '2026-12-09 Q20 and Q18: merge the font fix and Passport: yes, merged',
  '2026-12-09 Q17: the sharing tick is required in booth-sharing hunts; sample text fixed',
  '2026-12-09 Q6: removed: shipping, store builds and the update prompt are yours; I only write the code',
