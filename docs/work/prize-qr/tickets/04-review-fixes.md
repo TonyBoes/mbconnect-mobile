@@ -16,13 +16,14 @@ Fixes from the feature review (main...feat/prize-qr):
    read shows nothing (the record is optional; the page must not break or nag).
 
 ## Acceptance criteria
-- [ ] Unit tests: a non-digit or 21-digit `churchOrgId` gives the typed-name form; a valid one still gives field 10 only
-- [ ] Unit test: an id whose token would exceed 100 characters is left out
-- [ ] Unit/controller test: scan A fails (transient) and backs off, the run queued after it is not sent until A has been sent
-- [ ] No `eslint-disable` added by this feature in CompletionPage; no empty catch
-- [ ] `pnpm typecheck && pnpm lint && pnpm test` pass, plus the emulator suites
+- [x] Unit tests: a non-digit or 21-digit `churchOrgId` gives the typed-name form; a valid one still gives field 10 only
+- [x] Unit test: an id whose token would exceed 100 characters is left out
+- [x] Unit/controller test: scan A fails (transient) and backs off, the run queued after it is not sent until A has been sent
+- [x] No `eslint-disable` added by this feature in CompletionPage; no empty catch
+- [x] `pnpm typecheck && pnpm lint && pnpm test` pass, plus the emulator suites
 
 ## Test seam
 Domain tests on the builder and outbox; controller test on flushing.
 
 ## Notes
+- Verified 76fa8c4: full verify 881 pass, emulator 5/18, no eslint-disable added, no dependency change.
