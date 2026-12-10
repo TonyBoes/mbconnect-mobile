@@ -5,7 +5,7 @@ import { altText } from '../domain/altText';
 import { completionCode, completionPayload, runIdFor, viewOf, type PassportLocalState } from '../domain/passport';
 import { sizes, spacing } from '../theme';
 import { Button, Card, Icon, Text } from '../ui';
-import { QrCode } from './QrCode';
+import { QrCode, qrMatrix } from './QrCode';
 
 export interface CompletionPageProps {
   huntId: string;
@@ -61,6 +61,11 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
   const tier = tiers.find((t) => t.name === state.hunts[huntId]?.tier) ?? null;
   const code = completionCode(state, huntId);
   const payload = completionPayload(state, huntId);
+  // A code too long for a QR (the library throws) must not take the page down: the short code still works at the desk.
+  let qrFailed = false;
+  if (payload) {
+    try { qrMatrix(payload); } catch { qrFailed = true; }
+  }
   return (
     <Card style={{ gap: spacing.m, alignItems: 'center' }}>
       {hunt.image && !imageFailed ? (
@@ -86,8 +91,9 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
           {collected.tier ? <Text align="center">{`Tier given: ${collected.tier}`}</Text> : null}
         </View>
       ) : null}
-      {payload ? <QrCode payload={payload} /> : null}
-      {payload ? <Text c="textSecondary" align="center">{"If the desk can't read the code, turn your screen brightness up."}</Text> : null}
+      {payload && !qrFailed ? <QrCode payload={payload} /> : null}
+      {qrFailed ? <Text align="center">{"The QR code couldn't be drawn. Show the short code below to the desk."}</Text> : null}
+      {payload && !qrFailed ? <Text c="textSecondary" align="center">{"If the desk can't read the code, turn your screen brightness up."}</Text> : null}
       {code ? <Text v="title" align="center">{`Code: ${code}`}</Text> : null}
       <Text align="center">{`Take this screen to: ${hunt.redemptionLocation}`}</Text>
       <Text c="textSecondary" align="center">Staff may check the code above.</Text>

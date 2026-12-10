@@ -467,6 +467,9 @@ const MAX_BOOTH_TOKENS = 100;
 const MIN_TOKEN = 5;
 const MAX_TOKEN_LENGTH = 100;
 const MAX_CHURCH_NAME = 160;
+/** The `runs` rule's limits: a longer value makes the write refuse, and a refused write is dropped for good. */
+export const MAX_NAME = 120;
+export const MAX_EMAIL = 254;
 
 /** The shortest start of `id`, at least 5 characters, that no other known id starts with; the whole id if none is. */
 function boothToken(id: string, known: string[]): string {
@@ -496,7 +499,7 @@ function visitedTokens(s: PassportLocalState, p: HuntProgress): string {
 export function completionPayload(s: PassportLocalState, huntId: string): string | null {
   const p = s.hunts[huntId];
   if (!p?.completedAt || !s.attendee || !s.uid) return null;
-  const clean = (x: string) => x.replace(/\|/g, ' ').trim();
+  const clean = (x: string) => x.replace(/[|\u0000-\u001f\u007f\u0085\u2028\u2029]/g, ' ').trim();
   const orgId = /^\d{1,20}$/.test(s.attendee.churchOrgId ?? '') ? s.attendee.churchOrgId! : '';
   const typed = orgId ? '' : clean(s.attendee.churchName ?? '').slice(0, MAX_CHURCH_NAME).trim();
   return [

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { ChurchBox } from '../baptisms/ChurchBox';
 import { ChurchPicker, type ChurchInfo, type ChurchList } from '../baptisms/ChurchPicker';
 import { normalizeChurchCity, normalizeChurchName } from '../domain/churches';
-import type { Attendee, Hunt } from '../domain/passport';
+import { MAX_EMAIL, MAX_NAME, type Attendee, type Hunt } from '../domain/passport';
 import { CONSENT_LABEL, EMAIL_MESSAGE, isValidEmail, PRIVACY_POLICY_URL, startErrorKind, type StartErrorKind } from '../domain/passportSignUp';
 import { openSafeUrl } from '../html/openUrl';
 import { spacing } from '../theme';
@@ -60,8 +60,8 @@ export function SignUpForm({ hunt, initial, churches, onStart, onBackToHunts }: 
       <Text v="title" accessibilityRole="header">Sign Up for This Hunt</Text>
       <Text c="textSecondary">All fields are required.</Text>
       <ChurchBox church={church} onOpen={() => setPicking(true)} />
-      <TextField label="Full name" value={name} onChange={setName} />
-      <TextField label="Email" value={email} onChange={setEmail} email onBlur={() => setEmailLeft(true)} error={emailLeft && email.trim() !== '' && !isValidEmail(email) ? EMAIL_MESSAGE : null} />
+      <TextField label="Full name" value={name} onChange={setName} max={MAX_NAME} />
+      <TextField label="Email" value={email} onChange={setEmail} max={MAX_EMAIL} email onBlur={() => setEmailLeft(true)} error={emailLeft && email.trim() !== '' && !isValidEmail(email) ? EMAIL_MESSAGE : null} />
       {shares ? (
         <>
           <Text v="footnote" c="textSecondary">{hunt.disclaimerBooths}</Text>

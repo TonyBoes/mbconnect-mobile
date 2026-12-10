@@ -1,5 +1,5 @@
 # 02: Completion code and sign-up can't break on odd input
-Status: in-progress
+Status: done
 Blocked by: none
 Spec: ../report.md (security M1, L2)
 

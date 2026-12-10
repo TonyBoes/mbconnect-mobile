@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { ChurchBox } from '../baptisms/ChurchBox';
 import { ChurchPicker, type ChurchInfo, type ChurchList } from '../baptisms/ChurchPicker';
 import { normalizeChurchCity, normalizeChurchName } from '../domain/churches';
-import type { Attendee } from '../domain/passport';
+import { MAX_EMAIL, MAX_NAME, type Attendee } from '../domain/passport';
 import { EMAIL_MESSAGE, isValidEmail } from '../domain/passportSignUp';
 import { spacing } from '../theme';
 import { Banner, Button, Card, Text, TextField } from '../ui';
@@ -62,8 +62,8 @@ export function YourInformation({ attendee, churches, consentLine, onSave }: { a
           <>
             <Text c="textSecondary">All fields are required.</Text>
             <ChurchBox church={church} onOpen={() => setPicking(true)} />
-            <TextField label="Full name" value={name} onChange={setName} />
-            <TextField label="Email" value={email} onChange={setEmail} email error={email.trim() !== '' && !isValidEmail(email) ? EMAIL_MESSAGE : null} />
+            <TextField label="Full name" value={name} onChange={setName} max={MAX_NAME} />
+            <TextField label="Email" value={email} onChange={setEmail} max={MAX_EMAIL} email error={email.trim() !== '' && !isValidEmail(email) ? EMAIL_MESSAGE : null} />
             {failed ? <Banner tone="danger" icon="alert-circle" text={SAVE_ERROR} /> : null}
             <Button label="Cancel" onPress={() => { setEditing(false); setFailed(false); }} />
             <Button label={saving ? 'Saving…' : 'Save'} accessibilityLabel="Save" filled disabled={!canSave} onPress={save} />
