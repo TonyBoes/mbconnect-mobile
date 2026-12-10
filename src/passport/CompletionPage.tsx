@@ -62,6 +62,7 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
         <Text align="center">{hunt.prizeDescription}</Text>
       )}
       {payload ? <QrCode payload={payload} /> : null}
+      {payload ? <Text c="textSecondary" align="center">{"If the desk can't read the code, turn your screen brightness up."}</Text> : null}
       {code ? <Text v="title" align="center">{`Code: ${code}`}</Text> : null}
       <Text align="center">{`Take this screen to: ${hunt.redemptionLocation}`}</Text>
       <Text c="textSecondary" align="center">Staff may check the code above.</Text>

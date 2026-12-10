@@ -347,14 +347,15 @@ describe('completion payload and code', () => {
     expect(completionCode(started(), 'h1')).toBeNull();
     expect(completionPayload(done(), 'h2')).toBeNull();
   });
-  it('payload is eight pipe-separated parts in order', () => {
-    expect(completionPayload(done(), 'h1')).toBe(`MBCP1|h1|uid1|Ann|ann@example.com|1|Gold|${at(2).toISOString()}`);
+  it('payload is eleven pipe-separated parts; fields 1-8 as before, then booths and church', () => {
+    // visit order: b1 (CODE-A) at +1, b2 (CODE-B) at +2; no church fields filled for this attendee type? church is typed here
+    expect(completionPayload(done(), 'h1')).toBe(`MBCP2|h1|uid1|Ann|ann@example.com|1|Gold|${at(2).toISOString()}|b1,b2||First Church`);
   });
   it('payload strips pipes from name and email, and writes "" for no tier and 0 for no consent', () => {
     const s0 = started('h1', false, [{ ...hunt, prizeTiers: [] }, hunt2]);
     let s = updateAttendee(s0, { ...attendee, name: 'A|nn', email: 'a|@b.c' });
     s = scan(scan(s, 'h1', 'MBCB1:CODE-A', at(1)).state, 'h1', 'MBCB1:CODE-B', at(2)).state;
-    expect(completionPayload(s, 'h1')).toBe(`MBCP1|h1|uid1|A nn|a @b.c|0||${at(2).toISOString()}`);
+    expect(completionPayload(s, 'h1')).toBe(`MBCP2|h1|uid1|A nn|a @b.c|0||${at(2).toISOString()}|b1,b2||First Church`);
   });
   it('code is the first 6 hex of SHA-256 of huntId_uid, uppercased', () => {
     expect(completionCode(done(), 'h1')).toBe('3444B5');
@@ -399,5 +400,83 @@ describe('outbox policy', () => {
     for (const e of [{ code: 'unavailable' }, { code: 'timeout' }, new Error('x'), null, undefined, 'x']) {
       expect(isPermanentError(e)).toBe(false);
     }
+  });
+});
+
+describe('completion payload MBCP2 booths and church', () => {
+  const H = { ...hunt, prizeTiers: undefined };
+  const mk = (ids: string[], extra: string[] = [], att: Partial<typeof attendee & { churchOrgId: string | null }> = {}, visitIds = ids) => {
+    const all = [...ids, ...extra].map((id) => booth(id, id, `C-${id}`, ['h1']));
+    let s = applyHunts(emptyState(), [H], false);
+    s = startRun(s, { huntId: 'h1', uid: 'uid1', attendee: { ...attendee, ...att }, booths: all, shareConsent: true, now: NOW });
+    visitIds.forEach((id, i) => { s = scan(s, 'h1', `MBCB1:C-${id}`, at(i + 1)).state; });
+    return s;
+  };
+  const f = (s: PassportLocalState) => completionPayload(s, 'h1')!.split('|');
+  const toks = (s: PassportLocalState) => f(s)[8];
+
+  it('has 11 fields, fields 9 empty with no visits, 10 and 11 empty with no church', () => {
+    const s = mk(['Xq3vTaaaa'], [], { churchName: '', churchCity: '' }, []);
+    s.hunts['h1'].completedAt = at(5).toISOString();
+    expect(completionPayload(s, 'h1')!.endsWith(`|${at(5).toISOString()}|||`)).toBe(true);
+    expect(f(s)).toHaveLength(11);
+  });
+  it('uses 5-character tokens when unique, in visit order, each once', () => {
+    const s = mk(['zzzzzAAAAA', 'aaaaaBBBBB', 'mmmmmCCCCC'], [], {}, ['zzzzzAAAAA', 'aaaaaBBBBB', 'mmmmmCCCCC']);
+    s.hunts['h1'].visits['aaaaaBBBBB'] = at(10).toISOString();
+    expect(toks(s)).toBe('zzzzz,mmmmm,aaaaa');
+  });
+  it('grows a token on a shared start, one character at a time', () => {
+    const s = mk(['abcdeX1111', 'abcdeY2222', 'abcdeY3333'], []);
+    expect(toks(s)).toBe('abcdeX,abcdeY2,abcdeY3');
+  });
+  it('uses the whole id for booth1 beside booth10, and whole ids shorter than 5', () => {
+    expect(toks(mk(['booth1', 'booth10']))).toBe('booth1,booth10');
+    expect(toks(mk(['ab', 'abc12345']))).toBe('ab,abc12');
+  });
+  it('is unique against booths the app holds but the attendee did not visit', () => {
+    const s = mk(['abcdeX1111'], ['abcdeY2222']);
+    s.hunts['h1'].visits = { abcdeX1111: at(1).toISOString() };
+    s.hunts['h1'].completedAt = at(2).toISOString();
+    expect(toks(s)).toBe('abcdeX');
+  });
+  it('is unique against booths of other hunts the app holds', () => {
+    const s = mk(['abcdeX1111'], []);
+    s.hunts['h2'] = { ...s.hunts['h1'], booths: [booth('abcdeY2222', 'o', 'o', ['h2'])], visits: {} };
+    expect(toks(s)).toBe('abcdeX');
+  });
+  it('leaves out ids with a pipe or comma', () => {
+    expect(toks(mk(['ab|cdefgh', 'ab,cdefgh', 'okok1234']))).toBe('okok1');
+  });
+  it('keeps the oldest 100 tokens', () => {
+    const ids = Array.from({ length: 105 }, (_, i) => `b${String(i).padStart(3, '0')}xxxxxxxx`);
+    const t = toks(mk(ids)).split(',');
+    expect(t).toHaveLength(100);
+    expect(t[0]).toBe('b000x');
+    expect(t[99]).toBe('b099x');
+  });
+  it('a picked church gives only field 10', () => {
+    const s = mk(['b1'], [], { churchOrgId: '1234567890', churchName: 'Pick' });
+    expect(f(s).slice(9)).toEqual(['1234567890', '']);
+  });
+  it('a typed church gives only field 11: pipes become spaces, trimmed, cut to 160', () => {
+    expect(f(mk(['b1'], [], { churchName: '  A|B  ' })).slice(9)).toEqual(['', 'A B']);
+    expect(f(mk(['b1'], [], { churchName: 'x'.repeat(200) }))[10]).toHaveLength(160);
+  });
+  it('reproduces the handoff examples', () => {
+    const ids = ['Xq3vTaaaaaaaaaaaaaaa', 'b7KpRbbbbbbbbbbbbbbb', 'M2nwzccccccccccccccc'];
+    const mkH = (att: object) => {
+      const all = ids.map((id) => booth(id, id, `C-${id}`, ['h1']));
+      let s = applyHunts(emptyState(), [{ ...hunt, id: 'h8sK2pQ1vX9cRt4LmN0a' }], false);
+      s = startRun(s, { huntId: 'h8sK2pQ1vX9cRt4LmN0a', uid: 'Zk3QpL9vR2tY8wXc1mN4bA7sD0eF', attendee: { name: 'Jordan Sample', email: 'jordan.sample@example.com', churchName: '', churchCity: '', ...att }, booths: all, shareConsent: true, now: NOW });
+      const p = s.hunts['h8sK2pQ1vX9cRt4LmN0a'];
+      ids.forEach((id, i) => { p.visits[id] = at(i).toISOString(); });
+      p.completedAt = '2026-03-15T16:42:07.123Z';
+      p.tier = 'Silver';
+      return completionPayload(s, 'h8sK2pQ1vX9cRt4LmN0a');
+    };
+    const head = 'MBCP2|h8sK2pQ1vX9cRt4LmN0a|Zk3QpL9vR2tY8wXc1mN4bA7sD0eF|Jordan Sample|jordan.sample@example.com|1|Silver|2026-03-15T16:42:07.123Z|Xq3vT,b7KpR,M2nwz|';
+    expect(mkH({ churchOrgId: '1234567890' })).toBe(`${head}1234567890|`);
+    expect(mkH({ churchName: 'Iglesia Bautista Nueva Vida, Sedalia' })).toBe(`${head}|Iglesia Bautista Nueva Vida, Sedalia`);
   });
 });

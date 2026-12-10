@@ -135,7 +135,7 @@ export type ScanResult =
 
 export const PASSPORT_STORAGE_KEY = 'passport.state.v2';
 export const BOOTH_QR_PREFIX = 'MBCB1:';
-export const COMPLETION_QR_PREFIX = 'MBCP1';
+export const COMPLETION_QR_PREFIX = 'MBCP2';
 
 const BACKOFF_BASE_MS = 5_000;
 const BACKOFF_CAP_MS = 15 * 60_000;
@@ -445,14 +445,43 @@ export function applyHunts(s: PassportLocalState, hunts: Hunt[], fromCache: bool
 
 // ---- completion ----------------------------------------------------------------------------
 
-/** Text for the completion QR (ticket 08). Null until the hunt is complete. Uses the tier latched at completion. */
+const MAX_BOOTH_TOKENS = 100;
+const MIN_TOKEN = 5;
+const MAX_CHURCH_NAME = 160;
+
+/** The shortest start of `id`, at least 5 characters, that no other known id starts with; the whole id if none is. */
+function boothToken(id: string, known: string[]): string {
+  for (let n = Math.min(MIN_TOKEN, id.length); n < id.length; n++) {
+    const prefix = id.slice(0, n);
+    if (!known.some((o) => o !== id && o.startsWith(prefix))) return prefix;
+  }
+  return id;
+}
+
+/** Field 9: booth tokens of the visited booths, oldest visit first, each once, the oldest 100. */
+function visitedTokens(s: PassportLocalState, p: HuntProgress): string {
+  const known = new Set<string>(Object.keys(p.visits));
+  for (const h of Object.values(s.hunts)) for (const b of h.booths) known.add(b.id);
+  const all = [...known];
+  return Object.entries(p.visits)
+    .sort(([, a], [, b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([id]) => id)
+    .filter((id) => !/[|,]/.test(id))
+    .slice(0, MAX_BOOTH_TOKENS)
+    .map((id) => boothToken(id, all))
+    .join(',');
+}
+
+/** Text for the completion QR (MBCP2). Null until the hunt is complete. Uses the tier latched at completion. */
 export function completionPayload(s: PassportLocalState, huntId: string): string | null {
   const p = s.hunts[huntId];
   if (!p?.completedAt || !s.attendee || !s.uid) return null;
   const clean = (x: string) => x.replace(/\|/g, ' ').trim();
+  const orgId = s.attendee.churchOrgId || '';
+  const typed = orgId ? '' : clean(s.attendee.churchName ?? '').slice(0, MAX_CHURCH_NAME).trim();
   return [
     COMPLETION_QR_PREFIX, huntId, s.uid, clean(s.attendee.name), clean(s.attendee.email),
-    p.shareConsent ? '1' : '0', p.tier ?? '', p.completedAt,
+    p.shareConsent ? '1' : '0', p.tier ?? '', p.completedAt, visitedTokens(s, p), orgId, typed,
   ].join('|');
 }
 
