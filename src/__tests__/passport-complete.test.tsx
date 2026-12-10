@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { applyHunts, emptyState, scan, startRun, type Booth, type Hunt, type PassportLocalState } from '../domain/passport';
 import { sha256Hex } from '../domain/sha256';
@@ -85,5 +85,34 @@ describe('completion page', () => {
     const p = await setup(emptyState(), { loaded: false });
     expect(p.onRedirect).not.toHaveBeenCalled();
     expect(screen.queryByText('Completion Not Found')).toBeNull();
+  });
+
+  describe('prize collected', () => {
+    const done = () => run(hunt(), ['b1', 'b2']);
+    it('shows "Prize collected" and the tier given when the record exists, asking for this run', async () => {
+      const readRedemption = jest.fn(async (_runId: string) => ({ tier: 'Silver' as string | null }));
+      await setup(done(), { readRedemption });
+      expect(await screen.findByText('Prize collected')).toBeTruthy();
+      expect(screen.getByText('Tier given: Silver')).toBeTruthy();
+      expect(readRedemption).toHaveBeenCalledWith('h1_u1');
+    });
+    it('shows "Prize collected" without a tier line when none was given', async () => {
+      await setup(done(), { readRedemption: async () => ({ tier: null }) });
+      expect(await screen.findByText('Prize collected')).toBeTruthy();
+      expect(screen.queryByText(/Tier given/)).toBeNull();
+    });
+    it.each([['no record', async () => null], ['denied or offline', async () => { throw new Error('permission-denied'); }]])('shows nothing extra: %s', async (_n, readRedemption) => {
+      const spy = jest.fn(readRedemption as () => Promise<null>);
+      await setup(done(), { readRedemption: spy });
+      await waitFor(() => expect(spy).toHaveBeenCalled());
+      await new Promise((r) => setTimeout(r, 0));
+      expect(screen.queryByText('Prize collected')).toBeNull();
+      expect(screen.getByText("You've completed the hunt!")).toBeTruthy();
+    });
+    it('does not read when the run is not finished', async () => {
+      const readRedemption = jest.fn(async () => null);
+      await setup(run(hunt(), ['b1']), { readRedemption });
+      expect(readRedemption).not.toHaveBeenCalled();
+    });
   });
 });

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 
 import { altText } from '../domain/altText';
-import { completionCode, completionPayload, viewOf, type PassportLocalState } from '../domain/passport';
+import { completionCode, completionPayload, runIdFor, viewOf, type PassportLocalState } from '../domain/passport';
 import { sizes, spacing } from '../theme';
 import { Button, Card, Icon, Text } from '../ui';
 import { QrCode } from './QrCode';
@@ -16,10 +16,12 @@ export interface CompletionPageProps {
   onRedirect: () => void;
   onBackToHunt: () => void;
   now?: Date;
+  /** One read of the attendee's own prize record; null when none. Rejects when refused or offline (shown as not collected). */
+  readRedemption?: (runId: string) => Promise<{ tier: string | null } | null>;
 }
 
 /** The prize-desk screen for a finished hunt: who, what they won, the code, and where to take it. */
-export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt, now = new Date() }: CompletionPageProps) {
+export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt, now = new Date(), readRedemption }: CompletionPageProps) {
   const view = viewOf(state, huntId, now);
   const complete = !!view?.isComplete;
   const [imageFailed, setImageFailed] = useState(false);
@@ -27,6 +29,15 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
     if (loaded && !complete) onRedirect();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- redirect once the record is known to lack a finished run
   }, [loaded, complete]);
+  const [collected, setCollected] = useState<{ tier: string | null } | null>(null);
+  const runId = state.uid ? runIdFor(huntId, state.uid) : null;
+  useEffect(() => {
+    if (!complete || !runId || !readRedemption) return;
+    let cancelled = false;
+    readRedemption(runId).then((r) => { if (!cancelled) setCollected(r); }, () => {});
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one read per finished run
+  }, [complete, runId]);
   if (!loaded) return <Text c="textSecondary">Loading…</Text>;
   if (!view || !complete) {
     return (
@@ -61,6 +72,12 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
       ) : (
         <Text align="center">{hunt.prizeDescription}</Text>
       )}
+      {collected ? (
+        <View style={{ gap: spacing.xs, alignItems: 'center' }} accessibilityLiveRegion="polite">
+          <Text v="headline" align="center" c="success">Prize collected</Text>
+          {collected.tier ? <Text align="center">{`Tier given: ${collected.tier}`}</Text> : null}
+        </View>
+      ) : null}
       {payload ? <QrCode payload={payload} /> : null}
       {payload ? <Text c="textSecondary" align="center">{"If the desk can't read the code, turn your screen brightness up."}</Text> : null}
       {code ? <Text v="title" align="center">{`Code: ${code}`}</Text> : null}
