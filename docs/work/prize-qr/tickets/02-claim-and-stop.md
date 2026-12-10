@@ -1,5 +1,5 @@
 # 02: Claim a reached tier; a finished hunt takes no more scans
-Status: ready
+Status: in-progress
 Blocked by: 01
 Spec: ../spec.md (behaviours 5-7)
 

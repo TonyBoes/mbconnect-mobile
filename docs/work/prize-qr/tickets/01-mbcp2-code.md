@@ -28,3 +28,4 @@ Domain unit tests on the builder; component test on the completion page.
 - QR size is `min(400, content width)`, 280 until first layout; the white square fills the content width and modules are whole points.
 - Passport only runs in meeting mode: the screenshot script needs `flags/current.appMode` = `meeting` while it runs (the emulator is on `yearRound`; I set it to meeting for one run and restored it). Script now pads the finish to 13 booths with made-up 20-character ids.
 - Screenshots: screenshots/passport-complete-{light,dark,fs200-light,fs200-dark}.png (gitignored).
+- Verified b2d7198: 77 targeted, full verify green, emulator 14/14, appMode restored to yearRound.
