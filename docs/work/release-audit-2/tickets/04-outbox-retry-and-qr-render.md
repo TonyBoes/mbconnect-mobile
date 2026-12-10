@@ -1,5 +1,5 @@
 # 04: No retry busy loop; the QR draws cheaply
-Status: ready
+Status: in-progress
 Blocked by: 03
 Spec: ../report.md (performance M1, M2, L1)
 

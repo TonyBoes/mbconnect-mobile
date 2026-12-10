@@ -20,3 +20,4 @@ Spec: ../report.md (accessibility M1, L1-L3)
 ## Test seam
 Component tests.
 ## Notes
+- Verified d14a159: 64 targeted, full verify 891 pass, emulator 18/18. Focus via sendAccessibilityEvent; not tried on a device (Q4).
