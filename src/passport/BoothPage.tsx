@@ -42,7 +42,8 @@ export function BoothPage({ huntId, boothId, state, loaded, onScan, onBackToHunt
     );
   }
   const visitedAt = state.hunts[huntId].visits[boothId];
-  const scanningOpen = viewOf(state, huntId, now)?.scanningOpen;
+  const view = viewOf(state, huntId, now);
+  const scanningOpen = view?.scanningOpen;
   return (
     <>
       <BoothImage uri={booth.image} label={booth.name} alt={altText(booth.imageAlt)} height={sizes.thumb * 3} />
@@ -60,7 +61,7 @@ export function BoothPage({ huntId, boothId, state, loaded, onScan, onBackToHunt
       ) : (
         <View style={{ gap: spacing.m }}>
           <Text>Not visited yet</Text>
-          {scanningOpen ? <Button label="Scan this booth" filled onPress={onScan} /> : <Text v="footnote" c="textSecondary">{"Scanning isn't open right now."}</Text>}
+          {view?.isComplete ? null : scanningOpen ? <Button label="Scan this booth" filled onPress={onScan} /> : <Text v="footnote" c="textSecondary">{"Scanning isn't open right now."}</Text>}
         </View>
       )}
     </>

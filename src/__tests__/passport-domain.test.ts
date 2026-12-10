@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   HuntUnavailableError, applyBooths, applyHunts, backoffMs, completionCode, completionPayload, dueItems, emptyState,
   enqueue, featureAvailable, huntWindowState, isPermanentError, listedHuntIds, normalizeManualCode, recordFailure,
-  removeSent, runIdFor, scan, scanIdFor, setShareConsent, startRun, updateAttendee, viewOf, type Booth, type Hunt,
+  claimTier, removeSent, runIdFor, scan, scanIdFor, setShareConsent, startRun, updateAttendee, viewOf, type Booth, type Hunt,
   type OutboxItem, type PassportLocalState, type PassportRun,
 } from '../domain/passport';
 import { sha256Hex } from '../domain/sha256';
@@ -208,8 +208,8 @@ describe('scan', () => {
     expect(out.result).toMatchObject({ status: 'visited', completed: true });
     expect(s.hunts['h1']).toMatchObject({ completedAt: at(2).toISOString(), tier: 'Gold' });
     expect(viewOf(s, 'h1')!.isComplete).toBe(true);
-    expect(s.outbox.map((i) => i.docId)).toEqual(['h1_uid1', 'h1_uid1_b1', 'h1_uid1_b2']);
-    expect(s.outbox[0].data).toMatchObject({ completedAt: at(2).toISOString(), tier: 'Gold', visitedCount: 2, totalBooths: 2 });
+    expect(s.outbox.map((i) => i.docId)).toEqual(['h1_uid1_b1', 'h1_uid1_b2', 'h1_uid1']);
+    expect(s.outbox[2].data).toMatchObject({ completedAt: at(2).toISOString(), tier: 'Gold', visitedCount: 2, totalBooths: 2 });
   });
   it('a booth shared with another hunt credits only the hunt it was scanned from', () => {
     const shared = booth('bs', 'Shared', 'CODE-S', ['h1', 'h2']);
@@ -347,14 +347,15 @@ describe('completion payload and code', () => {
     expect(completionCode(started(), 'h1')).toBeNull();
     expect(completionPayload(done(), 'h2')).toBeNull();
   });
-  it('payload is eight pipe-separated parts in order', () => {
-    expect(completionPayload(done(), 'h1')).toBe(`MBCP1|h1|uid1|Ann|ann@example.com|1|Gold|${at(2).toISOString()}`);
+  it('payload is eleven pipe-separated parts; fields 1-8 as before, then booths and church', () => {
+    // visit order: b1 (CODE-A) at +1, b2 (CODE-B) at +2; no church fields filled for this attendee type? church is typed here
+    expect(completionPayload(done(), 'h1')).toBe(`MBCP2|h1|uid1|Ann|ann@example.com|1|Gold|${at(2).toISOString()}|b1,b2||First Church`);
   });
   it('payload strips pipes from name and email, and writes "" for no tier and 0 for no consent', () => {
     const s0 = started('h1', false, [{ ...hunt, prizeTiers: [] }, hunt2]);
     let s = updateAttendee(s0, { ...attendee, name: 'A|nn', email: 'a|@b.c' });
     s = scan(scan(s, 'h1', 'MBCB1:CODE-A', at(1)).state, 'h1', 'MBCB1:CODE-B', at(2)).state;
-    expect(completionPayload(s, 'h1')).toBe(`MBCP1|h1|uid1|A nn|a @b.c|0||${at(2).toISOString()}`);
+    expect(completionPayload(s, 'h1')).toBe(`MBCP2|h1|uid1|A nn|a @b.c|0||${at(2).toISOString()}|b1,b2||First Church`);
   });
   it('code is the first 6 hex of SHA-256 of huntId_uid, uppercased', () => {
     expect(completionCode(done(), 'h1')).toBe('3444B5');
@@ -373,6 +374,11 @@ describe('outbox policy', () => {
     const out = enqueue([run('x'), run('a', { attempts: 4, lastAttemptAt: 1000 })], next);
     expect(out.map((i) => i.docId)).toEqual(['x', 'a']);
     expect(out[1]).toMatchObject({ data: { id: 'new' }, attempts: 4, lastAttemptAt: 1000 });
+  });
+  it('dueItems: nothing behind an item that is waiting out its backoff', () => {
+    const items = [run('waiting', { attempts: 1, lastAttemptAt: 10_000 }), run('fresh')];
+    expect(dueItems(items, 12_000)).toEqual([]);
+    expect(dueItems(items, 15_000).map((i) => i.docId)).toEqual(['waiting', 'fresh']);
   });
   it('dueItems: never tried is due; inside the backoff window is not; after it is', () => {
     const items = [run('fresh'), run('waiting', { attempts: 1, lastAttemptAt: 10_000 })];
@@ -399,5 +405,150 @@ describe('outbox policy', () => {
     for (const e of [{ code: 'unavailable' }, { code: 'timeout' }, new Error('x'), null, undefined, 'x']) {
       expect(isPermanentError(e)).toBe(false);
     }
+  });
+});
+
+describe('completion payload MBCP2 booths and church', () => {
+  const H = { ...hunt, prizeTiers: undefined };
+  const mk = (ids: string[], extra: string[] = [], att: Partial<typeof attendee & { churchOrgId: string | null }> = {}, visitIds = ids) => {
+    const all = [...ids, ...extra].map((id) => booth(id, id, `C-${id}`, ['h1']));
+    let s = applyHunts(emptyState(), [H], false);
+    s = startRun(s, { huntId: 'h1', uid: 'uid1', attendee: { ...attendee, ...att }, booths: all, shareConsent: true, now: NOW });
+    visitIds.forEach((id, i) => { s = scan(s, 'h1', `MBCB1:C-${id}`, at(i + 1)).state; });
+    return s;
+  };
+  const f = (s: PassportLocalState) => completionPayload(s, 'h1')!.split('|');
+  const toks = (s: PassportLocalState) => f(s)[8];
+
+  it('has 11 fields, fields 9 empty with no visits, 10 and 11 empty with no church', () => {
+    const s = mk(['Xq3vTaaaa'], [], { churchName: '', churchCity: '' }, []);
+    s.hunts['h1'].completedAt = at(5).toISOString();
+    expect(completionPayload(s, 'h1')!.endsWith(`|${at(5).toISOString()}|||`)).toBe(true);
+    expect(f(s)).toHaveLength(11);
+  });
+  it('uses 5-character tokens when unique, in visit order, each once', () => {
+    const s = mk(['zzzzzAAAAA', 'aaaaaBBBBB', 'mmmmmCCCCC'], [], {}, ['zzzzzAAAAA', 'aaaaaBBBBB', 'mmmmmCCCCC']);
+    s.hunts['h1'].visits['aaaaaBBBBB'] = at(10).toISOString();
+    expect(toks(s)).toBe('zzzzz,mmmmm,aaaaa');
+  });
+  it('grows a token on a shared start, one character at a time', () => {
+    const s = mk(['abcdeX1111', 'abcdeY2222', 'abcdeY3333'], []);
+    expect(toks(s)).toBe('abcdeX,abcdeY2,abcdeY3');
+  });
+  it('uses the whole id for booth1 beside booth10, and whole ids shorter than 5', () => {
+    expect(toks(mk(['booth1', 'booth10']))).toBe('booth1,booth10');
+    expect(toks(mk(['ab', 'abc12345']))).toBe('ab,abc12');
+  });
+  it('is unique against booths the app holds but the attendee did not visit', () => {
+    const s = mk(['abcdeX1111'], ['abcdeY2222']);
+    s.hunts['h1'].visits = { abcdeX1111: at(1).toISOString() };
+    s.hunts['h1'].completedAt = at(2).toISOString();
+    expect(toks(s)).toBe('abcdeX');
+  });
+  it('is unique against booths of other hunts the app holds', () => {
+    const s = mk(['abcdeX1111'], []);
+    s.hunts['h2'] = { ...s.hunts['h1'], booths: [booth('abcdeY2222', 'o', 'o', ['h2'])], visits: {} };
+    expect(toks(s)).toBe('abcdeX');
+  });
+  it('leaves out ids with a pipe or comma', () => {
+    expect(toks(mk(['ab|cdefgh', 'ab,cdefgh', 'okok1234']))).toBe('okok1');
+  });
+  it('keeps the oldest 100 tokens', () => {
+    const ids = Array.from({ length: 105 }, (_, i) => `b${String(i).padStart(3, '0')}xxxxxxxx`);
+    const t = toks(mk(ids)).split(',');
+    expect(t).toHaveLength(100);
+    expect(t[0]).toBe('b000x');
+    expect(t[99]).toBe('b099x');
+  });
+  it('a picked church gives only field 10', () => {
+    const s = mk(['b1'], [], { churchOrgId: '1234567890', churchName: 'Pick' });
+    expect(f(s).slice(9)).toEqual(['1234567890', '']);
+  });
+  it('a church id that is not 1 to 20 digits is not sent; the typed name is', () => {
+    expect(f(mk(['b1'], [], { churchOrgId: 'abc', churchName: 'Typed' })).slice(9)).toEqual(['', 'Typed']);
+    expect(f(mk(['b1'], [], { churchOrgId: '1'.repeat(21), churchName: 'Typed' })).slice(9)).toEqual(['', 'Typed']);
+    expect(f(mk(['b1'], [], { churchOrgId: '1'.repeat(20), churchName: 'Typed' })).slice(9)).toEqual(['1'.repeat(20), '']);
+  });
+  it('a booth id whose token would be over 100 characters is left out', () => {
+    // Two ids sharing 100 characters need a 101-character token each to tell them apart.
+    const x = `${'a'.repeat(100)}x`;
+    const y = `${'a'.repeat(100)}y`;
+    expect(toks(mk(['b1', x, y]))).toBe('b1');
+  });
+  it('a typed church gives only field 11: pipes become spaces, trimmed, cut to 160', () => {
+    expect(f(mk(['b1'], [], { churchName: '  A|B  ' })).slice(9)).toEqual(['', 'A B']);
+    expect(f(mk(['b1'], [], { churchName: 'x'.repeat(200) }))[10]).toHaveLength(160);
+  });
+  it('reproduces the handoff examples', () => {
+    const ids = ['Xq3vTaaaaaaaaaaaaaaa', 'b7KpRbbbbbbbbbbbbbbb', 'M2nwzccccccccccccccc'];
+    const mkH = (att: object) => {
+      const all = ids.map((id) => booth(id, id, `C-${id}`, ['h1']));
+      let s = applyHunts(emptyState(), [{ ...hunt, id: 'h8sK2pQ1vX9cRt4LmN0a' }], false);
+      s = startRun(s, { huntId: 'h8sK2pQ1vX9cRt4LmN0a', uid: 'Zk3QpL9vR2tY8wXc1mN4bA7sD0eF', attendee: { name: 'Jordan Sample', email: 'jordan.sample@example.com', churchName: '', churchCity: '', ...att }, booths: all, shareConsent: true, now: NOW });
+      const p = s.hunts['h8sK2pQ1vX9cRt4LmN0a'];
+      ids.forEach((id, i) => { p.visits[id] = at(i).toISOString(); });
+      p.completedAt = '2026-03-15T16:42:07.123Z';
+      p.tier = 'Silver';
+      return completionPayload(s, 'h8sK2pQ1vX9cRt4LmN0a');
+    };
+    const head = 'MBCP2|h8sK2pQ1vX9cRt4LmN0a|Zk3QpL9vR2tY8wXc1mN4bA7sD0eF|Jordan Sample|jordan.sample@example.com|1|Silver|2026-03-15T16:42:07.123Z|Xq3vT,b7KpR,M2nwz|';
+    expect(mkH({ churchOrgId: '1234567890' })).toBe(`${head}1234567890|`);
+    expect(mkH({ churchName: 'Iglesia Bautista Nueva Vida, Sedalia' })).toBe(`${head}|Iglesia Bautista Nueva Vida, Sedalia`);
+  });
+});
+
+describe('claiming a reached tier', () => {
+  const oneVisit = () => scan(started(), 'h1', 'MBCB1:CODE-A', at(1)).state;
+  it('ends the hunt with the highest tier reached and queues the run', () => {
+    const s = claimTier(oneVisit(), 'h1', at(2));
+    expect(s.hunts.h1.completedAt).toBe(at(2).toISOString());
+    expect(s.hunts.h1.tier).toBe('Bronze');
+    expect(s.outbox.find((i) => i.docId === 'h1_uid1')?.data).toMatchObject({ completedAt: at(2).toISOString(), tier: 'Bronze', visitedCount: 1 });
+    expect(viewOf(s, 'h1')!.isComplete).toBe(true);
+  });
+  it('is refused when no tier is reached', () => {
+    const s = started();
+    expect(claimTier(s, 'h1', at(2))).toBe(s);
+  });
+  it('is refused when the hunt has no tiers', () => {
+    const s = scan(started('h2'), 'h2', 'MBCB1:CODE-C', at(1)).state;
+    const before = viewOf(s, 'h2')!;
+    expect(before.canClaim).toBe(false);
+    expect(claimTier(s, 'h2', at(2))).toBe(s);
+  });
+  it('is refused when already finished', () => {
+    const once = claimTier(oneVisit(), 'h1', at(2));
+    expect(claimTier(once, 'h1', at(3))).toBe(once);
+    expect(viewOf(once, 'h1')!.canClaim).toBe(false);
+  });
+  it('canClaim is true with a tier reached and the hunt open', () => {
+    expect(viewOf(oneVisit(), 'h1')!.canClaim).toBe(true);
+    expect(viewOf(started(), 'h1')!.canClaim).toBe(false);
+  });
+});
+
+describe('a finished run takes no more scans', () => {
+  it('returns finished, records no visit, queues nothing', () => {
+    const done = claimTier(scan(started(), 'h1', 'MBCB1:CODE-A', at(1)).state, 'h1', at(2));
+    const r = scan(done, 'h1', 'MBCB1:CODE-B', at(3));
+    expect(r.result).toEqual({ status: 'finished' });
+    expect(r.state).toBe(done);
+    expect(r.state.hunts.h1.visits.b2).toBeUndefined();
+    expect(r.state.outbox.some((i) => i.docId === 'h1_uid1_b2')).toBe(false);
+  });
+});
+
+describe('outbox order', () => {
+  it('a run update queued while scans wait is sent after them', () => {
+    let s = started();
+    s = scan(s, 'h1', 'MBCB1:CODE-A', at(1)).state;
+    s = claimTier(s, 'h1', at(2));
+    expect(s.outbox.map((i) => i.docId)).toEqual(['h1_uid1_b1', 'h1_uid1']);
+  });
+  it('enqueue moves a replaced item to the end, keeping attempts', () => {
+    const it = (docId: string, attempts = 0): OutboxItem => ({ collection: 'runs', docId, data: { id: docId } as unknown as PassportRun, attempts, lastAttemptAt: attempts ? 7 : null });
+    const out = enqueue([it('a', 3), it('b')], it('a'));
+    expect(out.map((i) => i.docId)).toEqual(['b', 'a']);
+    expect(out[1]).toMatchObject({ attempts: 3, lastAttemptAt: 7 });
   });
 });

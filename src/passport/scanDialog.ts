@@ -47,6 +47,8 @@ export function scanDialog(result: ScanResult): ScanDialogContent {
     }
     case 'window-closed':
       return { title: 'Scanning is closed', message: "Scanning isn't open for this hunt right now. Check the hunt's dates.", actions: [back] };
+    case 'finished':
+      return { title: 'This hunt is finished', message: "Your hunt has ended, so booths you scan now won't count.", actions: [{ label: 'Show my completion code', do: 'complete' }, back] };
     case 'hunt-not-started':
       return { title: 'Hunt not started', message: "You haven't started this hunt yet. Start it from the Booth Passport list, then scan.", actions: [{ label: 'Back to hunt', do: 'back-to-hunts' }] };
     case 'unrecognised':

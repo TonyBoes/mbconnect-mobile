@@ -73,7 +73,8 @@ export const hairline = 1;
 export const sizes = {
   icon: { s: 16, m: 20, l: 24, xl: 32 },
   thumb: 72,
-  qr: 280, // the completion QR's white square, quiet zone included
+  qr: 280, // the completion QR's smallest white square, quiet zone included
+  qrMax: 400, // and its largest
   logo: 64,
   badge: 20,
   progress: 8,

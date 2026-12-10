@@ -19,6 +19,7 @@ export interface HuntPageProps {
   onOpenBooth: HuntRunProps['onOpenBooth'];
   onScan: HuntRunProps['onScan'];
   onShowCode: HuntRunProps['onShowCode'];
+  onClaim: HuntRunProps['onClaim'];
   saveAttendee: HuntRunProps['saveAttendee'];
   now?: Date;
 }
@@ -29,11 +30,11 @@ export function huntTitle(state: PassportLocalState, huntId: string): string {
 }
 
 /** One hunt: the details and sign-up form until a run exists, then that run. */
-export function HuntPage({ huntId, state, loaded, startHunt, churches, onBackToHunts, onOpenBooth, onScan, onShowCode, saveAttendee, now = new Date() }: HuntPageProps) {
+export function HuntPage({ huntId, state, loaded, startHunt, churches, onBackToHunts, onOpenBooth, onScan, onShowCode, onClaim, saveAttendee, now = new Date() }: HuntPageProps) {
   if (!loaded) return <Text c="textSecondary">Loading…</Text>;
   const view = viewOf(state, huntId, now);
   if (view) {
-    return <HuntRun view={view} state={state} churches={churches} now={now} onOpenBooth={onOpenBooth} onScan={onScan} onShowCode={onShowCode} saveAttendee={saveAttendee} />;
+    return <HuntRun view={view} state={state} churches={churches} now={now} onOpenBooth={onOpenBooth} onScan={onScan} onShowCode={onShowCode} onClaim={onClaim} saveAttendee={saveAttendee} />;
   }
   const hunt = state.availableHunts.find((h) => h.id === huntId);
   if (!hunt) {

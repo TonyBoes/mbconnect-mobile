@@ -1,5 +1,5 @@
 import makeQr from 'qrcode-generator';
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 
 import { qrColors, sizes } from '../theme';
@@ -24,26 +24,36 @@ export function qrMatrix(text: string): boolean[][] {
   return matrix;
 }
 
+/** The drawn square: as wide as the content allows, at most 400 points, 280 until the width is known. */
+export function qrSize(contentWidth: number | null): number {
+  if (!contentWidth) return sizes.qr;
+  return Math.min(sizes.qrMax, Math.floor(contentWidth));
+}
+
 /**
  * A QR code drawn with Views: black squares on a white backing that stays white in dark mode (scanners need the
  * contrast). Each module is a whole number of points, so the edges stay crisp.
  */
 export function QrCode({ payload, label = 'Completion code' }: { payload: string; label?: string }) {
   const matrix = qrMatrix(payload);
-  const cell = Math.floor(sizes.qr / (matrix.length + 2 * QUIET_ZONE));
+  const [width, setWidth] = useState<number | null>(null);
+  const size = qrSize(width);
+  const cell = Math.floor(size / (matrix.length + 2 * QUIET_ZONE));
   return (
-    <View
-      accessible accessibilityRole="image" accessibilityLabel={label}
-      style={{ width: sizes.qr, height: sizes.qr, backgroundColor: qrColors.light, alignItems: 'center', justifyContent: 'center' }}
-    >
-      <View>
-        {matrix.map((row, r) => (
-          <View key={r} testID="qr-row" style={{ flexDirection: 'row' }}>
-            {row.map((dark, c) => (
-              <View key={c} testID={dark ? 'qr-dark' : 'qr-light'} style={{ width: cell, height: cell, backgroundColor: dark ? qrColors.dark : qrColors.light }} />
-            ))}
-          </View>
-        ))}
+    <View testID="qr-box" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ alignSelf: 'stretch', alignItems: 'center' }}>
+      <View
+        accessible accessibilityRole="image" accessibilityLabel={label}
+        style={{ width: size, height: size, backgroundColor: qrColors.light, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <View>
+          {matrix.map((row, r) => (
+            <View key={r} testID="qr-row" style={{ flexDirection: 'row' }}>
+              {row.map((dark, c) => (
+                <View key={c} testID={dark ? 'qr-dark' : 'qr-light'} style={{ width: cell, height: cell, backgroundColor: dark ? qrColors.dark : qrColors.light }} />
+              ))}
+            </View>
+          ))}
+        </View>
       </View>
     </View>
   );

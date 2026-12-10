@@ -6,7 +6,7 @@ import type { Attendee, HuntView, PassportLocalState } from '../domain/passport'
 import { PRIVACY_POLICY_URL } from '../domain/passportSignUp';
 import { openSafeUrl } from '../html/openUrl';
 import { hairline, minTouch, spacing, useTheme } from '../theme';
-import { Banner, Button, Card, Icon, Text } from '../ui';
+import { Banner, Button, Card, Dialog, Icon, Text } from '../ui';
 import { BoothGrid } from './BoothGrid';
 import { HuntDetails } from './HuntDetails';
 import { YourInformation } from './YourInformation';
@@ -41,11 +41,14 @@ export interface HuntRunProps {
   onOpenBooth: (boothId: string) => void;
   onScan: () => void;
   onShowCode: () => void;
+  /** The attendee confirmed ending the hunt to claim the tier reached. */
+  onClaim: () => void;
   saveAttendee: (attendee: Attendee) => Promise<void>;
 }
 
 /** A hunt the attendee has started: progress, the booth grids, Scan, their details and the disclaimer. */
-export function HuntRun({ view, state, churches, now, onOpenBooth, onScan, onShowCode, saveAttendee }: HuntRunProps) {
+export function HuntRun({ view, state, churches, now, onOpenBooth, onScan, onShowCode, onClaim, saveAttendee }: HuntRunProps) {
+  const [confirming, setConfirming] = useState(false);
   const visited = view.booths.filter((b) => view.progress.visits[b.id]);
   const toVisit = view.booths.filter((b) => !view.progress.visits[b.id]);
   const shares = view.hunt.sharingMode === 'booths';
@@ -54,7 +57,7 @@ export function HuntRun({ view, state, churches, now, onOpenBooth, onScan, onSho
       <About view={view} now={now} />
       {view.isComplete ? (
         <Card style={{ gap: spacing.m }}>
-          <Banner tone="success" icon="checkmark-circle" text="You've visited every booth!" />
+          <Banner tone="success" icon="checkmark-circle" text={view.visitedCount >= view.totalBooths ? "You've visited every booth!" : 'Your hunt is finished.'} />
           <Button label="Show my completion code" filled onPress={onShowCode} />
         </Card>
       ) : null}
@@ -63,6 +66,23 @@ export function HuntRun({ view, state, churches, now, onOpenBooth, onScan, onSho
           <Text v="title" accessibilityRole="header">{`You've reached ${view.currentTier.name}!`}</Text>
           {view.nextTier ? <Text>{`${boothsTo(view.nextTier.threshold - view.visitedCount)} to reach ${view.nextTier.name}.`}</Text> : null}
         </Card>
+      ) : null}
+      {view.canClaim && view.currentTier ? (
+        <>
+          <Button label={`Claim my ${view.currentTier.name} prize`} onPress={() => setConfirming(true)} />
+          <Dialog
+            visible={confirming}
+            title={`Claim the ${view.currentTier.name} prize?`}
+            message={[
+              "Your hunt ends here. Booths you visit later won't count.",
+              view.nextTier ? `${boothsTo(view.nextTier.threshold - view.visitedCount)} would reach ${view.nextTier.name}.` : '',
+            ].filter(Boolean).join(' ')}
+            actions={[
+              { label: 'Claim prize', filled: true, onPress: () => { setConfirming(false); onClaim(); } },
+              { label: 'Keep going', onPress: () => setConfirming(false) },
+            ]}
+          />
+        </>
       ) : null}
       {!view.isComplete && view.scanningOpen ? <Button label="Scan" filled onPress={onScan} /> : null}
       {toVisit.length > 0 ? (

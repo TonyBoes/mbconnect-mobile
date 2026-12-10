@@ -11,12 +11,15 @@ Updated: 2026-12-10. True when written; check branches and tickets before acting
 
 - Merged to main (`915014f`, Q28; reply sent to the dashboard 2026-12-10): the dashboard's first rules set checked (`scripts/rules-tests/run.sh`: 184/196 on their file, 12 intended admin-shape failures; app emulator suites 14/14), picture alt text read from the dashboard (ticket 02), reply drafted in `docs/work/dashboard-rules/reply-2026-12-10.md`. The repo's `firestore.rules` stays the old copy until the owner says the new set is live.
 
+- Branch `feat/prize-qr` (ready to merge, Q29): the dashboard's second message. Completion code MBCP2 (booth tokens + church), claim a reached tier (confirm dialog), no scans after finish, strict outbox order, "Prize collected" from `redemptions/{runId}`. Tickets 01-04 done and verified; review fixed. Reply in `docs/work/prize-qr/reply-2026-12-10.md`. Their final second rules set (`docs/work/dashboard-rules/handoff-2026-12-10-second/`, phone md5 `7daf86d8…`) checked: 184/196 (12 intended admin failures), app emulator suites 18/18; reply `docs/work/dashboard-rules/reply-2026-12-10-second.md`.
+
 ## Next action
 
-- Nothing unblocked. Waiting on the owner's on-device checks (Q4, on hold) and his feedback. A second dashboard message (booth list in the prize QR, `redemptions`) is expected: run `scripts/rules-tests/run.sh <file>` on it.
+- Nothing unblocked. Waiting on Q29 (send both replies, merge), the owner's on-device checks (Q4, on hold) and his feedback. A second dashboard message (booth list in the prize QR, `redemptions`) is expected: run `scripts/rules-tests/run.sh <file>` on it.
 
 ## Waiting on the owner
 
+- Blocking, Q29: send the prize QR reply and the second-rules-set reply to the dashboard, check the claim wording, merge `feat/prize-qr`.
 
 Mirrored on the open questions page: https://claude.ai/artifact/2mCipZrVQR5fQV4SdnQv62 (update both).
 

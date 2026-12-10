@@ -23,6 +23,8 @@ const booths = await docs('booths');
 const when = (m) => new Date(Date.now() - m * 60000).toISOString();
 const run = (hunt, visitCount, complete) => {
   const mine = booths.filter((b) => b.huntIds?.includes(hunt.id)).sort((a, b) => a.name.localeCompare(b.name));
+  // A 13-booth finish (the prize QR's typical size): pad with made-up booths carrying 20-character auto-style ids.
+  for (let i = mine.length; i < 13; i++) mine.push({ id: `Zq${String(i).padStart(2, '0')}xK9mTr4LvNc2WbEa`, name: `Extra booth ${i}`, huntIds: [hunt.id] });
   const visits = Object.fromEntries(mine.slice(0, complete ? mine.length : visitCount).map((b, i) => [b.id, when(60 - i)]));
   return { hunt, booths: mine, startedAt: when(120), visits, completedAt: complete ? when(1) : null, tier: null, shareConsent: hunt.sharingMode === 'booths' };
 };
@@ -38,7 +40,7 @@ for (const [tag, fs, scheme] of [['light', '', 'light'], ['dark', '', 'dark'], [
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${base}/passport/hunt/${internal.id}/complete${fs}`, { waitUntil: 'load', timeout: 120000 });
-  await page.getByText("You've completed the hunt!").waitFor({ timeout: 30000 });
+  await page.getByText("You've completed the hunt!").waitFor({ timeout: 30000 }).catch(async (e) => { console.error(page.url(), errors, (await page.innerText('body')).slice(0, 400)); throw e; });
   await page.getByLabel("Completion code").waitFor({ timeout: 30000 });
   await page.waitForTimeout(500);
   await page.screenshot({ path: `screenshots/passport-complete-${tag}.png`, fullPage: true });

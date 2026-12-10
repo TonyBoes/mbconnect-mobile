@@ -121,6 +121,8 @@ export interface HuntView {
   tiers: PrizeTier[];
   currentTier: PrizeTier | null;
   nextTier: PrizeTier | null;
+  /** A tier is reached and the hunt is not finished: the attendee may end it and claim that tier. */
+  canClaim: boolean;
   shareConsent: boolean;
 }
 
@@ -131,11 +133,13 @@ export type ScanResult =
   | { status: 'other-hunt'; booth: Booth; otherHunts: { id: string; name: string }[] }
   | { status: 'unrecognised' }
   | { status: 'hunt-not-started' }
-  | { status: 'window-closed' };
+  | { status: 'window-closed' }
+  /** The run is finished (claimed or every booth): scans no longer count. */
+  | { status: 'finished' };
 
 export const PASSPORT_STORAGE_KEY = 'passport.state.v2';
 export const BOOTH_QR_PREFIX = 'MBCB1:';
-export const COMPLETION_QR_PREFIX = 'MBCP1';
+export const COMPLETION_QR_PREFIX = 'MBCP2';
 
 const BACKOFF_BASE_MS = 5_000;
 const BACKOFF_CAP_MS = 15 * 60_000;
@@ -211,15 +215,18 @@ export function viewOf(s: PassportLocalState, huntId: string, now = new Date()):
   const booths = countingBooths(progress.booths, huntId).sort((a, b) => a.name.localeCompare(b.name));
   const visitedCount = booths.filter((b) => !!progress.visits[b.id]).length;
   const tiers = sortedTiers(hunt);
+  const isComplete = !!progress.completedAt || (booths.length > 0 && visitedCount >= booths.length);
+  const currentTier = tiers.filter((t) => t.threshold <= visitedCount).pop() ?? null;
   return {
     hunt, progress, booths, totalBooths: booths.length, visitedCount,
     // Latched by `completedAt`: stays complete if booths are later added, removed or deactivated.
-    isComplete: !!progress.completedAt || (booths.length > 0 && visitedCount >= booths.length),
+    isComplete,
     hasScanned: visitedCount > 0,
     scanningOpen: huntWindowState(hunt, now) === 'open',
     tiers,
-    currentTier: tiers.filter((t) => t.threshold <= visitedCount).pop() ?? null,
+    currentTier,
     nextTier: tiers.find((t) => t.threshold > visitedCount) ?? null,
+    canClaim: !isComplete && currentTier !== null,
     shareConsent: progress.shareConsent,
   };
 }
@@ -242,18 +249,17 @@ export function backoffMs(attempts: number): number {
   return Math.min(BACKOFF_BASE_MS * Math.pow(2, Math.max(0, attempts - 1)), BACKOFF_CAP_MS);
 }
 
-/** Replace an item with the same docId, keeping its attempt count, or append. */
+/** Add an item at the end. One with the same docId is replaced and moves to the end too (keeping its attempt count), so a run update never overtakes earlier scans. */
 export function enqueue(outbox: OutboxItem[], item: OutboxItem): OutboxItem[] {
-  const idx = outbox.findIndex((i) => i.docId === item.docId);
-  if (idx === -1) return [...outbox, item];
-  const next = [...outbox];
-  next[idx] = { ...item, attempts: outbox[idx].attempts, lastAttemptAt: outbox[idx].lastAttemptAt };
-  return next;
+  const old = outbox.find((i) => i.docId === item.docId);
+  const rest = outbox.filter((i) => i !== old);
+  return [...rest, old ? { ...item, attempts: old.attempts, lastAttemptAt: old.lastAttemptAt } : item];
 }
 
-/** Items to try now: never tried, or past their backoff window. */
+/** Items to try now, in order: never tried, or past their backoff window. Stops at the first item still waiting, so nothing is sent ahead of it. */
 export function dueItems(outbox: OutboxItem[], nowMs: number): OutboxItem[] {
-  return outbox.filter((i) => i.lastAttemptAt === null || nowMs - i.lastAttemptAt >= backoffMs(i.attempts));
+  const waiting = outbox.findIndex((i) => i.lastAttemptAt !== null && nowMs - i.lastAttemptAt < backoffMs(i.attempts));
+  return waiting < 0 ? outbox : outbox.slice(0, waiting);
 }
 
 export function recordFailure(outbox: OutboxItem[], docId: string, nowMs: number): OutboxItem[] {
@@ -362,6 +368,17 @@ function latchCompletion(
   };
 }
 
+/** The attendee ends the hunt and claims the highest tier reached. Refused (state unchanged) unless `canClaim`. */
+export function claimTier(s: PassportLocalState, huntId: string, now: Date): PassportLocalState {
+  const v = viewOf(s, huntId, now);
+  if (!v || !v.canClaim || !s.uid || !s.attendee) return s;
+  const latched: HuntProgress = { ...v.progress, completedAt: now.toISOString(), tier: v.currentTier!.name };
+  return {
+    ...s, hunts: { ...s.hunts, [huntId]: latched },
+    outbox: queueRun(s.outbox, runFor(huntId, s.uid, s.attendee, latched)),
+  };
+}
+
 /** Typed codes: prefix optional, any case, dashes and spaces optional; 16 characters regroup as XXXX-XXXX-XXXX-XXXX. */
 export function normalizeManualCode(raw: string): string {
   let code = raw.trim().toUpperCase();
@@ -380,6 +397,7 @@ export function scan(
   const same = (result: ScanResult) => ({ result, state: s });
   const v = viewOf(s, huntId, now);
   if (!v || !s.uid) return same({ status: 'hunt-not-started' });
+  if (v.isComplete) return same({ status: 'finished' });
   if (!v.scanningOpen) return same({ status: 'window-closed' });
 
   const trimmed = (text ?? '').trim();
@@ -445,14 +463,45 @@ export function applyHunts(s: PassportLocalState, hunts: Hunt[], fromCache: bool
 
 // ---- completion ----------------------------------------------------------------------------
 
-/** Text for the completion QR (ticket 08). Null until the hunt is complete. Uses the tier latched at completion. */
+const MAX_BOOTH_TOKENS = 100;
+const MIN_TOKEN = 5;
+const MAX_TOKEN_LENGTH = 100;
+const MAX_CHURCH_NAME = 160;
+
+/** The shortest start of `id`, at least 5 characters, that no other known id starts with; the whole id if none is. */
+function boothToken(id: string, known: string[]): string {
+  for (let n = Math.min(MIN_TOKEN, id.length); n < id.length; n++) {
+    const prefix = id.slice(0, n);
+    if (!known.some((o) => o !== id && o.startsWith(prefix))) return prefix;
+  }
+  return id;
+}
+
+/** Field 9: booth tokens of the visited booths, oldest visit first, each once, the oldest 100. */
+function visitedTokens(s: PassportLocalState, p: HuntProgress): string {
+  const known = new Set<string>(Object.keys(p.visits));
+  for (const h of Object.values(s.hunts)) for (const b of h.booths) known.add(b.id);
+  const all = [...known];
+  return Object.entries(p.visits)
+    .sort(([, a], [, b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([id]) => id)
+    .filter((id) => !/[|,]/.test(id))
+    .map((id) => boothToken(id, all))
+    .filter((t) => t.length <= MAX_TOKEN_LENGTH)
+    .slice(0, MAX_BOOTH_TOKENS)
+    .join(',');
+}
+
+/** Text for the completion QR (MBCP2). Null until the hunt is complete. Uses the tier latched at completion. */
 export function completionPayload(s: PassportLocalState, huntId: string): string | null {
   const p = s.hunts[huntId];
   if (!p?.completedAt || !s.attendee || !s.uid) return null;
   const clean = (x: string) => x.replace(/\|/g, ' ').trim();
+  const orgId = /^\d{1,20}$/.test(s.attendee.churchOrgId ?? '') ? s.attendee.churchOrgId! : '';
+  const typed = orgId ? '' : clean(s.attendee.churchName ?? '').slice(0, MAX_CHURCH_NAME).trim();
   return [
     COMPLETION_QR_PREFIX, huntId, s.uid, clean(s.attendee.name), clean(s.attendee.email),
-    p.shareConsent ? '1' : '0', p.tier ?? '', p.completedAt,
+    p.shareConsent ? '1' : '0', p.tier ?? '', p.completedAt, visitedTokens(s, p), orgId, typed,
   ].join('|');
 }
 

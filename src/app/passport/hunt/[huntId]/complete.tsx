@@ -1,6 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect } from 'react';
 
+import { getDb } from '../../../../data/firebase';
+import { readRedemption } from '../../../../data/redemption';
 import { usePassport } from '../../../../data/PassportProvider';
 import { CompletionPage } from '../../../../passport/CompletionPage';
 import { Screen } from '../../../../ui';
@@ -15,7 +17,7 @@ export default function PassportCompleteScreen() {
   }, [loaded, flush]);
   return (
     <Screen title="Hunt Complete" onBack={() => (router.canGoBack() ? router.back() : toHunt())}>
-      <CompletionPage huntId={huntId} state={state} loaded={loaded} onRedirect={toHunt} onBackToHunt={toHunt} />
+      <CompletionPage huntId={huntId} state={state} loaded={loaded} onRedirect={toHunt} onBackToHunt={toHunt} readRedemption={(runId) => readRedemption(getDb(), runId)} />
     </Screen>
   );
 }

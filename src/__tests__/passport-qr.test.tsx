@@ -1,14 +1,14 @@
 import { describe, expect, it } from '@jest/globals';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import makeQr from 'qrcode-generator';
 
 import { applyHunts, emptyState, scan, startRun, type Hunt, type PassportLocalState } from '../domain/passport';
 import { sha256Hex } from '../domain/sha256';
 import { CompletionPage } from '../passport/CompletionPage';
-import { QrCode, qrMatrix } from '../passport/QrCode';
-import { light, ThemeProvider } from '../theme';
+import { QrCode, qrMatrix, qrSize } from '../passport/QrCode';
+import { dark, light, ThemeProvider } from '../theme';
 
-const PAYLOAD = 'MBCP1|h1|u1|Pat Lee|pat@example.org|0||2026-10-26T15:00:00.000Z';
+const PAYLOAD = 'MBCP2|h1|u1|Pat Lee|pat@example.org|0||2026-10-26T15:00:00.000Z|b1||G';
 
 /** The library's own answer for the same text: error correction M, smallest version, UTF-8 bytes. */
 const reference = (text: string): boolean[][] => {
@@ -23,9 +23,9 @@ describe('qrMatrix', () => {
     expect(qrMatrix(PAYLOAD)).toEqual(reference(PAYLOAD));
   });
 
-  it('is 37 modules wide for a 63-byte payload', () => {
+  it('is 37 modules wide for a 69-byte payload', () => {
     // QR capacity table, byte mode, level M: version 4 (33 modules) holds 62 bytes, version 5 (37 modules) holds 84.
-    expect(PAYLOAD.length).toBe(63);
+    expect(PAYLOAD.length).toBe(69);
     expect(qrMatrix(PAYLOAD)).toHaveLength(37);
   });
 
@@ -65,6 +65,21 @@ describe('QrCode', () => {
     expect(screen.getAllByTestId('qr-light')).toHaveLength(m.flat().filter((d) => !d).length);
   });
 
+  it('stays black on white in dark mode', async () => {
+    await render(<ThemeProvider colors={dark}><QrCode payload={PAYLOAD} /></ThemeProvider>);
+    expect(screen.getByLabelText('Completion code')).toHaveStyle({ backgroundColor: '#FFFFFF' });
+    expect(screen.getAllByTestId('qr-dark')[0]).toHaveStyle({ backgroundColor: '#000000' });
+    expect(screen.getAllByTestId('qr-light')[0]).toHaveStyle({ backgroundColor: '#FFFFFF' });
+  });
+
+  it('is as wide as the content allows: 280 before it is measured, at most 400', async () => {
+    expect([qrSize(null), qrSize(326), qrSize(390), qrSize(900)]).toEqual([280, 326, 390, 400]);
+    await draw(PAYLOAD);
+    expect(screen.getByLabelText('Completion code')).toHaveStyle({ width: 280 });
+    await fireEvent(screen.getByTestId('qr-box'), 'layout', { nativeEvent: { layout: { width: 500, height: 0 } } });
+    expect(screen.getByLabelText('Completion code')).toHaveStyle({ width: 400 });
+  });
+
   it('is labelled "Completion code" for screen readers', async () => {
     await draw(PAYLOAD);
     expect(screen.getByLabelText('Completion code')).toBeTruthy();
@@ -88,5 +103,14 @@ describe('completion page', () => {
     await render(<ThemeProvider colors={light}><CompletionPage huntId="h1" state={s} loaded onRedirect={() => {}} onBackToHunt={() => {}} now={NOW} /></ThemeProvider>);
     expect(screen.getByLabelText('Completion code')).toBeTruthy();
     expect(screen.getAllByTestId('qr-row').length).toBeGreaterThanOrEqual(21);
+    // the code drawn is the MBCP2 string: one booth (b1), typed church G
+    const want = qrMatrix('MBCP2|h1|u1|Pat Lee|pat@example.org|0||2026-10-26T15:00:00.000Z|b1||G');
+    expect(screen.getAllByTestId('qr-row')).toHaveLength(want.length);
+    expect(screen.getAllByTestId('qr-dark')).toHaveLength(want.flat().filter(Boolean).length);
+  });
+
+  it('tells the attendee to turn the brightness up if the desk cannot read it', async () => {
+    await render(<ThemeProvider colors={light}><CompletionPage huntId="h1" state={state()} loaded onRedirect={() => {}} onBackToHunt={() => {}} now={NOW} /></ThemeProvider>);
+    expect(screen.getByText(/turn your screen brightness up/)).toBeTruthy();
   });
 });

@@ -924,7 +924,7 @@ describe('redemptions', () => {
       await seedRun('2026-10-27T15:00:00.000Z');
       await assertFails(
         setDoc(doc(workerDb, 'redemptions', 'h1_attendee1'),
-          validRedemptionPayload({ shareConsent: true })),
+          validRedemptionPayload({ prize: 'mug' })),
       );
     });
 

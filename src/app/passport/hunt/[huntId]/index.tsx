@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 
 import { usePassport } from '../../../../data/PassportProvider';
 import { useChurches } from '../../../../data/useChurches';
-import { listedHuntIds, updateAttendee } from '../../../../domain/passport';
+import { claimTier, listedHuntIds, updateAttendee } from '../../../../domain/passport';
 import { HuntPage, huntTitle } from '../../../../passport/HuntPage';
 import { Screen } from '../../../../ui';
 
@@ -25,6 +25,10 @@ export default function PassportHuntScreen() {
         onOpenBooth={(boothId) => router.push({ pathname: '/passport/hunt/[huntId]/booth/[boothId]', params: { huntId, boothId } })}
         onScan={() => router.push({ pathname: '/passport/hunt/[huntId]/scan', params: { huntId } })}
         onShowCode={() => router.push({ pathname: '/passport/hunt/[huntId]/complete', params: { huntId } })}
+        onClaim={async () => {
+          await change((s) => claimTier(s, huntId, new Date()));
+          router.push({ pathname: '/passport/hunt/[huntId]/complete', params: { huntId } });
+        }}
         saveAttendee={(attendee) => change((s) => updateAttendee(s, attendee))}
       />
     </Screen>
