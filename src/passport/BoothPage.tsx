@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 
+import { altText } from '../domain/altText';
 import { viewOf, type PassportLocalState } from '../domain/passport';
 import { formatVisitTime } from '../domain/passportSignUp';
 import { sizes, spacing } from '../theme';
@@ -44,7 +45,7 @@ export function BoothPage({ huntId, boothId, state, loaded, onScan, onBackToHunt
   const scanningOpen = viewOf(state, huntId, now)?.scanningOpen;
   return (
     <>
-      <BoothImage uri={booth.image} label={booth.name} height={sizes.thumb * 3} />
+      <BoothImage uri={booth.image} label={booth.name} alt={altText(booth.imageAlt)} height={sizes.thumb * 3} />
       <Text v="title" accessibilityRole="header">{booth.name}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
         <Icon name="location-outline" size="s" c="textSecondary" />

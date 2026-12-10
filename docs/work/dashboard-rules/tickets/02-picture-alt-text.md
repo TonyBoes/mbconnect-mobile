@@ -1,5 +1,5 @@
 # 02: Screen readers read the dashboard's picture descriptions
-Status: in-progress
+Status: done
 Blocked by: none
 Spec: ../handoff-2026-12-10/first-rules-set.md, item 14 (owner approved alt text in the dashboard, Q52 there)
 
@@ -38,3 +38,8 @@ them on the domain types. `hunts.badgeImageAlt` is not needed: the app does not 
 Component tests with React Native Testing Library on the screens and cards above; parse tests on the sources.
 
 ## Notes
+Described (when the document has text): news detail (own image, else category's imageAlt), calendar event detail, alert thumbnail,
+media card thumbnail (card holds only buttons, so the picture stands alone; only when the shown picture is the document's own thumb, not Vimeo's default),
+booth page, completion page. Photo/BoothImage set accessible + role image when described.
+Inside labelled pressables, unchanged: home news cards, news list rows, booth grid, menu tiles, hunt cards. Meeting speakers/events are bundled data, out of scope.
+Booths and hunts, alerts already spread whole docs, so the keys carried through; only the types needed the field. Tests: picture-alt.test.tsx, picture-alt-sources.test.ts.

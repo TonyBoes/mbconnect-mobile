@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 
+import { altText } from '../domain/altText';
 import { completionCode, completionPayload, viewOf, type PassportLocalState } from '../domain/passport';
 import { sizes, spacing } from '../theme';
 import { Button, Card, Icon, Text } from '../ui';
@@ -44,7 +45,7 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
   return (
     <Card style={{ gap: spacing.m, alignItems: 'center' }}>
       {hunt.image && !imageFailed ? (
-        <Image accessibilityIgnoresInvertColors accessibilityLabel={hunt.name} source={{ uri: hunt.image }} onError={() => setImageFailed(true)} style={sizes.huntImage} resizeMode="contain" />
+        <Image accessibilityIgnoresInvertColors accessibilityLabel={altText(hunt.imageAlt) ?? hunt.name} accessibilityRole={altText(hunt.imageAlt) ? 'image' : undefined} accessible={altText(hunt.imageAlt) ? true : undefined} source={{ uri: hunt.image }} onError={() => setImageFailed(true)} style={sizes.huntImage} resizeMode="contain" />
       ) : null}
       <Icon name="trophy-outline" size="xl" c="success" />
       <Text v="title" align="center" accessibilityRole="header">{"You've completed the hunt!"}</Text>

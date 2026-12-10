@@ -29,6 +29,7 @@ export const firestoreMediaSource: MediaSource = {
         videoLink: text(x.videoLink),
         audioLink: text(x.audioLink),
         thumb: text(x.thumb),
+        thumbAlt: text(x.thumbAlt),
         notes: text(x.notes),
       };
     });
