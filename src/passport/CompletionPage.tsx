@@ -50,12 +50,15 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
   // Arriving on the page moves the screen reader to its title, once the finished run is showing.
   useEffect(() => {
     if (!loaded || !complete) return;
-    if (titleRef.current) AccessibilityInfo.sendAccessibilityEvent(titleRef.current, 'focus');
+    // react-native-web has no sendAccessibilityEvent: there, focus the title element itself (a no-op where it can't).
+    if (!titleRef.current) return;
+    if (typeof AccessibilityInfo.sendAccessibilityEvent === 'function') AccessibilityInfo.sendAccessibilityEvent(titleRef.current, 'focus');
+    else (titleRef.current as unknown as { focus?: () => void }).focus?.();
   }, [loaded, complete]);
   // "Prize collected" arrives after the read; announced once, as the line appears.
   const isCollected = !!collected;
   useEffect(() => {
-    if (isCollected) AccessibilityInfo.announceForAccessibility('Prize collected');
+    if (isCollected && typeof AccessibilityInfo.announceForAccessibility === 'function') AccessibilityInfo.announceForAccessibility('Prize collected');
   }, [isCollected]);
   // Built once per change of record, not on every render. A code too long for a QR (the library throws) must not take
   // the page down: the short code still works at the desk.

@@ -138,4 +138,20 @@ describe('completion page', () => {
     expect(announce).toHaveBeenCalledWith('Prize collected');
     announce.mockRestore();
   });
+
+  it('renders without sendAccessibilityEvent or announceForAccessibility (react-native-web has neither)', async () => {
+    const a = AccessibilityInfo as unknown as Record<string, unknown>;
+    const saved = { send: a.sendAccessibilityEvent, announce: a.announceForAccessibility };
+    a.sendAccessibilityEvent = undefined;
+    a.announceForAccessibility = undefined;
+    try {
+      await setup(run(hunt(), ['b1', 'b2']), { readRedemption: async () => ({ tier: null }) });
+      expect(screen.getByText("You've completed the hunt!")).toBeTruthy();
+      expect(screen.getByText('Code: DF5FAF')).toBeTruthy();
+      expect(await screen.findByText('Prize collected')).toBeTruthy();
+    } finally {
+      a.sendAccessibilityEvent = saved.send;
+      a.announceForAccessibility = saved.announce;
+    }
+  });
 });

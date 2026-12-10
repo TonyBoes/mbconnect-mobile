@@ -1,5 +1,5 @@
 # 05: The completion page doesn't crash on web
-Status: in-progress
+Status: done
 Blocked by: 03
 Spec: ../report.md; ticket 03
 

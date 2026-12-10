@@ -15,7 +15,7 @@ export async function readRedemption(db: Firestore, runId: string): Promise<{ ti
     return { tier: typeof tier === 'string' && tier ? tier : null };
   } catch (e) {
     const code = (e as { code?: string }).code;
-    reportFirestoreError('redemption', { code }); // the code only: the message names the document
+    reportFirestoreError('redemption', { code }, 'read'); // the code only: the message names the document
     if (code === 'permission-denied') return null;
     throw e;
   }
