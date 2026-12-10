@@ -159,3 +159,14 @@ One entry per decision a future session would otherwise re-argue or get wrong. N
 - Instead of: EAS builds, `expo start --tunnel`.
 - Decided by: owner
 - Reversible: with effort
+
+## 2026-12-10: Release audit answers
+- Worker/admin access to hunt players' names and emails stays; no sign-up text needed.
+- Booth codes stay short (manual entry matters more than guessing resistance: "they can have the free pen and mug").
+- No "Forget my details" in Passport.
+- The sponsor carousel also stops autoplaying while a screen reader is on (adds to the Reduce Motion rule).
+- No crash reporting for 27.0.0; revisit later.
+- App name under the icon: mbConnect.
+- Font weights close enough; recheck on real devices.
+- Decided by: owner
+- Reversible: yes
