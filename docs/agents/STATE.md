@@ -6,7 +6,7 @@ Updated: 2026-12-09 morning. True when written; check branches and tickets befor
 
 - Main (`dfe67d6`) has every screen of mbc-app plus the release-audit fixes and the owner's answers (carousel stops with a screen reader, name mbConnect). Release audit: `docs/work/release-audit/report.md`. Release notes for the owner: `docs/RELEASE.md`.
 - Distribution is the owner's (manual, local). Release note for him, not a question: raise `flags/current` to 270000 only after 27.0.0 is live in both stores.
-- The web build runs for the owner at http://100.83.0.115:8348/ (watch mode, serves the working tree on main); emulators seeded on 8349/8351, meeting mode on. Agents reuse them; never pkill.
+- The web build runs for the owner at http://100.83.0.115:8348/ (watch mode, serves the working tree on main); emulators seeded on 8349/8351, year-round mode on (owner asked 2026-12-10; `flags/current.appMode`). Agents reuse them; never pkill.
 - Wayfinding: `docs/work/port-mbc-app/map.md`
 
 ## Next action
