@@ -42,13 +42,18 @@ export interface HuntRunProps {
   onScan: () => void;
   onShowCode: () => void;
   /** The attendee confirmed ending the hunt to claim the tier reached. */
-  onClaim: () => void;
+  onClaim: () => void | Promise<void>;
   saveAttendee: (attendee: Attendee) => Promise<void>;
 }
 
 /** A hunt the attendee has started: progress, the booth grids, Scan, their details and the disclaimer. */
 export function HuntRun({ view, state, churches, now, onOpenBooth, onScan, onShowCode, onClaim, saveAttendee }: HuntRunProps) {
   const [confirming, setConfirming] = useState(false);
+  const [claimFailed, setClaimFailed] = useState(false);
+  const claim = async () => {
+    setClaimFailed(false);
+    try { await onClaim(); } catch { setClaimFailed(true); }
+  };
   const visited = view.booths.filter((b) => view.progress.visits[b.id]);
   const toVisit = view.booths.filter((b) => !view.progress.visits[b.id]);
   const shares = view.hunt.sharingMode === 'booths';
@@ -69,6 +74,7 @@ export function HuntRun({ view, state, churches, now, onOpenBooth, onScan, onSho
       ) : null}
       {view.canClaim && view.currentTier ? (
         <>
+          {claimFailed ? <Banner tone="danger" icon="alert-circle" text="Couldn't claim your prize. Try again." /> : null}
           <Button label={`Claim my ${view.currentTier.name} prize`} onPress={() => setConfirming(true)} />
           <Dialog
             visible={confirming}
@@ -78,7 +84,7 @@ export function HuntRun({ view, state, churches, now, onOpenBooth, onScan, onSho
               view.nextTier ? `${boothsTo(view.nextTier.threshold - view.visitedCount)} would reach ${view.nextTier.name}.` : '',
             ].filter(Boolean).join(' ')}
             actions={[
-              { label: 'Claim prize', filled: true, onPress: () => { setConfirming(false); onClaim(); } },
+              { label: 'Claim prize', filled: true, onPress: () => { setConfirming(false); void claim(); } },
               { label: 'Keep going', onPress: () => setConfirming(false) },
             ]}
           />

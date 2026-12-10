@@ -61,7 +61,7 @@ export function BoothPage({ huntId, boothId, state, loaded, onScan, onBackToHunt
       ) : (
         <View style={{ gap: spacing.m }}>
           <Text>Not visited yet</Text>
-          {view?.isComplete ? null : scanningOpen ? <Button label="Scan this booth" filled onPress={onScan} /> : <Text v="footnote" c="textSecondary">{"Scanning isn't open right now."}</Text>}
+          {view?.isComplete ? <Text v="footnote" c="textSecondary">Your hunt has ended.</Text> : scanningOpen ? <Button label="Scan this booth" filled onPress={onScan} /> : <Text v="footnote" c="textSecondary">{"Scanning isn't open right now."}</Text>}
         </View>
       )}
     </>

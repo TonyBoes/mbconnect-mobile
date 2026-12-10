@@ -92,7 +92,7 @@ describe('hunt page: details and sign-up', () => {
     const props: HuntPageProps = {
       huntId: 'h1', state, loaded: true, now: NOW,
       startHunt: jest.fn<HuntPageProps['startHunt']>(async () => {}),
-      churches: { status: 'error' }, onBackToHunts: jest.fn(), onOpenBooth: jest.fn(), onScan: jest.fn(), onShowCode: jest.fn(), onClaim: jest.fn(),
+      churches: { status: 'error' }, onBackToHunts: jest.fn(), onOpenBooth: jest.fn(), onScan: jest.fn(), onShowCode: jest.fn(), onClaim: jest.fn<() => Promise<void>>(),
       saveAttendee: jest.fn<HuntPageProps['saveAttendee']>(async () => {}), ...over,
     };
     await render(themed(<HuntPage {...props} />, fontScale));
@@ -248,7 +248,7 @@ describe('hunt page: run in progress', () => {
     const props: HuntPageProps = {
       huntId: 'h1', state, loaded: true, now: NOW,
       startHunt: jest.fn<HuntPageProps['startHunt']>(async () => {}),
-      churches: { status: 'error' }, onBackToHunts: jest.fn(), onOpenBooth: jest.fn(), onScan: jest.fn(), onShowCode: jest.fn(), onClaim: jest.fn(),
+      churches: { status: 'error' }, onBackToHunts: jest.fn(), onOpenBooth: jest.fn(), onScan: jest.fn(), onShowCode: jest.fn(), onClaim: jest.fn<() => Promise<void>>(),
       saveAttendee: jest.fn<HuntPageProps['saveAttendee']>(async () => {}), ...over,
     };
     await render(themed(<HuntPage {...props} />, fontScale));
@@ -415,6 +415,14 @@ describe('hunt page: run in progress', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Claim prize' }));
       expect(p.onClaim).toHaveBeenCalledTimes(1);
     });
+    it('a failing claim shows the error banner and keeps the claim button', async () => {
+      const p = await page(claimable());
+      jest.mocked(p.onClaim).mockImplementation(() => Promise.reject(new Error('disk full')));
+      await fireEvent.press(screen.getByRole('button', { name: 'Claim my Bronze prize' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Claim prize' }));
+      expect(await screen.findByText("Couldn't claim your prize. Try again.")).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Claim my Bronze prize' })).toBeTruthy();
+    });
     it('says "1 more booth" in the singular', async () => {
       await page(visit(base({ prizeTiers: tiers }), 'b1', 'b2'));
       await fireEvent.press(screen.getByRole('button', { name: 'Claim my Bronze prize' }));
@@ -458,6 +466,12 @@ describe('booth page', () => {
     const s = run();
     await page({ ...s, hunts: { ...s.hunts, h1: { ...s.hunts.h1, completedAt: NOW.toISOString() } } });
     expect(screen.queryByRole('button', { name: 'Scan this booth' })).toBeNull();
+  });
+
+  it('says the hunt has ended, where Scan was, for an unvisited booth of a finished hunt', async () => {
+    const s = run();
+    await page({ ...s, hunts: { ...s.hunts, h1: { ...s.hunts.h1, completedAt: NOW.toISOString() } } });
+    expect(screen.getByText('Your hunt has ended.')).toBeTruthy();
   });
 
   it('shows a Visited chip with the date and time in Central time', async () => {

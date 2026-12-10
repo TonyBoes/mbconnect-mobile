@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, View } from 'react-native';
+import { AccessibilityInfo, Image, Text as RNText, View } from 'react-native';
 
 import { altText } from '../domain/altText';
 import { completionCode, completionPayload, runIdFor, viewOf, type PassportLocalState } from '../domain/passport';
@@ -24,6 +24,7 @@ export interface CompletionPageProps {
 export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt, now = new Date(), readRedemption }: CompletionPageProps) {
   const view = viewOf(state, huntId, now);
   const complete = !!view?.isComplete;
+  const titleRef = useRef<React.ComponentRef<typeof RNText>>(null);
   const [imageFailed, setImageFailed] = useState(false);
   useEffect(() => {
     if (loaded && !complete) onRedirect();
@@ -46,6 +47,16 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
     );
     return () => { cancelled = true; };
   }, [complete, runId]);
+  // Arriving on the page moves the screen reader to its title, once the finished run is showing.
+  useEffect(() => {
+    if (!loaded || !complete) return;
+    if (titleRef.current) AccessibilityInfo.sendAccessibilityEvent(titleRef.current, 'focus');
+  }, [loaded, complete]);
+  // "Prize collected" arrives after the read; announced once, as the line appears.
+  const isCollected = !!collected;
+  useEffect(() => {
+    if (isCollected) AccessibilityInfo.announceForAccessibility('Prize collected');
+  }, [isCollected]);
   if (!loaded) return <Text c="textSecondary">Loading…</Text>;
   if (!view || !complete) {
     return (
@@ -72,7 +83,7 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
         <Image accessibilityIgnoresInvertColors accessibilityLabel={altText(hunt.imageAlt) ?? hunt.name} accessibilityRole={altText(hunt.imageAlt) ? 'image' : undefined} accessible={altText(hunt.imageAlt) ? true : undefined} source={{ uri: hunt.image }} onError={() => setImageFailed(true)} style={sizes.huntImage} resizeMode="contain" />
       ) : null}
       <Icon name="trophy-outline" size="xl" c="success" />
-      <Text v="title" align="center" accessibilityRole="header">{"You've completed the hunt!"}</Text>
+      <Text ref={titleRef} v="title" align="center" accessibilityRole="header">{"You've completed the hunt!"}</Text>
       <View style={{ gap: spacing.xs, alignItems: 'center' }}>
         <Text v="headline" align="center">{hunt.name}</Text>
         {state.attendee ? <Text align="center">{state.attendee.name}</Text> : null}
@@ -86,7 +97,7 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
         <Text align="center">{hunt.prizeDescription}</Text>
       )}
       {collected ? (
-        <View style={{ gap: spacing.xs, alignItems: 'center' }} accessibilityLiveRegion="polite">
+        <View style={{ gap: spacing.xs, alignItems: 'center' }}>
           <Text v="headline" align="center" c="success">Prize collected</Text>
           {collected.tier ? <Text align="center">{`Tier given: ${collected.tier}`}</Text> : null}
         </View>

@@ -15,6 +15,7 @@ type Props = TextProps & {
   align?: 'center' | 'left';
   max?: number; // cap on the text-scale multiplier, like a native nav bar
   clamp?: number; // line limit, dropped above unclampAbove so titles never end in an ellipsis
+  ref?: React.Ref<React.ComponentRef<typeof RNText>>; // React 19 passes ref as a prop
 };
 
 export function Text({ v = 'body', c = 'text', align, max, clamp, style, numberOfLines, ...rest }: Props) {
