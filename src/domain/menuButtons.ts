@@ -13,6 +13,8 @@ export interface MenuButton {
   icon?: string;
   /** When present and it loads, it fills the tile. */
   image?: string;
+  /** Picture description (screen readers), from the dashboard. */
+  imageAlt?: string;
   link: string;
   linkType: 'web' | 'pdf';
 }

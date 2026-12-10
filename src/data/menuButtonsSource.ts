@@ -23,6 +23,7 @@ export const firestoreMenuButtonsSource: MenuButtonsSource = {
         priority: Number(x.priority ?? 0),
         icon: x.icon || undefined,
         image: x.image || undefined,
+        imageAlt: x.imageAlt || undefined,
         link: String(x.link ?? ''),
         linkType: x.linkType === 'pdf' ? 'pdf' : 'web',
       };

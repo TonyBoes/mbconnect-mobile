@@ -1,4 +1,5 @@
 // News rules, ported from mbc-app (data.service.ts, news-item.model.ts, news-category.model.ts). Pure.
+import { altText } from './altText';
 import { isSafeUrl } from '../html/parseHtml';
 
 /** Shape of a `news` document (owned by mbconnect-dashboard). Times are epoch ms here: the source converts Timestamps. */
@@ -11,6 +12,8 @@ export interface NewsItem {
   publishAt: number;
   expiresAt?: number;
   image?: string;
+  /** Picture description (screen readers), from the dashboard. */
+  imageAlt?: string;
   link?: string;
   linkLabel?: string;
   linkType?: 'web' | 'pdf';
@@ -25,6 +28,8 @@ export interface NewsCategory {
   name: string;
   /** Stand-in image for stories in this category without their own. */
   image: string;
+  /** Picture description (screen readers), from the dashboard. */
+  imageAlt?: string;
   order: number;
   active: boolean;
 }
@@ -72,6 +77,13 @@ export const activeNewsCategories = (cats: NewsCategory[]) => sortCategories(cat
 /** Category name to show; null when the id is missing, unknown or deactivated. */
 export function categoryLabel(item: Pick<NewsItem, 'category'>, cats: NewsCategory[]): string | null {
   return cats.find((c) => c.id === item.category && c.active === true)?.name || null;
+}
+
+/** The description of the picture `resolveNewsImage` picks: the story's own, or its category's when that one stands in. Null when none (or the bundled placeholder). */
+export function resolveNewsImageAlt(item: Pick<NewsItem, 'image' | 'imageAlt' | 'category'>, cats: NewsCategory[]): string | null {
+  if (isRemote(item.image)) return altText(item.imageAlt) ?? null;
+  const own = cats.find((c) => c.id === item.category);
+  return isRemote(own?.image) ? (altText(own?.imageAlt) ?? null) : null;
 }
 
 const isRemote = (url: string | undefined): url is string => !!url && /^https:\/\//i.test(url);

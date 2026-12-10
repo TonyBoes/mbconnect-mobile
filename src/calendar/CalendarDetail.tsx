@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import type { Freshness } from '../domain/alerts';
 import { safeHttpsUrl, type CalendarEvent } from '../domain/calendar';
 import { deviceTimeZone, formatEventWhen, spanOf } from '../domain/calendarFormat';
+import { altText } from '../domain/altText';
 import { NewsBody } from '../news/NewsBody';
 import { spacing } from '../theme';
 import { Button, Card, Chip, FreshnessNotice, LinkButton, Photo, Text } from '../ui';
@@ -17,7 +18,7 @@ export function CalendarDetail({ event, meetingAvailable, onMeeting }: { event: 
   const image = safeHttpsUrl(event.image);
   return (
     <Card flush>
-      {image ? <Photo src={{ uri: image }} label="" /> : null}
+      {image ? <Photo src={{ uri: image }} label="" alt={altText(event.imageAlt)} /> : null}
       <View style={{ padding: spacing.l, gap: spacing.m }}>
         <Text v="title" accessibilityRole="header">{event.title}</Text>
         {event.category ? <Chip label={event.category} /> : null}

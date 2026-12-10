@@ -1,0 +1,1241 @@
+// DO NOT DEPLOY: production baseline unconfirmed until Tony's console read-back.
+// Starting content: the app repo's firestore.rules (research/firestore.rules.from-tony-2026-12-08,
+// never deployed whole) plus the old mirror's `integrations` block.
+rules_version = '2';
+
+// Deploy: `firebase deploy --only firestore:rules` (or paste into console → Firestore → Rules).
+// Default deny; admins are UIDs in `admins/{uid}`; attendees only touch their own runs/scans,
+// with doc ID = the deterministic key the app derives, so retries overwrite rather than duplicate.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    // Booth workers: lower privilege than admin. May look up one scanned run and record a
+    // redemption, nothing else. Roster lives in `workers/{uid}`, managed by admins.
+    function isWorker() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/workers/$(request.auth.uid));
+    }
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function isString(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    // ---- Admin-authored, publicly readable content -------------------------------------------
+    // Bulletins: the mobile app only reads them; admins write them through the dashboard.
+    // Create needs exactly the contract keys and a fully valid document. Update validates only
+    // what the write changes (`affectedKeys`): each changed key must be a contract key and its
+    // new value valid. An older document with a legacy shape (year stored as text, no priority)
+    // or an unknown stored field can still be reordered and edited; a write that touches a
+    // field must leave that field right.
+    // Links the phones open or load must be https. `httpsUrl` is a non-empty https link;
+    // `optHttps` also allows '' or an absent field (optional fields that may be cleared).
+    // Checked on create, and on update only when the field itself changes, so a legacy
+    // document with an http link stays editable.
+    function httpsUrl(u) {
+      return u is string && u.matches('^https://\\S+$');
+    }
+    function optHttps(d, k) {
+      return !(k in d) || d[k] == '' || httpsUrl(d[k]);
+    }
+    // Picture fields (image, thumb, badgeImage) take https, or a Storage emulator download URL.
+    // Dev only: the Storage emulator serves http. These hosts don't exist in production; strip
+    // this branch at deploy if wanted. 8345 is the dev Storage emulator, 9345 the test one.
+    // Link fields stay https-only (httpsUrl).
+    function imageUrl(u) {
+      return httpsUrl(u)
+        || (u is string && u.matches('^http://(127[.]0[.]0[.]1|localhost|db|100[.]83[.]0[.]115):(8345|9345)/v0/b/\\S+$'));
+    }
+    function optImage(d, k) {
+      return !(k in d) || d[k] == '' || imageUrl(d[k]);
+    }
+    function validBulletin(d) {
+      return d.keys().hasAll(['title', 'link', 'year', 'priority'])
+        && d.title is string && d.title.size() >= 1
+        && httpsUrl(d.link)
+        && d.year is int
+        && d.priority is int && d.priority >= 1
+        && (!('revision' in d) || d.revision is string);
+    }
+    function validBulletinChange(d, changed) {
+      return (!changed.hasAny(['title']) || (d.title is string && d.title.size() >= 1))
+        && (!changed.hasAny(['link']) || httpsUrl(d.link))
+        && (!changed.hasAny(['year']) || d.year is int)
+        && (!changed.hasAny(['priority']) || (d.priority is int && d.priority >= 1))
+        && (!changed.hasAny(['revision']) || !('revision' in d) || d.revision is string);
+    }
+    match /bulletins/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'link', 'year', 'priority', 'revision'])
+        && validBulletin(request.resource.data);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['title', 'link', 'year', 'priority', 'revision'])
+        && validBulletinChange(request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if isAdmin();
+    }
+    // Alerts: public read, admin write, validated like bulletins (full check on create, only the
+    // changed keys on update). Checks types, the colour list and non-empty required text; link
+    // format (https) is checked here too (httpsUrl / optHttps).
+    function optString(d, k) {
+      return !(k in d) || d[k] is string;
+    }
+    // Roster entries (Q42): `admins/{uid}` and `workers/{uid}` hold what the dashboard writes, all optional
+    // because older entries have fewer fields: email, addedAt (ISO text), addedBy (the writer's uid).
+    function validRosterEntry(d) {
+      return d.keys().hasOnly(['email', 'addedAt', 'addedBy'])
+        && (!('email' in d) || isString(d.email, 320))
+        && (!('addedAt' in d) || isString(d.addedAt, 40))
+        && (!('addedBy' in d) || isString(d.addedBy, 128));
+    }
+    // `formerStaff/{uid}`: uid (checked against the key where it is used) and email are required.
+    function validFormerStaff(d) {
+      return d.keys().hasOnly(['uid', 'email', 'removedAt', 'removedBy', 'lastRole'])
+        && d.keys().hasAll(['uid', 'email'])
+        && isString(d.uid, 128)
+        && isString(d.email, 320)
+        && (!('removedAt' in d) || isString(d.removedAt, 40))
+        && (!('removedBy' in d) || isString(d.removedBy, 128))
+        && (!('lastRole' in d) || d.lastRole in ['admin', 'worker']);
+    }
+    function validAlert(d) {
+      return d.keys().hasAll(['title', 'content', 'year', 'priority'])
+        && d.title is string && d.title.size() >= 1
+        && d.content is string && d.content.size() >= 1
+        && d.year is int
+        && d.priority is int && d.priority >= 1
+        && optString(d, 'subtitle') && optString(d, 'webLabel') && optString(d, 'pdfLabel')
+        && optHttps(d, 'webLink') && optHttps(d, 'pdfLink') && optImage(d, 'thumb') && validAlt(d, 'thumbAlt')
+        && (!('color' in d) || d.color in ['danger', 'warning']);
+    }
+    function validAlertChange(d, changed) {
+      return (!changed.hasAny(['title']) || (d.title is string && d.title.size() >= 1))
+        && (!changed.hasAny(['content']) || (d.content is string && d.content.size() >= 1))
+        && (!changed.hasAny(['year']) || d.year is int)
+        && (!changed.hasAny(['priority']) || (d.priority is int && d.priority >= 1))
+        && (!changed.hasAny(['subtitle']) || optString(d, 'subtitle'))
+        && (!changed.hasAny(['webLink']) || optHttps(d, 'webLink'))
+        && (!changed.hasAny(['webLabel']) || optString(d, 'webLabel'))
+        && (!changed.hasAny(['pdfLink']) || optHttps(d, 'pdfLink'))
+        && (!changed.hasAny(['pdfLabel']) || optString(d, 'pdfLabel'))
+        && (!changed.hasAny(['thumb']) || optImage(d, 'thumb'))
+        && (!changed.hasAny(['thumbAlt']) || validAlt(d, 'thumbAlt'))
+        && (!changed.hasAny(['color']) || !('color' in d) || d.color in ['danger', 'warning']);
+    }
+    match /alerts/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'content', 'year', 'priority', 'subtitle',
+             'webLink', 'webLabel', 'pdfLink', 'pdfLabel', 'thumb', 'thumbAlt', 'color'])
+        && validAlert(request.resource.data);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['title', 'content', 'year', 'priority', 'subtitle', 'webLink', 'webLabel',
+                       'pdfLink', 'pdfLabel', 'thumb', 'thumbAlt', 'color'])
+        && validAlertChange(request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if isAdmin();
+    }
+    // Flags: `flags/current` is the app-wide settings document. Public read, admin write, and the
+    // keys a write changes are validated (create needs the required keys, update allows any keys
+    // so legacy and unknown ones survive). `huntDisclaimers` and `newsletterTheme` have their own
+    // blocks below. Other `flags` documents (legacy years) keep the plain admin-write rule. Rules from separate
+    // matches OR together, so the generic match must exclude `current`.
+    function validFlagDate(v) {
+      return v is string
+        && v.matches('^(20[2-9][0-9]|2100)-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+    function validFlagsCreate(d) {
+      return d.keys().hasAll(['livestream', 'versionAndroid', 'versionIOS', 'linkAndroid', 'linkIOS'])
+        && d.livestream is bool
+        && d.versionAndroid is string && d.versionAndroid.matches('^[0-9]+$')
+        && d.versionIOS is string && d.versionIOS.matches('^[0-9]+$')
+        && d.linkAndroid is string && d.linkAndroid.size() >= 1
+        && d.linkIOS is string && d.linkIOS.size() >= 1
+        && optString(d, 'livestreamLink')
+        && (!('year' in d) || (d.year is int && d.year >= 2020 && d.year <= 2100))
+        && (!('baptismUpdates' in d) || d.baptismUpdates is bool)
+        && (!('alerts' in d) || d.alerts is bool)
+        && (!('appMode' in d) || d.appMode in ['auto', 'meeting', 'yearRound'])
+        && ('meetingStart' in d) == ('meetingEnd' in d)
+        && (!('meetingStart' in d)
+            || (validFlagDate(d.meetingStart) && validFlagDate(d.meetingEnd) && d.meetingEnd >= d.meetingStart));
+    }
+    function validFlagsChange(d, changed) {
+      return (!changed.hasAny(['livestream']) || d.livestream is bool)
+        && (!changed.hasAny(['versionAndroid']) || (d.versionAndroid is string && d.versionAndroid.matches('^[0-9]+$')))
+        && (!changed.hasAny(['versionIOS']) || (d.versionIOS is string && d.versionIOS.matches('^[0-9]+$')))
+        && (!changed.hasAny(['linkAndroid']) || (d.linkAndroid is string && d.linkAndroid.size() >= 1))
+        && (!changed.hasAny(['linkIOS']) || (d.linkIOS is string && d.linkIOS.size() >= 1))
+        && (!changed.hasAny(['livestreamLink']) || optString(d, 'livestreamLink'))
+        && (!changed.hasAny(['year']) || !('year' in d) || (d.year is int && d.year >= 2020 && d.year <= 2100))
+        && (!changed.hasAny(['baptismUpdates']) || !('baptismUpdates' in d) || d.baptismUpdates is bool)
+        && (!changed.hasAny(['alerts']) || !('alerts' in d) || d.alerts is bool)
+        && (!changed.hasAny(['appMode']) || !('appMode' in d) || d.appMode in ['auto', 'meeting', 'yearRound'])
+        && (!changed.hasAny(['meetingStart', 'meetingEnd'])
+            || (('meetingStart' in d) == ('meetingEnd' in d)
+                && (!('meetingStart' in d)
+                    || (validFlagDate(d.meetingStart) && validFlagDate(d.meetingEnd) && d.meetingEnd >= d.meetingStart))));
+    }
+    match /flags/current {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['livestream', 'livestreamLink', 'versionAndroid', 'versionIOS',
+             'linkAndroid', 'linkIOS', 'year', 'baptismUpdates', 'meetingStart', 'meetingEnd', 'appMode', 'alerts'])
+        && validFlagsCreate(request.resource.data);
+      allow update: if isAdmin()
+        && validFlagsChange(request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys());
+      // Deletion is blocked for everyone: phones would fall back to built-in defaults.
+      allow delete: if false;
+    }
+    // Any other flags document is plain admin-write. `huntDisclaimers` and `newsletterTheme` have their
+    // own blocks below, so they are left out here (rules from different `match` blocks are OR-ed,
+    // which would let an unchecked write through).
+    match /flags/{id}     { allow read: if true; allow write: if isAdmin() && id != 'current' && id != 'huntDisclaimers' && id != 'newsletterTheme'; }
+    // The newsletter's look (spec 15; the dashboard reads and writes it, no phone does). Every key is
+    // optional (the dashboard always reads it through a normaliser that fills defaults), but known keys
+    // only, and what is present is checked on the whole result, so an update by field path is checked too:
+    // colours `#rrggbb`, fonts from the eight fixed keys, logos a url plus a size, and at most three
+    // callouts (the rules cannot loop, so each position is written out) with a name of 1-40 characters.
+    function validThemeHex(v) {
+      return v is string && v.matches('^#[0-9a-fA-F]{6}$');
+    }
+    function validThemeFont(v) {
+      return v in ['futura', 'garamond', 'montserrat', 'lato', 'helvetica', 'merriweather', 'source-serif', 'georgia'];
+    }
+    function validThemeLogo(l) {
+      return l is map && l.keys().hasOnly(['url', 'width', 'height', 'alt'])
+        && validAlt(l, 'alt')
+        && (!('url' in l) || (l.url is string && l.url.size() <= 2000))
+        && (!('width' in l) || (l.width is number && l.width >= 0))
+        && (!('height' in l) || (l.height is number && l.height >= 0));
+    }
+    function validThemeColors(c) {
+      return c is map
+        && c.keys().hasOnly(['panel', 'onPanel', 'onPanelSoft', 'headline', 'buttonText', 'text', 'rule', 'paper', 'ground',
+             'footerLink', 'footerRule', 'darkGround', 'darkPaper', 'darkRule', 'darkHeadline', 'darkText', 'darkLink'])
+        // An absent key passes through the default, which is a valid colour.
+        && validThemeHex(c.get('panel', '#000000'))
+        && validThemeHex(c.get('onPanel', '#000000'))
+        && validThemeHex(c.get('onPanelSoft', '#000000'))
+        && validThemeHex(c.get('headline', '#000000'))
+        && validThemeHex(c.get('buttonText', '#000000'))
+        && validThemeHex(c.get('text', '#000000'))
+        && validThemeHex(c.get('rule', '#000000'))
+        && validThemeHex(c.get('paper', '#000000'))
+        && validThemeHex(c.get('ground', '#000000'))
+        && validThemeHex(c.get('footerLink', '#000000'))
+        && validThemeHex(c.get('footerRule', '#000000'))
+        && validThemeHex(c.get('darkGround', '#000000'))
+        && validThemeHex(c.get('darkPaper', '#000000'))
+        && validThemeHex(c.get('darkRule', '#000000'))
+        && validThemeHex(c.get('darkHeadline', '#000000'))
+        && validThemeHex(c.get('darkText', '#000000'))
+        && validThemeHex(c.get('darkLink', '#000000'));
+    }
+    function validCallout(c) {
+      return c is map
+        && c.keys().hasOnly(['id', 'name', 'background', 'headline', 'text', 'buttonBackground', 'buttonText'])
+        && c.id in ['callout1', 'callout2', 'callout3']
+        && c.name is string && c.name.matches('.{1,40}')
+        && validThemeHex(c.background) && validThemeHex(c.headline) && validThemeHex(c.text)
+        && validThemeHex(c.buttonBackground) && validThemeHex(c.buttonText);
+    }
+    function validCallouts(l) {
+      return l is list && l.size() <= 3
+        && (l.size() <= 0 || validCallout(l[0])) && (l.size() <= 1 || validCallout(l[1]))
+        && (l.size() <= 2 || validCallout(l[2]));
+    }
+    function validTheme(d) {
+      return d.keys().hasOnly(['logo', 'footerLogo', 'colors', 'headingFont', 'textFont', 'callouts', 'updatedBy'])
+        && (!('logo' in d) || validThemeLogo(d.logo))
+        && (!('footerLogo' in d) || validThemeLogo(d.footerLogo))
+        && (!('colors' in d) || validThemeColors(d.colors))
+        && (!('headingFont' in d) || validThemeFont(d.headingFont))
+        && (!('textFont' in d) || validThemeFont(d.textFont))
+        && (!('callouts' in d) || validCallouts(d.callouts))
+        && (!('updatedBy' in d) || d.updatedBy is string);
+    }
+    match /flags/newsletterTheme {
+      allow read: if true;
+      allow create, update: if isAdmin() && validTheme(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    // The shared pair of hunt disclaimers (the dashboard's own copy; phones read them off each hunt).
+    // Both keys are trimmed, non-blank strings. An update validates only the keys it changes.
+    function validDisclaimer(t) {
+      return t is string && t.trim().size() >= 1 && t == t.trim();
+    }
+    match /flags/huntDisclaimers {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['disclaimerInternal', 'disclaimerBooths'])
+        && request.resource.data.keys().hasAll(['disclaimerInternal', 'disclaimerBooths'])
+        && validDisclaimer(request.resource.data.disclaimerInternal)
+        && validDisclaimer(request.resource.data.disclaimerBooths);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['disclaimerInternal', 'disclaimerBooths'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['disclaimerInternal'])
+            || validDisclaimer(request.resource.data.disclaimerInternal))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['disclaimerBooths'])
+            || validDisclaimer(request.resource.data.disclaimerBooths));
+      allow delete: if isAdmin();
+    }
+
+    // ---- Booth Passport: hunts and booths (public read, phones list active hunts and read booths) ----
+    // Create needs a full, valid document. Update validates only the keys the write changes, so an
+    // older document that lacks a newer field (sharingMode, disclaimers, prizeTiers, badgeImage,
+    // description) or carries an unknown one can still be edited, and can gain the missing field.
+    // Required on create: id (= the document id), name, description, instructions, prizeDescription,
+    // redemptionLocation, active, sharingMode, disclaimerInternal, disclaimerBooths. Optional:
+    // prizeTiers (at most 10 maps of exactly threshold (int >= 1), name (trimmed, 1-100 characters,
+    // no | and no line break) and prize (string)), image, badgeImage, startDate, endDate (YYYY-MM-DD,
+    // optionally followed by T and a time with any offset). Tiers and dates are checked when written.
+    // An update may also remove a key that is not in the list (a legacy key), never add or change one.
+    // Delete: admin, unchanged.
+    function validHuntName(n) {
+      return n is string && n.trim().size() >= 1;
+    }
+    // Kept short on purpose: Firestore stops at 1000 evaluated expressions per request, and ten
+    // tiers are checked in one go. A missing or mistyped key makes a comparison fail, which denies.
+    function validTier(t) {
+      return t.keys().hasOnly(['threshold', 'name', 'prize'])
+        && t.threshold is int && t.threshold >= 1
+        && t.name is string && t.name.matches('[^|\\r\\n]{1,100}') && t.name == t.name.trim()
+        && t.prize is string;
+    }
+    // At most 10 tiers; the rules cannot loop, so each position is written out.
+    function validTiers(t) {
+      return t is list && t.size() <= 10
+        && (t.size() <= 0 || validTier(t[0])) && (t.size() <= 1 || validTier(t[1]))
+        && (t.size() <= 2 || validTier(t[2])) && (t.size() <= 3 || validTier(t[3]))
+        && (t.size() <= 4 || validTier(t[4])) && (t.size() <= 5 || validTier(t[5]))
+        && (t.size() <= 6 || validTier(t[6])) && (t.size() <= 7 || validTier(t[7]))
+        && (t.size() <= 8 || validTier(t[8])) && (t.size() <= 9 || validTier(t[9]));
+    }
+    function validHuntDate(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}([T].*)?$');
+    }
+    function validHunt(d, id) {
+      return d.keys().hasOnly(['id', 'name', 'description', 'instructions', 'prizeDescription', 'prizeTiers',
+                               'redemptionLocation', 'image', 'imageAlt', 'badgeImage', 'badgeImageAlt', 'active', 'startDate', 'endDate',
+                               'sharingMode', 'disclaimerInternal', 'disclaimerBooths'])
+        && d.keys().hasAll(['id', 'name', 'description', 'instructions', 'prizeDescription', 'redemptionLocation',
+                            'active', 'sharingMode', 'disclaimerInternal', 'disclaimerBooths'])
+        && d.id == id
+        && validHuntName(d.name)
+        && d.description is string && d.instructions is string && d.prizeDescription is string
+        && d.redemptionLocation is string
+        && d.active is bool
+        && d.sharingMode in ['internal', 'booths']
+        && d.disclaimerInternal is string && d.disclaimerBooths is string
+        && (!('prizeTiers' in d) || validTiers(d.prizeTiers))
+        && optImage(d, 'image')
+        && optImage(d, 'badgeImage')
+        && validAlt(d, 'imageAlt') && validAlt(d, 'badgeImageAlt')
+        && (!('startDate' in d) || validHuntDate(d.startDate))
+        && (!('endDate' in d) || validHuntDate(d.endDate));
+    }
+    function validHuntChange(d, changed, id) {
+      return (!changed.hasAny(['id']) || d.id == id)
+        && (!changed.hasAny(['name']) || validHuntName(d.name))
+        && (!changed.hasAny(['description']) || d.description is string)
+        && (!changed.hasAny(['instructions']) || d.instructions is string)
+        && (!changed.hasAny(['prizeDescription']) || d.prizeDescription is string)
+        && (!changed.hasAny(['redemptionLocation']) || d.redemptionLocation is string)
+        && (!changed.hasAny(['active']) || d.active is bool)
+        && (!changed.hasAny(['sharingMode']) || d.sharingMode in ['internal', 'booths'])
+        && (!changed.hasAny(['disclaimerInternal']) || d.disclaimerInternal is string)
+        && (!changed.hasAny(['disclaimerBooths']) || d.disclaimerBooths is string)
+        && (!changed.hasAny(['prizeTiers']) || !('prizeTiers' in d) || validTiers(d.prizeTiers))
+        && (!changed.hasAny(['image']) || optImage(d, 'image'))
+        && (!changed.hasAny(['badgeImage']) || optImage(d, 'badgeImage'))
+        && (!changed.hasAny(['imageAlt']) || validAlt(d, 'imageAlt'))
+        && (!changed.hasAny(['badgeImageAlt']) || validAlt(d, 'badgeImageAlt'))
+        && (!changed.hasAny(['startDate']) || !('startDate' in d) || validHuntDate(d.startDate))
+        && (!changed.hasAny(['endDate']) || !('endDate' in d) || validHuntDate(d.endDate));
+    }
+    match /hunts/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && validHunt(request.resource.data, id);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .intersection(request.resource.data.keys().toSet())
+             .hasOnly(['id', 'name', 'description', 'instructions', 'prizeDescription', 'prizeTiers',
+                       'redemptionLocation', 'image', 'imageAlt', 'badgeImage', 'badgeImageAlt', 'active', 'startDate', 'endDate',
+                       'sharingMode', 'disclaimerInternal', 'disclaimerBooths'])
+        && validHuntChange(request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys(), id);
+      allow delete: if isAdmin();
+    }
+
+    // Booths. `codeHash` is '' (no code yet) or 64 lowercase hex characters (SHA-256). `huntIds` is a
+    // list. Required on create: id (= the document id), name, description, location, codeHash,
+    // huntIds. Optional: image. Update validates only the keys it changes.
+    function validBoothHash(h) {
+      return h is string && (h == '' || h.matches('^[0-9a-f]{64}$'));
+    }
+    function validBooth(d, id) {
+      return d.keys().hasOnly(['id', 'name', 'description', 'location', 'image', 'imageAlt', 'codeHash', 'huntIds'])
+        && d.keys().hasAll(['id', 'name', 'description', 'location', 'codeHash', 'huntIds'])
+        && d.id == id
+        && validHuntName(d.name)
+        && d.description is string && d.location is string
+        && validBoothHash(d.codeHash)
+        && d.huntIds is list
+        && optImage(d, 'image') && validAlt(d, 'imageAlt');
+    }
+    function validBoothChange(d, changed, id) {
+      return (!changed.hasAny(['id']) || d.id == id)
+        && (!changed.hasAny(['name']) || validHuntName(d.name))
+        && (!changed.hasAny(['description']) || d.description is string)
+        && (!changed.hasAny(['location']) || d.location is string)
+        && (!changed.hasAny(['codeHash']) || validBoothHash(d.codeHash))
+        && (!changed.hasAny(['huntIds']) || d.huntIds is list)
+        && (!changed.hasAny(['image']) || optImage(d, 'image'))
+        && (!changed.hasAny(['imageAlt']) || validAlt(d, 'imageAlt'));
+    }
+    match /booths/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && validBooth(request.resource.data, id);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .intersection(request.resource.data.keys().toSet())
+             .hasOnly(['id', 'name', 'description', 'location', 'image', 'imageAlt', 'codeHash', 'huntIds'])
+        && validBoothChange(request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys(), id);
+      allow delete: if isAdmin();
+    }
+    // Home-screen tiles: public read, admin write, validated like bulletins. `icon` is the closed
+    // list of names the phones can draw (a name outside it shows a blank square), so extending it
+    // needs an app release first. Links and `image` must be https (httpsUrl / optHttps).
+    function validMenuIcon(i) {
+      return i in ['document-text', 'map', 'ticket', 'information-circle', 'newspaper', 'link',
+                   'calendar', 'people', 'business', 'school', 'heart', 'megaphone', 'restaurant',
+                   'car', 'gift', 'musical-notes', 'book', 'help-circle', 'star', 'storefront'];
+    }
+    function validMenuButton(d) {
+      return d.keys().hasAll(['label', 'link', 'linkType', 'active', 'priority'])
+        && d.label is string && d.label.size() >= 1 && d.label.size() <= 40
+        && httpsUrl(d.link)
+        && d.linkType in ['web', 'pdf']
+        && d.active is bool
+        && d.priority is int && d.priority >= 1
+        && (!('icon' in d) || validMenuIcon(d.icon))
+        && optImage(d, 'image') && validAlt(d, 'imageAlt');
+    }
+    function validMenuButtonChange(d, changed) {
+      return (!changed.hasAny(['label']) || (d.label is string && d.label.size() >= 1 && d.label.size() <= 40))
+        && (!changed.hasAny(['link']) || httpsUrl(d.link))
+        && (!changed.hasAny(['linkType']) || d.linkType in ['web', 'pdf'])
+        && (!changed.hasAny(['active']) || d.active is bool)
+        && (!changed.hasAny(['priority']) || (d.priority is int && d.priority >= 1))
+        && (!changed.hasAny(['icon']) || !('icon' in d) || validMenuIcon(d.icon))
+        && (!changed.hasAny(['image']) || optImage(d, 'image'))
+        && (!changed.hasAny(['imageAlt']) || validAlt(d, 'imageAlt'));
+    }
+    match /menuButtons/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['label', 'link', 'linkType', 'active', 'priority',
+                                                 'icon', 'image', 'imageAlt'])
+        && validMenuButton(request.resource.data);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['label', 'link', 'linkType', 'active', 'priority', 'icon', 'image', 'imageAlt'])
+        && validMenuButtonChange(request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if isAdmin();
+    }
+    // Media: public read, admin write, validated like alerts (full check on create, only the changed
+    // keys on update, so an old document with an odd `event` stays editable until `event` is
+    // touched). `event` is am, pc or other on create. `webLink`, `pdfLink` and `id` are not allowed.
+    // Links and `thumb` must be https here; the Vimeo player rule is checked in the app.
+    function validMediaEvent(e) {
+      return e in ['am', 'pc', 'other'];
+    }
+    function validMedia(d) {
+      return d.keys().hasAll(['speakerName', 'title', 'event', 'year', 'priority', 'hold'])
+        && d.speakerName is string && d.speakerName.size() >= 1
+        && d.title is string && d.title.size() >= 1
+        && d.event is string && validMediaEvent(d.event)
+        && d.year is int && d.year >= 2020
+        && d.priority is int && d.priority >= 1
+        && d.hold is bool
+        && optHttps(d, 'videoLink') && optHttps(d, 'audioLink') && optImage(d, 'thumb') && validAlt(d, 'thumbAlt')
+        && optString(d, 'notes');
+    }
+    function validMediaChange(d, changed) {
+      return (!changed.hasAny(['speakerName']) || (d.speakerName is string && d.speakerName.size() >= 1))
+        && (!changed.hasAny(['title']) || (d.title is string && d.title.size() >= 1))
+        && (!changed.hasAny(['event']) || (d.event is string && validMediaEvent(d.event)))
+        && (!changed.hasAny(['year']) || (d.year is int && d.year >= 2020))
+        && (!changed.hasAny(['priority']) || (d.priority is int && d.priority >= 1))
+        && (!changed.hasAny(['hold']) || d.hold is bool)
+        && (!changed.hasAny(['videoLink']) || optHttps(d, 'videoLink'))
+        && (!changed.hasAny(['audioLink']) || optHttps(d, 'audioLink'))
+        && (!changed.hasAny(['thumb']) || optImage(d, 'thumb'))
+        && (!changed.hasAny(['thumbAlt']) || validAlt(d, 'thumbAlt'))
+        && (!changed.hasAny(['notes']) || optString(d, 'notes'));
+    }
+    match /media/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['speakerName', 'title', 'event', 'year', 'priority',
+             'hold', 'videoLink', 'audioLink', 'thumb', 'thumbAlt', 'notes'])
+        && validMedia(request.resource.data);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['speakerName', 'title', 'event', 'year', 'priority', 'hold', 'videoLink',
+                       'audioLink', 'thumb', 'thumbAlt', 'notes'])
+        && validMediaChange(request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if isAdmin();
+    }
+    // News: scheduled items stay hidden until `publishAt`. The app's queries must carry a
+    // `publishAt <= bound` constraint, or Firestore refuses the whole list. The READ RULE MUST
+    // STAY EXACTLY this form: the app's list queries depend on it.
+    // Create needs `title`, `summary`, `body`, `publishAt`, `pinned` and `category` and only known
+    // keys, fully valid: title 1-120 and not blank, summary 1-280, body not blank, real Timestamps
+    // with `expiresAt` after `publishAt`, `link` starting `https://`, `linkType` web or pdf, `kind`
+    // action or video ('story' is stored by leaving it out), `callout` callout1 to callout3. Optional
+    // text is absent or non-empty: a cleared field is deleted, never ''. `issue` and `newsletterDate`
+    // (when a newsletter that held the story is scheduled) are written by the newsletter feature;
+    // the phones read `issue` and ignore `kind`, `callout`, `newsletterDate`, `updatedAt`, `updatedBy`.
+    // Update validates only the changed keys (and expiresAt > publishAt when either moves), so a
+    // legacy document with extra keys or an http link can still be pinned or edited elsewhere.
+    // `newsDrafts` (admin only, the app never reads it) has the same checks; only `title` is required.
+    // Spec 21 adds `recurring` (absent or true; switched off by deleting it), `runHistory` (news only:
+    // never on create, append-only on update, one entry at a time, at most 200, each entry a map of
+    // `publishAt` and an optional later `expiresAt`) and `newsletterDates` (at most 200; its last entry
+    // always equals `newsletterDate`, and the two change together). Phones ignore all three.
+    function newsKeys() {
+      return ['title', 'summary', 'body', 'publishAt', 'expiresAt', 'image', 'imageAlt', 'link', 'linkLabel',
+              'linkType', 'category', 'pinned', 'kind', 'callout', 'issue', 'newsletterDate',
+              'recurring', 'runHistory', 'newsletterDates', 'updatedAt', 'updatedBy'];
+    }
+    // `newsletterDates` is a list of 1-200 whose last entry is the timestamp in `newsletterDate`. Rules
+    // have no loops, so the other entries (timestamps, ascending) are not checked here: the dashboard
+    // writes them that way and readers must not rely on it.
+    function validNewsletterDates(d) {
+      return d.newsletterDates is list
+        && d.newsletterDates.size() >= 1 && d.newsletterDates.size() <= 200
+        && 'newsletterDate' in d
+        && d.newsletterDates[d.newsletterDates.size() - 1] is timestamp
+        && d.newsletterDates[d.newsletterDates.size() - 1] == d.newsletterDate;
+    }
+    function validNewsRun(e) {
+      return e is map
+        && e.keys().hasOnly(['publishAt', 'expiresAt'])
+        && e.keys().hasAll(['publishAt'])
+        && e.publishAt is timestamp
+        && (!('expiresAt' in e) || (e.expiresAt is timestamp && e.expiresAt > e.publishAt));
+    }
+    // The new history is the old one with exactly one valid entry added. (An empty slice `[0:0]` is
+    // an evaluation error in Firestore rules, so a first entry skips the prefix check.) Run again only:
+    // the story is recurring, the entry is the story's own stored go-live (and take-down, present
+    // only if the story has one), and the story's `publishAt` moves in the same write.
+    function validRunAppend(d) {
+      let old = 'runHistory' in resource.data ? resource.data.runHistory : [];
+      let e = d.runHistory[old.size()];
+      return resource.data.get('recurring', false) == true
+        && 'publishAt' in resource.data && 'publishAt' in d
+        && d.publishAt != resource.data.publishAt
+        && e.publishAt == resource.data.publishAt
+        && ('expiresAt' in resource.data ? ('expiresAt' in e && e.expiresAt == resource.data.expiresAt) : !('expiresAt' in e))
+        && 'runHistory' in d
+        && d.runHistory is list
+        && old is list
+        && d.runHistory.size() == old.size() + 1
+        && d.runHistory.size() <= 200
+        && (old.size() == 0 || d.runHistory[0:old.size()] == old)
+        && validNewsRun(d.runHistory[old.size()]);
+    }
+    function newsText(t, max) {
+      return t is string && t.size() <= max && t.trim().size() >= 1;
+    }
+    function newsBody(b) {
+      return b is string && b.trim().size() >= 1;
+    }
+    // Alt text for a picture (spec 19): absent, or 1-250 characters that aren't only spaces. A
+    // cleared one is a field delete, never ''. Checked on create, and on update only when the key changes.
+    function validAlt(d, k) {
+      return !(k in d) || (d[k] is string && d[k].size() <= 250 && d[k].trim().size() >= 1);
+    }
+    function newsOptText(d, k) {
+      return !(k in d) || (d[k] is string && d[k].size() >= 1);
+    }
+    function newsLink(u) {
+      return httpsUrl(u);
+    }
+    // draft: summary, body, publishAt and pinned may be absent.
+    function validNewsFields(d, draft) {
+      return newsText(d.title, 120)
+        && ((draft && !('summary' in d)) || newsText(d.summary, 280))
+        && ((draft && !('body' in d)) || newsBody(d.body))
+        && ((draft && !('publishAt' in d)) || d.publishAt is timestamp)
+        && ((draft && !('pinned' in d)) || d.pinned is bool)
+        && newsOptText(d, 'category')
+        && validNewsOptionals(d)
+        && (!('recurring' in d) || d.recurring == true)
+        && !('runHistory' in d)
+        && (!('newsletterDates' in d) || validNewsletterDates(d))
+        && newsOrder(d);
+    }
+    function validNewsOptionals(d) {
+      return (!('expiresAt' in d) || d.expiresAt is timestamp)
+        && newsOptText(d, 'image') && (!('image' in d) || imageUrl(d.image)) && newsOptText(d, 'linkLabel') && newsOptText(d, 'issue')
+        && validAlt(d, 'imageAlt')
+        && (!('link' in d) || newsLink(d.link))
+        && (!('linkType' in d) || d.linkType in ['web', 'pdf'])
+        && (!('kind' in d) || d.kind in ['action', 'video'])
+        && (!('callout' in d) || d.callout in ['callout1', 'callout2', 'callout3'])
+        && (!('newsletterDate' in d) || d.newsletterDate is timestamp)
+        && (!('updatedAt' in d) || d.updatedAt == request.time)
+        && (!('updatedBy' in d) || d.updatedBy == request.auth.uid);
+    }
+    function newsOrder(d) {
+      return !('expiresAt' in d && 'publishAt' in d) || d.expiresAt > d.publishAt;
+    }
+    // With a list, the date is its last entry. Without one: the list was deleted, so the date goes
+    // with it; or this is a legacy story with a date only, which keeps working.
+    function validNewsletterMirror(d, changed) {
+      return 'newsletterDates' in d
+        ? validNewsletterDates(d)
+        : (!changed.hasAny(['newsletterDates']) || !('newsletterDate' in d));
+    }
+    function validNewsChange(d, changed, draft) {
+      return (!changed.hasAny(['title']) || newsText(d.title, 120))
+        && (!changed.hasAny(['summary']) || (draft && !('summary' in d)) || newsText(d.summary, 280))
+        && (!changed.hasAny(['body']) || (draft && !('body' in d)) || newsBody(d.body))
+        && (!changed.hasAny(['publishAt']) || (draft && !('publishAt' in d)) || d.publishAt is timestamp)
+        && (!changed.hasAny(['pinned']) || (draft && !('pinned' in d)) || d.pinned is bool)
+        && (!changed.hasAny(['category']) || (draft && !('category' in d)) || ('category' in d && newsOptText(d, 'category')))
+        && (!changed.hasAny(['expiresAt']) || !('expiresAt' in d) || d.expiresAt is timestamp)
+        && (!changed.hasAny(['image']) || (newsOptText(d, 'image') && (!('image' in d) || imageUrl(d.image))))
+        && (!changed.hasAny(['imageAlt']) || validAlt(d, 'imageAlt'))
+        && (!changed.hasAny(['linkLabel']) || newsOptText(d, 'linkLabel'))
+        && (!changed.hasAny(['issue']) || newsOptText(d, 'issue'))
+        && (!changed.hasAny(['link']) || !('link' in d) || newsLink(d.link))
+        && (!changed.hasAny(['linkType']) || !('linkType' in d) || d.linkType in ['web', 'pdf'])
+        && (!changed.hasAny(['kind']) || !('kind' in d) || d.kind in ['action', 'video'])
+        && (!changed.hasAny(['callout']) || !('callout' in d) || d.callout in ['callout1', 'callout2', 'callout3'])
+        && (!changed.hasAny(['newsletterDate']) || !('newsletterDate' in d) || d.newsletterDate is timestamp)
+        && (!changed.hasAny(['updatedAt']) || d.updatedAt == request.time)
+        && (!changed.hasAny(['updatedBy']) || d.updatedBy == request.auth.uid)
+        && (!changed.hasAny(['recurring']) || !('recurring' in d) || d.recurring == true)
+        && (!changed.hasAny(['runHistory']) || (!draft && validRunAppend(d)))
+        && (!changed.hasAny(['newsletterDates', 'newsletterDate']) || validNewsletterMirror(d, changed))
+        && (!changed.hasAny(['publishAt', 'expiresAt']) || newsOrder(d));
+    }
+    match /news/{id} {
+      allow read: if isAdmin() || resource.data.publishAt <= request.time;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(newsKeys())
+        && request.resource.data.keys().hasAll(['title', 'summary', 'body', 'publishAt', 'pinned', 'category'])
+        && validNewsFields(request.resource.data, false);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(newsKeys())
+        && validNewsChange(request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys(), false);
+      allow delete: if isAdmin();
+    }
+    // News categories: public read, admin create and update, delete refused for everyone (stories
+    // point at the document id; hide with `active: false`). Exactly `name`, `image`, `order` and
+    // `active`: no `id`, `updatedAt` or `updatedBy`. Create is fully validated; update validates
+    // only the changed keys, so a legacy document with extra keys can still be shown, hidden or
+    // reordered. `image` may be '' (starter categories have no picture yet) or an https link. `name`
+    // must already be trimmed.
+    function validCategoryName(n) {
+      return n is string && n.size() <= 40 && n.trim().size() >= 1 && n == n.trim();
+    }
+    // `image` is '' (no picture yet) or an https link; http is refused.
+    function validCategoryImage(i) {
+      return i is string && (i == '' || imageUrl(i));
+    }
+    function validNewsCategory(d) {
+      return d.keys().hasAll(['name', 'image', 'order', 'active'])
+        && validCategoryName(d.name)
+        && validCategoryImage(d.image)
+        && validAlt(d, 'imageAlt')
+        && d.order is int && d.order >= 0
+        && d.active is bool;
+    }
+    function validNewsCategoryChange(d, changed) {
+      return (!changed.hasAny(['name']) || validCategoryName(d.name))
+        && (!changed.hasAny(['image']) || validCategoryImage(d.image))
+        && (!changed.hasAny(['imageAlt']) || validAlt(d, 'imageAlt'))
+        && (!changed.hasAny(['order']) || (d.order is int && d.order >= 0))
+        && (!changed.hasAny(['active']) || d.active is bool);
+    }
+    match /newsCategories/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'image', 'imageAlt', 'order', 'active'])
+        && validNewsCategory(request.resource.data);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'image', 'imageAlt', 'order', 'active'])
+        && validNewsCategoryChange(request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if false;
+    }
+    match /newsDrafts/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(newsKeys())
+        && request.resource.data.keys().hasAll(['title'])
+        && validNewsFields(request.resource.data, true);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(newsKeys())
+        && validNewsChange(request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys(), true);
+      allow delete: if isAdmin();
+    }
+    // Calendar events: public read, admin create, update and delete. Create needs the six required
+    // keys (`title`, `summary`, `start`, `end`, `active`, `allDay`) and only known keys, fully valid:
+    // title 1-120 and not blank, summary 1-280, real Timestamps with end >= start, `category` from
+    // the fixed list, `registrationUrl` and `url` starting `https://`. Update validates only the
+    // changed keys (and end >= start whenever either moves), so a legacy document can still be
+    // hidden or shown. `seriesId` is written on create only. `id` is never stored.
+    function validCalText(t, max) {
+      return t is string && t.size() <= max && t.trim().size() >= 1;
+    }
+    function validCalLink(u) {
+      return httpsUrl(u);
+    }
+    // Optional text on a calendar event: absent, or a string with something in it. A cleared field
+    // is deleted, never written as ''.
+    function optCalText(d, k) {
+      return !(k in d) || (d[k] is string && d[k].size() >= 1);
+    }
+    function validCalCategory(c) {
+      return c in ['Training', 'Regional', 'Camp', 'Deadline', 'Annual Meeting'];
+    }
+    function validCalendarEvent(d) {
+      return d.keys().hasAll(['title', 'summary', 'start', 'end', 'active', 'allDay'])
+        && validCalText(d.title, 120)
+        && validCalText(d.summary, 280)
+        && d.start is timestamp && d.end is timestamp && d.end >= d.start
+        && d.active is bool && d.allDay is bool
+        && optCalText(d, 'location') && optCalText(d, 'address') && optCalText(d, 'details')
+        && optCalText(d, 'image') && (!('image' in d) || imageUrl(d.image)) && optString(d, 'seriesId')
+        && validAlt(d, 'imageAlt')
+        && (!('category' in d) || validCalCategory(d.category))
+        && (!('registrationUrl' in d) || validCalLink(d.registrationUrl))
+        && (!('url' in d) || validCalLink(d.url))
+        && (!('updatedAt' in d) || d.updatedAt == request.time)
+        && (!('updatedBy' in d) || d.updatedBy == request.auth.uid);
+    }
+    function validCalendarEventChange(d, changed) {
+      return (!changed.hasAny(['title']) || validCalText(d.title, 120))
+        && (!changed.hasAny(['summary']) || validCalText(d.summary, 280))
+        && (!changed.hasAny(['start', 'end'])
+            || (d.start is timestamp && d.end is timestamp && d.end >= d.start))
+        && (!changed.hasAny(['active']) || d.active is bool)
+        && (!changed.hasAny(['allDay']) || d.allDay is bool)
+        && (!changed.hasAny(['location']) || optCalText(d, 'location'))
+        && (!changed.hasAny(['address']) || optCalText(d, 'address'))
+        && (!changed.hasAny(['details']) || optCalText(d, 'details'))
+        && (!changed.hasAny(['image']) || (optCalText(d, 'image') && (!('image' in d) || imageUrl(d.image))))
+        && (!changed.hasAny(['imageAlt']) || validAlt(d, 'imageAlt'))
+        && (!changed.hasAny(['category']) || !('category' in d) || validCalCategory(d.category))
+        && (!changed.hasAny(['registrationUrl']) || !('registrationUrl' in d) || validCalLink(d.registrationUrl))
+        && (!changed.hasAny(['url']) || !('url' in d) || validCalLink(d.url))
+        && (!changed.hasAny(['updatedAt']) || d.updatedAt == request.time)
+        && (!changed.hasAny(['updatedBy']) || d.updatedBy == request.auth.uid);
+    }
+    match /calendarEvents/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'summary', 'start', 'end', 'active', 'allDay',
+             'location', 'address', 'details', 'category', 'registrationUrl', 'url', 'image', 'imageAlt', 'seriesId',
+             'updatedAt', 'updatedBy'])
+        && validCalendarEvent(request.resource.data);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['title', 'summary', 'start', 'end', 'active', 'allDay', 'location', 'address',
+                       'details', 'category', 'registrationUrl', 'url', 'image', 'imageAlt', 'updatedAt', 'updatedBy'])
+        && validCalendarEventChange(request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if isAdmin();
+    }
+
+    // Constant Contact: NOT DEPLOYED to production (emulator only). Admin-only, never public.
+    // `integrations` holds the shared list/sender choice (no tokens or secrets);
+    // `newsletterSends` is the audit trail of newsletters scheduled through Constant Contact.
+    // Only `integrations/constantContact` can be written (shape-checked); nothing else is stored under integrations.
+    function validIntegrationText(d, k, max) {
+      return !(k in d) || (d[k] is string && d[k].size() >= 1 && d[k].size() <= max);
+    }
+    function validIntegrationEmail(d, k) {
+      return !(k in d)
+        || (d[k] is string && d[k].size() <= 254 && d[k].matches('^[^@ ]+@[^@ ]+[.][^@ ]+$'));
+    }
+    function validConstantContact(d) {
+      return d.keys().hasOnly(['apiKey', 'usePractice', 'listId', 'listName', 'fromName', 'fromEmail', 'replyToEmail', 'updatedAt', 'updatedBy'])
+        && d.keys().hasAll(['updatedAt', 'updatedBy'])
+        && validIntegrationText(d, 'apiKey', 200) && (!('usePractice' in d) || d.usePractice is bool)
+        && validIntegrationText(d, 'listId', 100) && validIntegrationText(d, 'listName', 200)
+        && validIntegrationText(d, 'fromName', 200)
+        && validIntegrationEmail(d, 'fromEmail') && validIntegrationEmail(d, 'replyToEmail')
+        && d.updatedAt == request.time && d.updatedBy == request.auth.uid;
+    }
+    match /integrations/{id} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && id == 'constantContact' && validConstantContact(request.resource.data);
+    }
+    match /newsletterSends/{id} { allow read, write: if isAdmin(); }
+
+    // Newsletters (spec 22): NOT DEPLOYED; the dashboard's own record, which no phone reads. Admin-only.
+    // `newsletterSends` above is the old dashboard's record and stays as it is: it still writes it in production.
+    // The lifecycle is enforced here:
+    //   create:           status 'draft' with exactly the draft keys (stories, eventIds, the stamps; the
+    //                     text and Constant Contact keys are optional);
+    //   draft -> draft:   the editable keys only, with updatedAt/updatedBy stamped;
+    //   draft -> scheduled: adds scheduledAt (in the future), scheduledWith, scheduledBy (the writer), html
+    //                     and text, and the draft must then hold an email name (ccName); nothing else changes;
+    //   scheduled -> scheduled: only scheduledAt and ccName (a time fix);
+    //   scheduled -> draft: clears every schedule key (scheduledAt, scheduledWith, scheduledBy, html, text);
+    //   scheduled -> sent: only once the stored scheduledAt has passed; only status and the stamps change;
+    //   sent: frozen (no update, no delete). Only a draft can be deleted.
+    // Rules have no loops and stop at 1,000 expressions, so the lists are checked as far as that allows:
+    // `stories` has at most 30 entries and every position is checked to be a map of only `id`, `kind`
+    // and `callout`, with `kind` (when there) action or video; the entry's `id` and `callout` values,
+    // and whether a story exists, are the dashboard's to check. `eventIds` is a list of at most 20.
+    // A new draft carries no Constant Contact keys. Those are checked when a write changes them.
+    // `stories`: each entry is a map of `id` with an optional `kind` (action or video) and `callout`.
+    // Firestore stops a rule at 1,000 expressions, and 30 entries take most of that, so each position
+    // is written out in line and only the key set and `kind` are checked. A `callout` outside the
+    // three, and an `id` that is not text, are the dashboard's to prevent (it checks both before it writes).
+    // An `id is string` check per entry was tried (spec 22 review) and takes 30 entries past the 1,000 limit.
+    function nlStories0(l, n) {
+      return (n <= 0 || (l[0].keys().hasOnly(['id', 'kind', 'callout']) && l[0].get('kind', 'action').matches('^(action|video)$'))) && (n <= 1 || (l[1].keys().hasOnly(['id', 'kind', 'callout']) && l[1].get('kind', 'action').matches('^(action|video)$'))) && (n <= 2 || (l[2].keys().hasOnly(['id', 'kind', 'callout']) && l[2].get('kind', 'action').matches('^(action|video)$'))) && (n <= 3 || (l[3].keys().hasOnly(['id', 'kind', 'callout']) && l[3].get('kind', 'action').matches('^(action|video)$'))) && (n <= 4 || (l[4].keys().hasOnly(['id', 'kind', 'callout']) && l[4].get('kind', 'action').matches('^(action|video)$'))) && (n <= 5 || (l[5].keys().hasOnly(['id', 'kind', 'callout']) && l[5].get('kind', 'action').matches('^(action|video)$'))) && (n <= 6 || (l[6].keys().hasOnly(['id', 'kind', 'callout']) && l[6].get('kind', 'action').matches('^(action|video)$'))) && (n <= 7 || (l[7].keys().hasOnly(['id', 'kind', 'callout']) && l[7].get('kind', 'action').matches('^(action|video)$'))) && (n <= 8 || (l[8].keys().hasOnly(['id', 'kind', 'callout']) && l[8].get('kind', 'action').matches('^(action|video)$'))) && (n <= 9 || (l[9].keys().hasOnly(['id', 'kind', 'callout']) && l[9].get('kind', 'action').matches('^(action|video)$')));
+    }
+    function nlStories10(l, n) {
+      return (n <= 10 || (l[10].keys().hasOnly(['id', 'kind', 'callout']) && l[10].get('kind', 'action').matches('^(action|video)$'))) && (n <= 11 || (l[11].keys().hasOnly(['id', 'kind', 'callout']) && l[11].get('kind', 'action').matches('^(action|video)$'))) && (n <= 12 || (l[12].keys().hasOnly(['id', 'kind', 'callout']) && l[12].get('kind', 'action').matches('^(action|video)$'))) && (n <= 13 || (l[13].keys().hasOnly(['id', 'kind', 'callout']) && l[13].get('kind', 'action').matches('^(action|video)$'))) && (n <= 14 || (l[14].keys().hasOnly(['id', 'kind', 'callout']) && l[14].get('kind', 'action').matches('^(action|video)$'))) && (n <= 15 || (l[15].keys().hasOnly(['id', 'kind', 'callout']) && l[15].get('kind', 'action').matches('^(action|video)$'))) && (n <= 16 || (l[16].keys().hasOnly(['id', 'kind', 'callout']) && l[16].get('kind', 'action').matches('^(action|video)$'))) && (n <= 17 || (l[17].keys().hasOnly(['id', 'kind', 'callout']) && l[17].get('kind', 'action').matches('^(action|video)$'))) && (n <= 18 || (l[18].keys().hasOnly(['id', 'kind', 'callout']) && l[18].get('kind', 'action').matches('^(action|video)$'))) && (n <= 19 || (l[19].keys().hasOnly(['id', 'kind', 'callout']) && l[19].get('kind', 'action').matches('^(action|video)$')));
+    }
+    function nlStories20(l, n) {
+      return (n <= 20 || (l[20].keys().hasOnly(['id', 'kind', 'callout']) && l[20].get('kind', 'action').matches('^(action|video)$'))) && (n <= 21 || (l[21].keys().hasOnly(['id', 'kind', 'callout']) && l[21].get('kind', 'action').matches('^(action|video)$'))) && (n <= 22 || (l[22].keys().hasOnly(['id', 'kind', 'callout']) && l[22].get('kind', 'action').matches('^(action|video)$'))) && (n <= 23 || (l[23].keys().hasOnly(['id', 'kind', 'callout']) && l[23].get('kind', 'action').matches('^(action|video)$'))) && (n <= 24 || (l[24].keys().hasOnly(['id', 'kind', 'callout']) && l[24].get('kind', 'action').matches('^(action|video)$'))) && (n <= 25 || (l[25].keys().hasOnly(['id', 'kind', 'callout']) && l[25].get('kind', 'action').matches('^(action|video)$'))) && (n <= 26 || (l[26].keys().hasOnly(['id', 'kind', 'callout']) && l[26].get('kind', 'action').matches('^(action|video)$'))) && (n <= 27 || (l[27].keys().hasOnly(['id', 'kind', 'callout']) && l[27].get('kind', 'action').matches('^(action|video)$'))) && (n <= 28 || (l[28].keys().hasOnly(['id', 'kind', 'callout']) && l[28].get('kind', 'action').matches('^(action|video)$'))) && (n <= 29 || (l[29].keys().hasOnly(['id', 'kind', 'callout']) && l[29].get('kind', 'action').matches('^(action|video)$')));
+    }
+    function nlStories(l) {
+      return l is list && nlStoriesN(l, l.size());
+    }
+    function nlStoriesN(l, n) {
+      return n <= 30 && nlStories0(l, n) && (n <= 10 || (nlStories10(l, n) && (n <= 20 || nlStories20(l, n))));
+    }
+    function nlEvents(l) {
+      return l is list && l.size() <= 20;
+    }
+    function nlOptText(d, k, max) {
+      return !(k in d) || (d[k] is string && d[k].size() >= 1 && d[k].size() <= max);
+    }
+    function nlDraftKeys() {
+      return ['status', 'stories', 'eventIds', 'subject', 'previewText', 'ccCampaignId', 'ccActivityId',
+              'ccName', 'ccHash', 'testedHash', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy'];
+    }
+    function nlEditKeys() {
+      return ['stories', 'eventIds', 'subject', 'previewText', 'ccCampaignId', 'ccActivityId',
+              'ccName', 'ccHash', 'testedHash', 'updatedAt', 'updatedBy'];
+    }
+    // What a move between draft and scheduled may change (scheduling also may set `ccName`).
+    function nlScheduleChange() {
+      return ['status', 'scheduledAt', 'scheduledWith', 'scheduledBy', 'html', 'text', 'updatedAt', 'updatedBy'];
+    }
+    // The content a draft always holds. (The Constant Contact keys are checked only when a write
+    // changes them: a new draft never has any, and 30 story entries leave no room to check them there.)
+    function nlContent(d) {
+      return nlStories(d.stories) && nlEvents(d.eventIds)
+        && nlOptText(d, 'subject', 200) && nlOptText(d, 'previewText', 250);
+    }
+    // An edit checks only what it changes (a full list of 30 stories uses most of the 1,000 expressions
+    // a rule may evaluate, so one write that rewrites the stories and other fields too can be refused:
+    // the dashboard saves one change at a time).
+    function nlContentChange(d, changed) {
+      return (!changed.hasAny(['stories']) || nlStories(d.stories))
+        && (!changed.hasAny(['eventIds']) || nlEvents(d.eventIds))
+        && (!changed.hasAny(['subject']) || nlOptText(d, 'subject', 200))
+        && (!changed.hasAny(['previewText']) || nlOptText(d, 'previewText', 250));
+    }
+    function nlCcKeys(d, changed) {
+      return (!changed.hasAny(['ccCampaignId']) || nlOptText(d, 'ccCampaignId', 200))
+        && (!changed.hasAny(['ccActivityId']) || nlOptText(d, 'ccActivityId', 200))
+        && (!changed.hasAny(['ccName']) || nlOptText(d, 'ccName', 80))
+        && (!changed.hasAny(['ccHash']) || nlOptText(d, 'ccHash', 200))
+        && (!changed.hasAny(['testedHash']) || nlOptText(d, 'testedHash', 200));
+    }
+    function nlStamped(d) {
+      return d.updatedAt == request.time && d.updatedBy == request.auth.uid;
+    }
+    // A new draft: the content, its stamps, and nothing else (no Constant Contact keys yet). A missing
+    // required key is an evaluation error, which refuses the write.
+    function nlCreate(d) {
+      return d.keys().hasOnly(['status', 'stories', 'eventIds', 'subject', 'previewText',
+                               'createdAt', 'createdBy', 'updatedAt', 'updatedBy'])
+        && d.status == 'draft'
+        && d.createdAt == request.time && d.createdBy == request.auth.uid && nlStamped(d)
+        && nlContent(d);
+    }
+    function nlSchedule(old, d, changed) {
+      return changed.hasOnly(['status', 'scheduledAt', 'scheduledWith', 'scheduledBy', 'html', 'text', 'ccName', 'updatedAt', 'updatedBy'])
+        && d.scheduledAt is timestamp && d.scheduledAt > request.time
+        && d.scheduledWith in ['cc', 'manual']
+        && d.scheduledBy == request.auth.uid
+        && d.html is string && d.html.size() >= 1 && d.html.size() <= 400000
+        && d.text is string && d.text.size() >= 1 && d.text.size() <= 100000
+        && 'ccName' in d && nlOptText(d, 'ccName', 80)
+        && nlStamped(d);
+    }
+    function nlUpdate(old, d, changed) {
+      return old.status == 'draft' && d.status == 'draft'
+        ? changed.hasOnly(nlEditKeys()) && nlStamped(d) && nlContentChange(d, changed) && nlCcKeys(d, changed)
+        : old.status == 'draft' && d.status == 'scheduled'
+        ? nlSchedule(old, d, changed)
+        : old.status == 'scheduled' && d.status == 'scheduled'
+        ? changed.hasOnly(['scheduledAt', 'ccName', 'updatedAt', 'updatedBy'])
+          && old.scheduledAt > request.time && d.scheduledAt is timestamp && d.scheduledAt > request.time && nlOptText(d, 'ccName', 80) && nlStamped(d)
+        : old.status == 'scheduled' && d.status == 'draft'
+        ? changed.hasOnly(nlScheduleChange()) && old.scheduledAt > request.time
+          && d.keys().hasOnly(nlDraftKeys()) && nlStamped(d)
+        : old.status == 'scheduled' && d.status == 'sent'
+        ? changed.hasOnly(['status', 'updatedAt', 'updatedBy'])
+          && old.scheduledAt <= request.time && nlStamped(d)
+        : false;
+    }
+    match /newsletters/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && nlCreate(request.resource.data);
+      allow update: if isAdmin()
+        && nlUpdate(resource.data, request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if isAdmin() && resource.data.status == 'draft';
+    }
+
+    // ---- Admin roster: create docs in the console; doc ID = the admin's Auth UID -------------
+    // `exists()` above does not need read permission, so this stays private.
+    match /admins/{uid} {
+      allow read: if isAdmin() || owns(uid);
+      // An admin may not touch their own entry, so the last admin cannot lock everyone out.
+      // A UI-only guard would be bypassable by anyone with the SDK and a signed-in session.
+      // Create and update also check the fields (Q42): only what the dashboard writes. Delete does not,
+      // so an older entry with other fields can always be removed.
+      allow create, update: if isAdmin() && uid != request.auth.uid && validRosterEntry(request.resource.data);
+      allow delete: if isAdmin() && uid != request.auth.uid;
+    }
+
+    // ---- Booth worker roster: admin-managed, doc ID = the worker's Auth UID -----------------
+    // Q42: create and update check the fields, and an admin may not write their own entry here
+    // (delete is left open for legacy entries). `read` is unchanged: the phones read their own.
+    match /workers/{uid} {
+      allow read: if isAdmin() || owns(uid);
+      allow create, update: if isAdmin() && uid != request.auth.uid && validRosterEntry(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ---- Former staff: preserves the email -> UID mapping after a role is revoked --------------
+    // A browser cannot look up an Auth UID from an email address, so deleting a role document
+    // would otherwise strand a returning volunteer: their Auth account still exists, account
+    // creation fails with email-already-in-use, and no UID comes back. Admin-only on both sides —
+    // it is a list of people's email addresses and has no purpose at the prize desk.
+    // `read` (not `get`) because the lookup is a query by email; the id is the one thing the
+    // caller does not have.
+    match /formerStaff/{uid} {
+      allow read: if isAdmin();
+      // The UID this record returns is used to write a role document, so a record whose `uid`
+      // disagrees with its key would grant access to the wrong account.
+      // Split by method: on delete `request.resource` is null, and dereferencing `.data` on it
+      // is an evaluation error (which denies), so the uid binding cannot share a `write` rule.
+      allow create, update: if isAdmin() && request.resource.data.uid == uid && validFormerStaff(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ---- Booth raw codes: admin-only, NEVER public ------------------------------------------
+    // Raw codes live here (booths/{id} stores only codeHash); a public read here would defeat
+    // the hash and let anyone complete a hunt without visiting. Mobile app never touches this.
+    // Create needs exactly boothId (= the document id), rawCode (XXXX-XXXX-XXXX-XXXX in the 32-character
+    // alphabet without 0, O, 1, I), mintedAt (ISO text) and mintedBy (the signed-in admin's uid). Regenerating is an update
+    // of rawCode, mintedAt and mintedBy; each changed key is validated.
+    function validRawCode(c) {
+      return c is string && c.matches('^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){3}$');
+    }
+    function validMintText(t) {
+      return t is string && t.size() >= 1 && t.size() <= 128;
+    }
+    match /boothCodes/{boothId} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['boothId', 'rawCode', 'mintedAt', 'mintedBy'])
+        && request.resource.data.keys().hasAll(['boothId', 'rawCode', 'mintedAt', 'mintedBy'])
+        && request.resource.data.boothId == boothId
+        && validRawCode(request.resource.data.rawCode)
+        && validMintText(request.resource.data.mintedAt)
+        && request.resource.data.mintedBy == request.auth.uid;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rawCode', 'mintedAt', 'mintedBy'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['rawCode'])
+            || validRawCode(request.resource.data.rawCode))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['mintedAt'])
+            || validMintText(request.resource.data.mintedAt))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['mintedBy'])
+            || request.resource.data.mintedBy == request.auth.uid);
+    }
+
+    // ---- Attendee-written: Booth Passport --------------------------------------------------
+    function validRun(d) {
+      return d.keys().hasOnly(['id','huntId','uid','name','email','churchName','churchCity',
+                               'shareConsent','startedAt','completedAt','tier','visitedCount','totalBooths',
+                               'churchOrgId'])
+        && d.keys().hasAll(['id','huntId','uid','name','email','churchName','churchCity',
+                            'shareConsent','startedAt','completedAt','tier','visitedCount','totalBooths'])
+        && isString(d.id, 200) && isString(d.huntId, 100) && isString(d.uid, 128)
+        && isString(d.name, 120) && isString(d.email, 254)
+        && isString(d.churchName, 160) && isString(d.churchCity, 100)
+        // Optional (absent from older app builds): null = typed by hand, else the churches/{orgId} doc id.
+        && (!('churchOrgId' in d) || d.churchOrgId == null
+            || (d.churchOrgId is string && d.churchOrgId.matches('^[0-9]{1,20}$')))
+        && d.shareConsent is bool
+        && isString(d.startedAt, 40)
+        && (d.completedAt == null || isString(d.completedAt, 40))
+        && (d.tier == null || isString(d.tier, 100))
+        && d.visitedCount is int && d.visitedCount >= 0 && d.visitedCount <= 1000
+        && d.totalBooths is int && d.totalBooths >= 0 && d.totalBooths <= 1000;
+    }
+    function validScan(d) {
+      return d.keys().hasOnly(['id','runId','huntId','boothId','uid','scannedAt'])
+        && d.keys().hasAll(['id','runId','huntId','boothId','uid','scannedAt'])
+        && isString(d.id, 300) && isString(d.runId, 200) && isString(d.huntId, 100)
+        && isString(d.boothId, 100) && isString(d.uid, 128) && isString(d.scannedAt, 40);
+    }
+
+    // runs/{huntId}_{uid}
+    match /runs/{runId} {
+      // Workers get both `get` and `list`. `list` is needed for the typed short-code fallback:
+      // the code is SHA-256(huntId_uid) truncated, computed and never stored, so matching one
+      // means hashing candidate run ids. The accepted cost is that a worker account can
+      // enumerate every attendee name and email for the event - see dev-notes/worklog.md
+      // 2026-10-05. Narrowing this to `get` disables code-by-hand lookup for workers.
+      allow get:  if isAdmin() || isWorker() || owns(resource.data.uid);
+      allow list: if isAdmin() || isWorker() || owns(resource.data.uid);
+      allow create: if owns(request.resource.data.uid)
+        && runId == request.resource.data.huntId + '_' + request.auth.uid
+        && request.resource.data.id == runId
+        && validRun(request.resource.data);
+      allow update: if owns(resource.data.uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.huntId == resource.data.huntId
+        && request.resource.data.id == runId
+        && validRun(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // scans/{huntId}_{uid}_{boothId}
+    match /scans/{scanId} {
+      allow read: if isAdmin() || owns(resource.data.uid);
+      allow create, update: if owns(request.resource.data.uid)
+        && request.resource.data.runId == request.resource.data.huntId + '_' + request.auth.uid
+        && scanId == request.resource.data.runId + '_' + request.resource.data.boothId
+        && request.resource.data.id == scanId
+        && validScan(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ---- Prize redemption: written by staff, never by the app -------------------------------
+    // Doc ID is the run id, so a create is the once-only lock: Firestore refuses a create on an
+    // existing document, and update is denied outright. Two volunteers scanning the same badge
+    // at the same moment cannot both succeed. Do not change this to an auto-id.
+    function validRedemption(d) {
+      return d.keys().hasOnly(['id','huntId','uid','redeemedAt','redeemedBy','redeemedByEmail',
+                               'tier','verified','name','email'])
+        && d.keys().hasAll(['id','huntId','uid','redeemedAt','redeemedBy','redeemedByEmail',
+                            'verified'])
+        && isString(d.id, 200) && isString(d.huntId, 100) && isString(d.uid, 128)
+        && isString(d.redeemedAt, 40)
+        && isString(d.redeemedBy, 128) && isString(d.redeemedByEmail, 254)
+        && d.verified is bool
+        && (!d.keys().hasAny(['tier']) || d.tier == null || isString(d.tier, 100))
+        && (!d.keys().hasAny(['name']) || isString(d.name, 120))
+        && (!d.keys().hasAny(['email']) || isString(d.email, 254));
+    }
+
+    match /redemptions/{runId} {
+      allow get: if isAdmin() || isWorker() || owns(resource.data.uid);
+      allow list: if isAdmin();
+      allow create: if (isAdmin() || isWorker())
+        && request.resource.data.id == runId
+        // Bind the record to its run and to whoever is signed in, so the audit trail cannot
+        // name someone else and the in-document ids cannot disagree with the key.
+        && runId == request.resource.data.huntId + '_' + request.resource.data.uid
+        && request.resource.data.redeemedBy == request.auth.uid
+        && validRedemption(request.resource.data)
+        // `verified: true` asserts the dashboard saw a completed run; the server checks it.
+        // `verified: false` is the offline attendee whose run has not synced yet - permitted,
+        // and recorded honestly so an admin can review it afterwards.
+        && (
+             (request.resource.data.verified == true
+               && exists(/databases/$(database)/documents/runs/$(runId))
+               && get(/databases/$(database)/documents/runs/$(runId)).data.completedAt != null)
+             || request.resource.data.verified == false
+           );
+      // A redemption is a historical fact. To undo one, an admin deletes it and the prize
+      // becomes redeemable again - no half-edited record whose redeemedBy is now wrong.
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // ---- MB Baptisms: church directory + yearly baptism updates ----------------------------------
+    // churches/{orgId}: the church list (doc id = SBC "Organization ID"). Public read; admin create and
+    // update; delete refused for everyone (baptism updates point at the id; hide with `active: false`).
+    // Create needs exactly `orgId` (equal to the doc id, 1-20 digits), `name` (1-120), `city` (1-100),
+    // both trimmed and not blank, and `active` (a bool). Update may change only `name`, `city` and
+    // `active`, each validated.
+    function validChurchText(t, max) {
+      return t is string && t.size() <= max && t.trim().size() >= 1 && t == t.trim();
+    }
+    function validChurch(d, id) {
+      return d.keys().hasOnly(['orgId', 'name', 'city', 'active'])
+        && d.keys().hasAll(['orgId', 'name', 'city', 'active'])
+        && d.orgId == id && d.orgId.matches('^[0-9]{1,20}$')
+        && validChurchText(d.name, 120)
+        && validChurchText(d.city, 100)
+        && d.active is bool;
+    }
+    function validChurchChange(d, changed) {
+      return (!changed.hasAny(['name']) || validChurchText(d.name, 120))
+        && (!changed.hasAny(['city']) || validChurchText(d.city, 100))
+        && (!changed.hasAny(['active']) || d.active is bool);
+    }
+    match /churches/{orgId} {
+      allow read: if true;
+      allow create: if isAdmin() && validChurch(request.resource.data, orgId);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'city', 'active'])
+        && validChurchChange(request.resource.data,
+             request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if false;
+    }
+
+    // baptismUpdates/{updateId}: one update from a church. Append-only for clients. A found-church
+    // update is only valid together with the baptismTotals write that applies it, in the same
+    // transaction: `getAfter` binds the two so neither can be written alone.
+    function validBaptismUpdate(d) {
+      return d.keys().hasOnly(['uid','orgId','churchName','churchCity','submitterName','count',
+                               'year','churchNotFound','createdAt'])
+        && d.keys().hasAll(['uid','orgId','churchName','churchCity','submitterName','count',
+                            'year','churchNotFound','createdAt'])
+        && isString(d.uid, 128)
+        && d.churchName is string && d.churchName.size() >= 1 && d.churchName.size() <= 160
+        && d.churchCity is string && d.churchCity.size() >= 1 && d.churchCity.size() <= 100
+        && d.submitterName is string && d.submitterName.size() >= 1 && d.submitterName.size() <= 100
+        && d.count is int && d.count >= 1 && d.count <= 500
+        && d.year is int
+        && d.churchNotFound is bool
+        && d.createdAt is timestamp;
+    }
+
+    match /baptismUpdates/{updateId} {
+      // `get` lets a submitter's retry check whether an earlier attempt landed (same update id);
+      // a nonexistent doc is readable by any signed-in user so that check returns not-exists.
+      // No client `list`: submitter names stay private.
+      allow get: if isAdmin() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
+      allow list: if isAdmin();
+      allow create: if owns(request.resource.data.uid)
+        && validBaptismUpdate(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        // Cooldown: every update must be committed with the submitter's baptismSubmitters bump
+        // (same transaction/batch), whose own rules enforce the wait. Applies to both paths.
+        && getAfter(/databases/$(database)/documents/baptismSubmitters/$(request.auth.uid)).data.lastAt == request.time
+        && request.resource.data.year == request.time.year()
+        && (
+             (request.resource.data.churchNotFound == true
+               && request.resource.data.orgId == null)
+             || (request.resource.data.churchNotFound == false
+               && request.resource.data.orgId is string
+               && exists(/databases/$(database)/documents/churches/$(request.resource.data.orgId))
+               && getAfter(/databases/$(database)/documents/baptismTotals/$(request.resource.data.orgId + '_' + string(request.resource.data.year))).data.lastUpdateId == updateId)
+           );
+      allow update, delete: if isAdmin();
+    }
+
+    // baptismSubmitters/{uid}: per-submitter cooldown marker, one field `lastAt`. A baptismUpdates
+    // create is only valid alongside a bump of its author's doc (see above), so this is the single
+    // place the wait between updates is enforced.
+    // COOLDOWN WINDOW: change the 10 minutes here (and the app's matching message) only.
+    function baptismCooldownOk(lastAt) {
+      return request.time > lastAt + duration.value(10, 'm');
+    }
+    function validBaptismSubmitter(d) {
+      return d.keys().hasOnly(['lastAt']) && d.keys().hasAll(['lastAt'])
+        && d.lastAt is timestamp
+        && d.lastAt == request.time;
+    }
+    match /baptismSubmitters/{uid} {
+      // The owner reads it so the app can show a friendly "please wait" message.
+      allow get: if isAdmin() || owns(uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin() || (owns(uid) && validBaptismSubmitter(request.resource.data));
+      allow update: if isAdmin()
+        || (owns(uid) && validBaptismSubmitter(request.resource.data)
+            && baptismCooldownOk(resource.data.lastAt));
+      allow delete: if isAdmin();
+    }
+
+    // baptismTotals/{orgId}_{year}: running total per church per year. Public read. A client may
+    // only move it by exactly the count of an update document created in the same transaction.
+    function validBaptismTotals(d) {
+      return d.keys().hasOnly(['orgId','year','total','updateCount','lastUpdatedAt','lastUpdateId'])
+        && d.keys().hasAll(['orgId','year','total','updateCount','lastUpdatedAt','lastUpdateId'])
+        && d.orgId is string && d.year is int
+        && d.total is int && d.updateCount is int
+        && d.lastUpdatedAt is timestamp
+        && d.lastUpdateId is string;
+    }
+    // The update doc this totals write claims to apply (as it will exist after the write).
+    function totalsUpdateDoc(d) {
+      return getAfter(/databases/$(database)/documents/baptismUpdates/$(d.lastUpdateId)).data;
+    }
+    function totalsUpdateIsFresh(d) {
+      return !exists(/databases/$(database)/documents/baptismUpdates/$(d.lastUpdateId))
+        && existsAfter(/databases/$(database)/documents/baptismUpdates/$(d.lastUpdateId));
+    }
+    function totalsBindsUpdate(totalsId, d) {
+      return validBaptismTotals(d)
+        && totalsId == d.orgId + '_' + string(d.year)
+        && d.year == request.time.year()
+        && d.lastUpdatedAt == request.time
+        && totalsUpdateIsFresh(d)
+        && totalsUpdateDoc(d).orgId == d.orgId
+        && totalsUpdateDoc(d).year == d.year
+        && totalsUpdateDoc(d).churchNotFound == false
+        && totalsUpdateDoc(d).uid == request.auth.uid;
+    }
+
+    match /baptismTotals/{totalsId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        || (signedIn()
+            && totalsBindsUpdate(totalsId, request.resource.data)
+            && request.resource.data.total == totalsUpdateDoc(request.resource.data).count
+            && request.resource.data.updateCount == 1);
+      allow update: if isAdmin()
+        || (signedIn()
+            && totalsBindsUpdate(totalsId, request.resource.data)
+            && request.resource.data.orgId == resource.data.orgId
+            && request.resource.data.year == resource.data.year
+            && request.resource.data.total == resource.data.total + totalsUpdateDoc(request.resource.data).count
+            && request.resource.data.updateCount == resource.data.updateCount + 1);
+      allow delete: if isAdmin();
+    }
+  }
+}

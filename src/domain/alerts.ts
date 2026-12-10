@@ -13,6 +13,8 @@ export interface Alert {
   pdfLink?: string;
   pdfLabel?: string;
   thumb?: string;
+  /** Picture description (screen readers), from the dashboard. */
+  thumbAlt?: string;
   /** Ionic colour name set in the dashboard; the app maps it to its own status tones. */
   color?: string;
   year: number;

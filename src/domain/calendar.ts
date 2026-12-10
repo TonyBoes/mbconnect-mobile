@@ -18,6 +18,8 @@ export interface CalendarEvent {
   registrationUrl?: string;
   url?: string;
   image?: string;
+  /** Picture description (screen readers), from the dashboard. */
+  imageAlt?: string;
 }
 
 const DAY_MS = 86_400_000;

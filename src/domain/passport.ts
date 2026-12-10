@@ -15,6 +15,8 @@ export interface Hunt {
   prizeTiers?: PrizeTier[];
   redemptionLocation: string;
   image?: string;
+  /** Picture description (screen readers), from the dashboard. */
+  imageAlt?: string;
   active: boolean;
   startDate?: string;
   endDate?: string;
@@ -30,6 +32,8 @@ export interface Booth {
   description: string;
   location: string;
   image?: string;
+  /** Picture description (screen readers), from the dashboard. */
+  imageAlt?: string;
   codeHash: string;
   huntIds: string[];
 }

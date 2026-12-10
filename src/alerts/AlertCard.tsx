@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 
 import type { Alert } from '../domain/alerts';
+import { altText } from '../domain/altText';
 import { isSafeUrl } from '../html/parseHtml';
 import { HtmlContent } from '../html/HtmlContent';
 import { spacing, useTheme } from '../theme';
@@ -18,7 +19,7 @@ export function AlertCard({ alert }: { alert: Alert }) {
   const tone = tones.find((t) => t === alert.color);
   return (
     <Card flush style={tone ? { backgroundColor: colors[tone].tint } : undefined}>
-      {alert.thumb && isSafeUrl(alert.thumb) ? <Photo src={{ uri: alert.thumb }} label="" /> : null}
+      {alert.thumb && isSafeUrl(alert.thumb) ? <Photo src={{ uri: alert.thumb }} label="" alt={altText(alert.thumbAlt)} /> : null}
       <View style={{ padding: spacing.l, gap: spacing.m }}>
         <View style={{ gap: spacing.xs }}>
           <View style={{ flexDirection: 'row', gap: spacing.s, alignItems: 'center' }}>

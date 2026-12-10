@@ -17,7 +17,7 @@ export function NewsDetail({ item, categories }: { item: NewsItem; categories: N
   const label = categoryLabel(item, categories);
   return (
     <Card flush>
-      <NewsImage item={item} categories={categories} />
+      <NewsImage item={item} categories={categories} describe />
       <View style={{ padding: spacing.l, gap: spacing.m }}>
         <Text v="title" accessibilityRole="header">{item.title}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.s, flexWrap: 'wrap' }}>

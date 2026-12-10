@@ -24,6 +24,7 @@ function toEvent(d: QueryDocumentSnapshot<DocumentData>): CalendarEvent {
     registrationUrl: x.registrationUrl || undefined,
     url: x.url || undefined,
     image: x.image || undefined,
+    imageAlt: x.imageAlt || undefined,
   };
 }
 

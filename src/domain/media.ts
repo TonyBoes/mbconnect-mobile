@@ -16,6 +16,8 @@ export interface Media {
   audioLink?: string;
   /** A picture URL uploaded by the dashboard; when missing the app asks Vimeo for the video's default. */
   thumb?: string;
+  /** Picture description (screen readers), from the dashboard. */
+  thumbAlt?: string;
   notes?: string;
 }
 

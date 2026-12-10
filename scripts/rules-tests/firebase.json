@@ -1,0 +1,1 @@
+{"emulators":{"singleProjectMode":false,"firestore":{"host":"127.0.0.1","port":8356,"websocketPort":8359},"hub":{"host":"127.0.0.1","port":8357},"logging":{"host":"127.0.0.1","port":8358},"ui":{"enabled":false}}}

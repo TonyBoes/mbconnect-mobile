@@ -17,6 +17,7 @@ function toItem(d: QueryDocumentSnapshot<DocumentData>): NewsItem {
     publishAt: ms(x.publishAt) ?? 0,
     expiresAt: ms(x.expiresAt),
     image: x.image || undefined,
+    imageAlt: x.imageAlt || undefined,
     link: x.link || undefined,
     linkLabel: x.linkLabel || undefined,
     linkType: x.linkType === 'pdf' ? 'pdf' : x.linkType === 'web' ? 'web' : undefined,
@@ -65,7 +66,7 @@ export const firestoreNewsSource: NewsSource = {
           fromCache: snap.metadata.fromCache,
           categories: snap.docs.map((d): NewsCategory => {
             const x = d.data();
-            return { id: d.id, name: String(x.name ?? ''), image: String(x.image ?? ''), order: Number(x.order ?? 0), active: x.active === true };
+            return { id: d.id, name: String(x.name ?? ''), image: String(x.image ?? ''), imageAlt: x.imageAlt || undefined, order: Number(x.order ?? 0), active: x.active === true };
           }),
         });
       },

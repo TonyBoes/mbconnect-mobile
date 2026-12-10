@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-09 morning. True when written; check branches and tickets before acting on it.
+Updated: 2026-12-10. True when written; check branches and tickets before acting on it.
 
 ## Current work
 
@@ -9,12 +9,15 @@ Updated: 2026-12-09 morning. True when written; check branches and tickets befor
 - The web build runs for the owner at http://100.83.0.115:8348/ (watch mode, serves the working tree on main); emulators seeded on 8349/8351, year-round mode on (owner asked 2026-12-10; `flags/current.appMode`). Agents reuse them; never pkill.
 - Wayfinding: `docs/work/port-mbc-app/map.md`
 
+- Branch `feat/dashboard-rules` (ready to merge, Q28): the dashboard's first rules set checked (`scripts/rules-tests/run.sh`: 184/196 on their file, 12 intended admin-shape failures; app emulator suites 14/14), picture alt text read from the dashboard (ticket 02), reply drafted in `docs/work/dashboard-rules/reply-2026-12-10.md`. The repo's `firestore.rules` stays the old copy until the owner says the new set is live.
+
 ## Next action
 
-- Nothing unblocked. Waiting on the owner's on-device checks (Q4, on hold) and his feedback.
+- Nothing unblocked. Waiting on Q28 (send the reply, merge), the owner's on-device checks (Q4, on hold) and his feedback. A second dashboard message (booth list in the prize QR, `redemptions`) is expected: run `scripts/rules-tests/run.sh <file>` on it.
 
 ## Waiting on the owner
 
+- Blocking, Q28: send the reply to the dashboard (confirm item 14, faked finished hunts accepted) and merge `feat/dashboard-rules`.
 
 Mirrored on the open questions page: https://claude.ai/artifact/2mCipZrVQR5fQV4SdnQv62 (update both).
 

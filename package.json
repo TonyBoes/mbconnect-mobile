@@ -55,6 +55,7 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/prototype-design/",
+      "/scripts/rules-tests/",
       "/.pnpm-store/"
     ],
     "modulePathIgnorePatterns": [

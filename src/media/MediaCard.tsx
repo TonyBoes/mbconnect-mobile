@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
+import { altText } from '../domain/altText';
 import { mediaEventLabel, type Media } from '../domain/media';
 import { spacing } from '../theme';
 import { Button, Card, Chip, Photo, Text } from '../ui';
@@ -15,7 +16,7 @@ export const MediaCard = React.memo(function MediaCard({ item }: { item: Media }
   const { videoLink, audioLink } = item;
   return (
     <Card flush>
-      <Photo src={thumb ? { uri: thumb } : placeholder} label="" />
+      <Photo src={thumb ? { uri: thumb } : placeholder} label="" alt={thumb && thumb === item.thumb ? altText(item.thumbAlt) : undefined} />
       <View style={{ padding: spacing.l, gap: spacing.s }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.s, rowGap: spacing.xs }}>
           <Chip label={mediaEventLabel(item.event)} tone="selected" />
