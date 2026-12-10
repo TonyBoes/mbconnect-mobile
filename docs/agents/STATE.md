@@ -12,7 +12,7 @@ Updated: 2026-12-09 morning. True when written; check branches and tickets befor
 
 ## Next action
 
-- Build `feature/owner-answers` (2 tickets), verify, ask to merge.
+- Ready to merge (Q27): `feature/owner-answers` (819 tests; review 0 findings). Then nothing unblocked but Q21.
 
 ## Waiting on the owner
 
@@ -20,7 +20,7 @@ Updated: 2026-12-09 morning. True when written; check branches and tickets befor
 
 Mirrored on the open questions page: https://claude.ai/artifact/2mCipZrVQR5fQV4SdnQv62 (update both).
 
-- On hold, Q4: on-device checks in Expo Go (owner's Expo Go not working yet; the web build gives a general look): Chicago time zone formatting on Hermes, Reduce Motion stopping the carousel, text size, background/resume; PDFs open in Quick Look / Android viewer (18 MB copy time); a Vimeo video, an mp3 and the livestream play with the silent switch on.
+- On hold, Q4: on-device checks in Expo Go (owner's Expo Go not working yet; the web build gives a general look): Chicago time zone formatting on Hermes, Reduce Motion and VoiceOver/TalkBack stopping the carousel, text size, background/resume; PDFs open in Quick Look / Android viewer (18 MB copy time); a Vimeo video, an mp3 and the livestream play with the silent switch on.
 - On hold: Q8 docs.swmansion.com, Q9 live-app screenshots, Q10 hosting/backend, Q11 iPhone / development build testing, Q12 big PDFs to remote.
 
 ## Notes for a fresh session

@@ -9,13 +9,23 @@ import { ThemeProvider } from '../theme';
 const total = sponsors.length + 1;
 let reduceListener: (on: boolean) => void = () => {};
 let reduceNow = false;
+let readerListener: (on: boolean) => void = () => {};
+let readerNow = false;
+let readerRemoved = 0;
 
 beforeEach(() => {
   jest.useFakeTimers();
   reduceNow = false;
+  readerNow = false;
+  readerRemoved = 0;
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockImplementation(async () => reduceNow);
+  jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockImplementation(async () => readerNow);
   jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(((name: string, cb: (on: boolean) => void) => {
     if (name === 'reduceMotionChanged') reduceListener = cb;
+    if (name === 'screenReaderChanged') {
+      readerListener = cb;
+      return { remove: () => void readerRemoved++ };
+    }
     return { remove: () => {} };
   }) as never);
 });
@@ -70,6 +80,31 @@ describe('MeetingCarousel', () => {
     await act(async () => reduceListener(false));
     await tick(5100);
     expect(dots()).toBe(`Slide 3 of ${total}`);
+  });
+
+  it('does not advance when a screen reader is on at start', async () => {
+    readerNow = true;
+    await show();
+    await tick(20000);
+    expect(dots()).toBe(`Slide 1 of ${total}`);
+  });
+
+  it('stops when a screen reader is switched on, and starts again when it is switched off', async () => {
+    await show();
+    await tick(5100);
+    expect(dots()).toBe(`Slide 2 of ${total}`);
+    await act(async () => readerListener(true));
+    await tick(20000);
+    expect(dots()).toBe(`Slide 2 of ${total}`);
+    await act(async () => readerListener(false));
+    await tick(5100);
+    expect(dots()).toBe(`Slide 3 of ${total}`);
+  });
+
+  it('removes the screen reader listener on unmount', async () => {
+    await show();
+    await act(async () => screen.unmount());
+    expect(readerRemoved).toBe(1);
   });
 
   it('pauses while a finger is down', async () => {

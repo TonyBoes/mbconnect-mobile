@@ -21,8 +21,11 @@ describe('app identity', () => {
     expect(APP_VERSION_CODE).toBe(270000);
   });
 
-  it('keeps the app name unchanged (Q25)', () => {
-    expect(expo.name).toBe('MBC Connect');
+  it('is named mbConnect, with the slug and scheme unchanged', () => {
+    expect(expo.name).toBe('mbConnect');
+    expect(JSON.stringify(app)).not.toContain('MBC Connect');
+    expect(expo.slug).toBe('mbconnect-mobile');
+    expect(expo.scheme).toBe('mbconnect');
   });
 
   it('uses the MBC icon under 300 KB and no template images', () => {
