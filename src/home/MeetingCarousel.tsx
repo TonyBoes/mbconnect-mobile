@@ -16,28 +16,42 @@ const levelChip: Record<Sponsor['level'], { tone: 'selected' | 'warning' | 'neut
   Emerald: { tone: 'success', icon: 'checkmark-circle' },
 };
 
-/** True while the phone's Reduce Motion setting is on; follows changes while the app is open. */
-export function useReduceMotion(): boolean {
+const readReduceMotion = () => AccessibilityInfo.isReduceMotionEnabled();
+const readScreenReader = () => AccessibilityInfo.isScreenReaderEnabled();
+
+/** Follows one accessibility setting (initial value, then change events) while the app is open. */
+function useAccessibilitySetting(read: () => Promise<boolean>, event: 'reduceMotionChanged' | 'screenReaderChanged'): boolean {
   const [on, setOn] = React.useState(false);
   React.useEffect(() => {
     let alive = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((v) => alive && setOn(v));
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setOn);
+    void read().then((v) => alive && setOn(v));
+    const sub = AccessibilityInfo.addEventListener(event, setOn);
     return () => {
       alive = false;
       sub.remove();
     };
-  }, []);
+  }, [read, event]);
   return on;
+}
+
+/** True while the phone's Reduce Motion setting is on; follows changes while the app is open. */
+export function useReduceMotion(): boolean {
+  return useAccessibilitySetting(readReduceMotion, 'reduceMotionChanged');
+}
+
+/** True while a screen reader (VoiceOver, TalkBack) is on; follows changes while the app is open. */
+export function useScreenReader(): boolean {
+  return useAccessibilitySetting(readScreenReader, 'screenReaderChanged');
 }
 
 /**
  * Meeting Home carousel (round-2 M1): the banner, then one white card per sponsor, page dots below.
- * Autoplays every 5 s, except when Reduce Motion is on or a finger is down. There is no pause button (owner decision).
+ * Autoplays every 5 s, except when Reduce Motion or a screen reader is on, or a finger is down. There is no pause button (owner decision).
  */
 export function MeetingCarousel() {
   const { colors, fontScale } = useTheme();
   const reduce = useReduceMotion();
+  const reader = useScreenReader();
   const [w, setW] = React.useState(0);
   const [index, setIndex] = React.useState(0);
   const [dragging, setDragging] = React.useState(false);
@@ -47,14 +61,14 @@ export function MeetingCarousel() {
 
   // One timer per slide: it is reset by any change of slide, so a swipe restarts the 5 s.
   React.useEffect(() => {
-    if (reduce || dragging || !w) return;
+    if (reduce || reader || dragging || !w) return;
     const t = setTimeout(() => {
       const next = (index + 1) % count;
       list.current?.scrollTo({ x: next * w, animated: true });
       setIndex(next);
     }, AUTOPLAY_MS);
     return () => clearTimeout(t);
-  }, [reduce, dragging, w, index, count]);
+  }, [reduce, reader, dragging, w, index, count]);
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (w) setIndex(Math.round(e.nativeEvent.contentOffset.x / w));
