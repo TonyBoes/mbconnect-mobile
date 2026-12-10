@@ -60,7 +60,7 @@ details.done li{margin:4px 0;color:var(--mute);font-size:15px}
 <body>
 <div class="wrap">
 <h1>MBC app: open questions</h1>
-<p class="sub">Updated <span id="upd">2026-12-09, late</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
+<p class="sub">Updated <span id="upd">2026-12-09, night</span>. Refer to questions by number (Q1, Q2 …). Numbers never change or get reused, even when a question moves tabs.</p>
 
 <section class="links" aria-label="Local links">
 <h2>Open the local versions</h2>
@@ -95,6 +95,33 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
+{id:'Q26',tab:'blocking',title:'Merge the release fixes into main?',holds:'main being ready for a store build',
+ body:'Fixes from the release audit, on feature/release-fixes: a store build no longer crashes without live Firebase settings (it shows a plain notice; the settings go in at build time, see docs/RELEASE.md); an error screen with Try again; version 27.0.0 with today’s store ids and build numbers; the MB logo for the icon, splash and browser tab; readable dark-mode buttons and visible field and chip borders; chips announce their selection; tab labels and long titles work at large text; long calendar lists draw only what’s on screen. 815 tests and the 14 database tests pass; two reviews, no must-fix, every should-fix fixed.',
+ rec:'Yes, merge.',links:[['App in your browser (serving this branch now)','http://100.83.0.115:8348/'],['Calendar','http://100.83.0.115:8348/calendar'],['MB Baptisms','http://100.83.0.115:8348/baptisms']]},
+
+{id:'Q21',tab:'upcoming',title:'Security points for the dashboard project (rules and backend)',holds:'nothing in the app; the release is safer with them',
+ body:'The security check found three things only the dashboard side can fix (its rules and Firebase project). 1) Anyone can make unlimited anonymous accounts, and the 10-minute baptism pause is per account, so a script could inflate the public baptism totals. 2) Booth workers and admins can list every hunt player’s name and email (a comment in the rules says this was accepted). 3) Booth codes are checked on the phone against hashes anyone can read, so short codes can be guessed offline.',
+ opts:['1) Turn on Firebase App Check and sign-in rate limits when the production project is set up','2) Confirm the worker/admin access is still wanted, and that the hunt sign-up text says so','3) Make booth codes long and random (say 8+ characters) in the dashboard'],
+ rec:'Yes to all three, handled in the dashboard project; nothing changes in this app.',links:[]},
+
+{id:'Q22',tab:'upcoming',title:'Add “Forget my details” to Passport?',holds:'a privacy gap the security check flagged',
+ body:'Passport keeps the player’s name and email on the phone, with no way to clear them short of deleting the app. Today’s app is the same. A small button on the Passport screen could clear them (and the hunt progress on the phone; what was already sent stays in the dashboard).',
+ rec:'Yes: a “Forget my details” link at the bottom of the Passport screen, with a confirmation.',links:[['Passport in your browser','http://100.83.0.115:8348/passport']]},
+
+{id:'Q23',tab:'upcoming',title:'Stop the sponsor carousel when a screen reader is on?',holds:'an accessibility guideline (moving content must be pausable)',
+ body:'You decided the carousel pauses only with Reduce Motion. The accessibility check points out that it also keeps moving under VoiceOver/TalkBack, which makes it hard to use and breaks the guideline. Sighted users would still get autoplay; sponsors keep their slides.',
+ rec:'Yes: also stop autoplay while a screen reader is on (people can still swipe).',links:[['Meeting Home','http://100.83.0.115:8348/']]},
+
+{id:'Q24',tab:'upcoming',title:'Crash reporting: add a service?',holds:'knowing when the app crashes on people’s phones',
+ body:'The app has no crash reporting; today’s app has none either. The release fixes add a friendly error screen with Try again, but crashes would still reach nobody. Options cost a dependency and an account.',
+ opts:['A) None for now (as today)','B) Sentry (free tier; sentry-expo setup, needs an account and a build setting)','C) Firebase Crashlytics (needs a development build and native setup; more work)'],
+ rec:'A for 27.0.0, revisit after launch: you’re close to release and each option adds a service and setup on your Mac.',links:[]},
+
+{id:'Q25',tab:'upcoming',title:'App name under the icon',holds:'the store build (app.json name)',
+ body:'The new app’s name is still the template’s “MBC Connect”. Today’s app shows “MBC 2026”. Since 27.0.0 replaces it in the same store listing, the name people see under the icon should probably carry on.',
+ opts:['A) MBC 2027','B) MBC 2026 (unchanged)','C) Something else'],
+ rec:'A, MBC 2027, if the name follows the meeting year as before.',links:[]},
+
 {id:'Q19',tab:'upcoming',title:'Do the fonts and weights look like today\u2019s app now?',holds:'nothing; tells me which text styles still need a different weight',
  body:'The app now ships Roboto itself, so your Mac shows the right font. Each text style uses the weight of the matching element in today\u2019s app. Where today\u2019s app asks for semibold or bold, it only has medium loaded, so the browser fakes the bold; I used a real bold there. A few defaults (screen titles, buttons, chips, tab labels) come from Ionic and I couldn\u2019t confirm them from its source. Reload the app and compare with the live app on your phone.',
  rec:'Tell me any text that looks heavier or lighter than today (for example \u201cscreen titles too bold\u201d), and I\u2019ll adjust that style only.',links:[['Home','http://100.83.0.115:8348/'],['News','http://100.83.0.115:8348/news'],['Calendar','http://100.83.0.115:8348/calendar']]},

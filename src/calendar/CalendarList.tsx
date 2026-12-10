@@ -5,7 +5,7 @@ import type { Freshness } from '../domain/alerts';
 import { splitCalendarEvents, type CalendarEvent } from '../domain/calendar';
 import { deviceTimeZone, eventDateBlock, formatEventWhen, groupByMonth, spanOf } from '../domain/calendarFormat';
 import { radii, spacing, useTheme } from '../theme';
-import { Card, Chip, FreshnessNotice, ListRow, Tabs, Text } from '../ui';
+import { Card, Chip, FreshnessNotice, ListRow, Screen, Tabs, Text } from '../ui';
 
 export const CALENDAR_SEGMENTS = ['Upcoming', 'Past'] as const;
 export type Segment = 0 | 1;
@@ -37,7 +37,42 @@ function DateBlock({ start }: { start: number }) {
   );
 }
 
+type Row = { kind: 'month'; key: string; label: string; first: boolean } | { kind: 'event'; key: string; event: CalendarEvent; first: boolean; last: boolean };
+
+/** One flat row per month header and per event, so the list can render only the rows near the screen. */
+function rowsOf(groups: ReturnType<typeof groupByMonth<CalendarEvent>>): Row[] {
+  return groups.flatMap((g, gi): Row[] => [
+    { kind: 'month', key: `m-${g.key}`, label: g.label, first: gi === 0 },
+    ...g.events.map((event, i): Row => ({ kind: 'event', key: event.id, event, first: i === 0, last: i === g.events.length - 1 })),
+  ]);
+}
+
+// Each event row draws its slice of the month's card (Card `slice`), so the rows still read as one card.
+const EventRow = React.memo(function EventRow({ event, first, last, deviceTz, onOpen }: { event: CalendarEvent; first: boolean; last: boolean; deviceTz: string; onOpen: (id: string) => void }) {
+  return (
+    <Card slice={{ first, last }}>
+      <ListRow
+        stack
+        bold
+        lines={3}
+        last={last}
+        leading={<DateBlock start={event.start} />}
+        meta={formatEventWhen(spanOf(event), { deviceTz })}
+        title={event.title}
+        subtitle={[event.location, event.summary].filter(Boolean).join('\n')}
+        chevron
+        onPress={() => onOpen(event.id)}
+      />
+    </Card>
+  );
+});
+
+const keyOfRow = (r: Row) => r.key;
+
+// Each event row draws its slice of the month's card (border, rounded ends, padding), so the rows still read as one card.
 export function CalendarFeed({
+  onBack,
+  onSegment,
   events,
   segment,
   category,
@@ -47,6 +82,8 @@ export function CalendarFeed({
   nowMs,
   onOpen,
 }: {
+  onBack: () => void;
+  onSegment: (i: Segment) => void;
   events: CalendarEvent[];
   segment: Segment;
   /** The chosen category filter, or null for All. */
@@ -58,14 +95,40 @@ export function CalendarFeed({
   onOpen: (id: string) => void;
 }) {
   const deviceTz = React.useMemo(() => deviceTimeZone(), []);
-  const inSegment = eventsInSegment(events, segment, nowMs);
-  const categories = categoriesIn(inSegment);
+  const inSegment = React.useMemo(() => eventsInSegment(events, segment, nowMs), [events, segment, nowMs]);
+  const categories = React.useMemo(() => categoriesIn(inSegment), [inSegment]);
   // A choice that is no longer in this segment (switched segment, event ended) falls back to All.
   const chosen = category !== null && categories.includes(category) ? category : null;
-  const shown = chosen === null ? inSegment : inSegment.filter((e) => e.category === chosen);
-  const groups = groupByMonth(shown);
+  const shown = React.useMemo(() => (chosen === null ? inSegment : inSegment.filter((e) => e.category === chosen)), [inSegment, chosen]);
+  const groups = React.useMemo(() => groupByMonth(shown), [shown]);
+  const rows = React.useMemo(() => rowsOf(groups), [groups]);
+  const renderItem = React.useCallback(
+    ({ item }: { item: Row }) =>
+      item.kind === 'month' ? (
+        <Text v="headline" accessibilityRole="header" style={{ marginTop: item.first ? 0 : spacing.l, marginBottom: spacing.s }}>
+          {item.label}
+        </Text>
+      ) : (
+        <EventRow event={item.event} first={item.first} last={item.last} deviceTz={deviceTz} onOpen={onOpen} />
+      ),
+    [deviceTz, onOpen],
+  );
+  const empty = React.useMemo(
+    () =>
+      groups.length === 0 && freshness === 'fresh' ? (
+      <Card>
+        <Text v="headline">{segment === 0 ? 'No upcoming events' : 'No past events'}</Text>
+      </Card>
+    ) : groups.length === 0 && freshness === 'checking' ? (
+      <Card>
+        <Text c="textSecondary">Loading events…</Text>
+      </Card>
+    ) : null,
+    [groups.length, freshness, segment],
+  );
+  const list = React.useMemo(() => ({ data: rows, renderItem, keyExtractor: keyOfRow, footer: empty, itemGap: 0 }), [rows, renderItem, empty]);
   return (
-    <>
+    <Screen title="Calendar" onBack={onBack} headerExtra={<CalendarTabBar active={segment} onChange={onSegment} />} list={list}>
       <FreshnessNotice state={freshness} syncedAt={syncedAt} noun="events" empty={events.length === 0} />
       {categories.length ? (
         <View accessibilityRole="radiogroup" accessibilityLabel="Filter by category" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.s }}>
@@ -75,38 +138,6 @@ export function CalendarFeed({
           })}
         </View>
       ) : null}
-      {groups.map((g) => (
-        <View key={g.key} style={{ gap: spacing.s }}>
-          <Text v="headline" accessibilityRole="header">{g.label}</Text>
-          <Card>
-            {g.events.map((e, i) => (
-              <ListRow
-                key={e.id}
-                stack
-                bold
-                lines={3}
-                last={i === g.events.length - 1}
-                leading={<DateBlock start={e.start} />}
-                meta={formatEventWhen(spanOf(e), { deviceTz })}
-                title={e.title}
-                subtitle={[e.location, e.summary].filter(Boolean).join('\n')}
-                chevron
-                onPress={() => onOpen(e.id)}
-              />
-            ))}
-          </Card>
-        </View>
-      ))}
-      {groups.length === 0 && freshness === 'fresh' ? (
-        <Card>
-          <Text v="headline">{segment === 0 ? 'No upcoming events' : 'No past events'}</Text>
-        </Card>
-      ) : null}
-      {groups.length === 0 && freshness === 'checking' ? (
-        <Card>
-          <Text c="textSecondary">Loading events…</Text>
-        </Card>
-      ) : null}
-    </>
+    </Screen>
   );
 }

@@ -1,9 +1,10 @@
-import { signInAnonymously, type Auth } from 'firebase/auth';
+import type { Auth } from 'firebase/auth';
 import { collection, doc, runTransaction, serverTimestamp, type DocumentData, type Firestore } from 'firebase/firestore';
 
 import type { BaptismInput, BaptismSend } from '../baptisms/BaptismsForm';
 import { assertCooldownElapsed, friendlySubmitError, type BaptismUpdate } from '../domain/baptismSend';
 import { totalsDocId } from '../domain/baptisms';
+import { signInApp } from './auth';
 import { ensureSignedIn } from './ensureSignedIn';
 import { getAppAuth, getDb } from './firebase';
 import { withTimeout } from './withTimeout';
@@ -71,4 +72,4 @@ export function createBaptismSender(deps: { db: Firestore; auth: Auth; signIn: (
 
 /** A sender for one visit to the Baptisms screen: it holds that visit's pending update id. */
 export const createVisitSender = (): BaptismSend =>
-  createBaptismSender({ db: getDb(), auth: getAppAuth(), signIn: () => signInAnonymously(getAppAuth()) });
+  createBaptismSender({ db: getDb(), auth: getAppAuth(), signIn: signInApp });

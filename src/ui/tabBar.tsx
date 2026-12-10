@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Colors, familyFor, hairline, minTouch, sizes, spacing, type } from '../theme';
+import { Colors, familyFor, hairline, minTouch, scaleCaps, sizes, spacing, type } from '../theme';
 import { Icon, IconName } from './Icon';
 import { Text } from './Text';
 
@@ -8,9 +8,10 @@ export const tabIcons = { alerts: 'notifications-outline', home: 'home-outline',
 const tabBarHeight = minTouch + spacing.l; // 12 above and below a 24 icon and its label
 export type TabId = keyof typeof tabIcons;
 
-// Tab icons, labels and badge ignore the phone's text size (fixed) so the bar never outgrows its slot.
-// Icon and label are centred with headroom above and below.
-export function tabBarScreenOptions(colors: Colors, bottomInset = 0) {
+// Tab icons and badge ignore the phone's text size; labels follow it up to scaleCaps.tabLabel and the bar grows by the
+// extra label height. Icon and label are centred with headroom above and below.
+export function tabBarScreenOptions(colors: Colors, bottomInset = 0, fontScale = 1) {
+  const height = tabBarHeight + type.caption.lineHeight * (Math.min(fontScale, scaleCaps.tabLabel) - 1);
   return {
     headerShown: false,
     sceneStyle: { backgroundColor: colors.background },
@@ -18,11 +19,11 @@ export function tabBarScreenOptions(colors: Colors, bottomInset = 0) {
       backgroundColor: colors.surface,
       borderTopColor: colors.border,
       borderTopWidth: hairline,
-      height: tabBarHeight + bottomInset,
+      height: height + bottomInset,
       paddingTop: 0,
       paddingBottom: bottomInset,
     },
-    tabBarItemStyle: { height: tabBarHeight, paddingVertical: spacing.m, justifyContent: 'center' as const },
+    tabBarItemStyle: { height, paddingVertical: spacing.m, justifyContent: 'center' as const },
     tabBarBadgeStyle: {
       backgroundColor: colors.danger.text,
       color: colors.onDanger,
@@ -43,6 +44,6 @@ export function tabOptions(id: TabId, label: string, badge?: number) {
     tabBarAccessibilityLabel: badge ? `${label}, ${badge} unread` : label,
     tabBarBadge: badge ? badge : undefined,
     tabBarIcon: ({ focused }: { focused: boolean }) => <Icon name={tabIcons[id]} size="l" fixed c={focused ? 'primary' : 'textSecondary'} />,
-    tabBarLabel: ({ focused }: { focused: boolean }) => <Text v="caption" fixed c={focused ? 'primary' : 'textSecondary'}>{label}</Text>,
+    tabBarLabel: ({ focused }: { focused: boolean }) => <Text v="caption" max={scaleCaps.tabLabel} c={focused ? 'primary' : 'textSecondary'}>{label}</Text>,
   };
 }

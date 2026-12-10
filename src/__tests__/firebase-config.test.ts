@@ -30,7 +30,27 @@ describe('firebase setup', () => {
     expect(firebaseSetup({ dev: true, platform: 'ios', hostUri: '' }).emulatorHost).toBe('127.0.0.1');
   });
 
-  it('outside development it refuses, because the backend is undecided', () => {
-    expect(() => firebaseSetup({ dev: false, platform: 'ios', hostUri: undefined })).toThrow(/production/i);
+  const release = { apiKey: 'k', authDomain: 'a.example', projectId: 'p', appId: '1:2:web:3' };
+
+  it('release with every required value uses them and no emulator', () => {
+    const s = firebaseSetup({ dev: false, platform: 'ios', hostUri: undefined, release });
+    expect(s.configured).toBe(true);
+    expect(s.emulatorHost).toBeNull();
+    expect(s.options).toMatchObject(release);
+  });
+
+  it('release missing a required value is not configured, and does not throw', () => {
+    for (const key of Object.keys(release)) {
+      const s = firebaseSetup({ dev: false, platform: 'ios', hostUri: undefined, release: { ...release, [key]: '' } });
+      expect(s.configured).toBe(false);
+      expect(s.emulatorHost).toBeNull();
+    }
+    expect(firebaseSetup({ dev: false, platform: 'ios', hostUri: undefined }).configured).toBe(false);
+  });
+
+  it('development is always configured, with the emulator', () => {
+    const s = firebaseSetup({ dev: true, platform: 'ios', hostUri: undefined, release });
+    expect(s.configured).toBe(true);
+    expect(s.options.projectId).toBe('demo-mbc');
   });
 });

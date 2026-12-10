@@ -43,3 +43,21 @@ Low: app icon 784 KB (shrink); sponsor/people images not WebP (~2.6 MB); church 
 Passed: timers and listeners cleaned up; listeners paused in background; news queries limited; code-split routes;
 fonts load locally.
 Could not judge: startup on Hermes, memory on device, production collection sizes, Firestore indexes.
+
+## Launch (auditor, whole app)
+Critical:
+- L1 A release build throws at launch (no production config; emulators connected always). Code fix: release-fixes 01.
+  The values are Q10's (hosting/backend).
+High:
+- L2 Version 1.0.0 (plan 27.0.0) and update code hard-coded separately: release-fixes 02.
+- L3 No error screen and no crash reporting: error boundary in release-fixes 01; a crash reporter is a new service: Q24.
+- L4 No bundle id / package / build numbers: release-fixes 02 with the recorded ids.
+Medium: no rollback note (docs/RELEASE.md, written); cleartext not explicit (02); splash and icon are Expo template art (02, using mbc-app's art).
+Low: debug logs gitignored; console calls carry codes only; dev tab hidden in release.
+Rollback: stores can't roll back. Keep `flags/current` below 270000 until 27.0.0 is fine in both stores; if 27.0.0 is
+bad, ship a fixed 27.0.x (the old 26.x stays usable meanwhile because the flag isn't raised).
+
+## Result
+Packages pass. Security: no critical/high; 4 medium (Q21, Q22). Accessibility: 1 high (fixing), 3 medium (2 fixing, 1 Q23).
+Performance: no critical/high; 1 medium fixing, 1 owner-decided. Launch: 1 critical, 3 high (fixing; crash reporter Q24).
+Fix branch: `feature/release-fixes`.

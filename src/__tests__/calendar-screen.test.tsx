@@ -46,6 +46,28 @@ const openCalendar = async (events: CalendarEvent[], url = '/calendar') => {
 };
 
 describe('Calendar list', () => {
+  it('renders only a window of 500 upcoming events, still grouped under month headers', async () => {
+    await openCalendar(Array.from({ length: 500 }, (_, i) => ev(`e${i}`, 1 + i)));
+    await screen.findByText('Event e0');
+    const rows = screen.getAllByTestId('list-row').length;
+    expect(rows).toBeGreaterThan(0);
+    expect(rows).toBeLessThan(60);
+    expect(screen.getAllByRole('header').length).toBeGreaterThan(0);
+  });
+
+  it('shows later events when the list is scrolled down', async () => {
+    await openCalendar(Array.from({ length: 500 }, (_, i) => ev(`e${i}`, 1 + i)));
+    await screen.findByText('Event e0');
+    expect(screen.queryByText('Event e499')).toBeNull();
+    const list = screen.getByTestId('screen-list');
+    const layout = { width: 390, height: 800 };
+    await fireEvent(list, 'layout', { nativeEvent: { layout } });
+    await fireEvent(list, 'contentSizeChange', 390, 60000);
+    await fireEvent.scroll(list, { nativeEvent: { contentOffset: { x: 0, y: 59200 }, contentSize: { width: 390, height: 60000 }, layoutMeasurement: layout } });
+    expect(await screen.findByText('Event e499')).toBeTruthy();
+    expect(screen.getAllByTestId('list-row').length).toBeLessThan(60); // still a window, not all 500
+  });
+
   it('splits Upcoming and Past, with Past most recent first', async () => {
     await openCalendar([ev('old', -40), ev('recent', -10), ev('soon', 5)]);
     expect(await screen.findByText('Event soon')).toBeTruthy();

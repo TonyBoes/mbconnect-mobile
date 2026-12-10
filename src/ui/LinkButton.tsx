@@ -14,7 +14,7 @@ export function LinkButton({ label, icon, disabled, onPress }: { label: string; 
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={{ minHeight: minTouch, flexDirection: 'row', alignItems: 'center', gap: spacing.s, borderWidth: hairline, borderColor: colors.border, borderRadius: radii.m, paddingHorizontal: spacing.l, opacity: disabled ? opacity.disabled : 1 }}
+      style={{ minHeight: minTouch, flexDirection: 'row', alignItems: 'center', gap: spacing.s, borderWidth: hairline, borderColor: colors.controlBorder, borderRadius: radii.m, paddingHorizontal: spacing.l, opacity: disabled ? opacity.disabled : 1 }}
     >
       <Icon name={icon} size="m" c="primary" />
       <Text v="headline" c="primary" style={{ flex: 1, fontWeight: '500' }}>{label}</Text>

@@ -1,8 +1,9 @@
-import { signInAnonymously, type Auth } from 'firebase/auth';
+import type { Auth } from 'firebase/auth';
 import { collection, doc, getDocs, onSnapshot, query, setDoc, where, type Firestore } from 'firebase/firestore';
 
 import type { Booth, Hunt } from '../domain/passport';
 import { listenerReads, reportFirestoreError } from './diagnostics';
+import { signInApp } from './auth';
 import { ensureSignedIn } from './ensureSignedIn';
 import { getAppAuth, getDb } from './firebase';
 import type { PassportSource } from './passportController';
@@ -50,7 +51,7 @@ let appSource: PassportSource | null = null;
 const app = (): PassportSource => {
   if (!appSource) {
     const auth = getAppAuth();
-    appSource = createFirestorePassportSource({ db: getDb(), auth, signIn: () => signInAnonymously(auth) });
+    appSource = createFirestorePassportSource({ db: getDb(), auth, signIn: signInApp });
   }
   return appSource;
 };
