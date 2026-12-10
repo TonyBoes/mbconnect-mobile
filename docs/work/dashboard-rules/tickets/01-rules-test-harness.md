@@ -1,5 +1,5 @@
 # 01: Run mbc-app's rules tests against any rules file
-Status: in-progress
+Status: done
 Blocked by: none
 Spec: none (tooling; see "What to build")
 
@@ -29,12 +29,15 @@ No new dependency, no change to `package.json` dependencies. Keep the shim out o
 (e.g. resolve it with an import map or a relative import in the copied test, whichever is simplest).
 
 ## Acceptance criteria
-- [ ] `scripts/rules-tests/run.sh` on the repo's `firestore.rules`: 196 pass, 0 fail, exit 0
-- [ ] `scripts/rules-tests/run.sh docs/work/dashboard-rules/handoff-2026-12-10/firestore.rules`: 184 pass, 12 fail, exit non-zero
-- [ ] After either run, nothing listens on 8356–8359, and 8348–8351 still listen
-- [ ] `pnpm typecheck && pnpm lint && pnpm test` still pass (the new files must not be picked up by Jest or break lint)
+- [x] `scripts/rules-tests/run.sh` on the repo's `firestore.rules`: 196 pass, 0 fail, exit 0
+- [x] `scripts/rules-tests/run.sh docs/work/dashboard-rules/handoff-2026-12-10/firestore.rules`: 184 pass, 12 fail, exit non-zero
+- [x] After either run, nothing listens on 8356–8359, and 8348–8351 still listen
+- [x] `pnpm typecheck && pnpm lint && pnpm test` still pass (the new files must not be picked up by Jest or break lint)
 
 ## Test seam
 The two runs above.
 
 ## Notes
+- Done in e1765fd. Verified: 196/196 on the repo's rules; 184/12 on the handoff file (the 12 are admin writes with
+  pre-shape-check payloads, a wrong-shape boothCodes write, and church delete, all intended); ports clean; full verify green.
+  Jest ignores `scripts/rules-tests/` (config only).
