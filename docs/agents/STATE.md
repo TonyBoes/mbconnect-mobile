@@ -13,15 +13,14 @@ Updated: 2026-12-10. True when written; check branches and tickets before acting
 
 - Merged to main (`3b34dce`, Q29; both replies sent 2026-12-10): the dashboard's second message. Completion code MBCP2 (booth tokens + church), claim a reached tier (confirm dialog), no scans after finish, strict outbox order, "Prize collected" from `redemptions/{runId}`. Tickets 01-04 done and verified; review fixed. Reply in `docs/work/prize-qr/reply-2026-12-10.md`. Their final second rules set (`docs/work/dashboard-rules/handoff-2026-12-10-second/`, phone md5 `7daf86d8…`) checked: 184/196 (12 intended admin failures), app emulator suites 18/18; reply `docs/work/dashboard-rules/reply-2026-12-10-second.md`.
 
-- Branch `fix/release-audit-2` (ready to merge, Q30): release audit round 2 (`docs/work/release-audit-2/report.md`): release notes for the prize QR, input robustness, screen-reader fixes for claiming, retry busy loop, cheaper QR drawing, a web crash fix. The dialog-focus and passport screenshot scripts need `flags/current.appMode` = meeting (restore yearRound after).
+- Merged to main (`6af9f42`, Q30): release audit round 2 (`docs/work/release-audit-2/report.md`): release notes for the prize QR, input robustness, screen-reader fixes for claiming, retry busy loop, cheaper QR drawing, a web crash fix. The dialog-focus and passport screenshot scripts need `flags/current.appMode` = meeting (restore yearRound after).
 
 ## Next action
 
-- Nothing unblocked. Waiting on Q30 (merge the audit fixes), the owner's on-device checks (Q4, on hold) and his feedback. Next dashboard rules file: run `scripts/rules-tests/run.sh <file>` and the app's emulator suites against it on a separate emulator.
+- Nothing unblocked. Waiting on the owner's on-device checks (Q4, on hold) and his feedback. Next dashboard rules file: run `scripts/rules-tests/run.sh <file>` and the app's emulator suites against it on a separate emulator.
 
 ## Waiting on the owner
 
-- Blocking, Q30: merge `fix/release-audit-2` (release audit round 2 fixes); read the new deploy-order section in `docs/RELEASE.md`.
 
 Mirrored on the open questions page: https://claude.ai/artifact/2mCipZrVQR5fQV4SdnQv62 (update both).
 

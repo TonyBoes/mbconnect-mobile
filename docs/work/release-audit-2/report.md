@@ -62,5 +62,5 @@ penetration test.
   missing record).
 
 ## Recommendation
-Ready for 27.0.0 once this branch is merged and the dashboard's rules and Prize Desk are live first (see
+Merged to main (`6af9f42`). Ready for 27.0.0 once the dashboard's rules and Prize Desk are live first (see
 `docs/RELEASE.md`). The on-device checks in Q4 remain the main gap.
