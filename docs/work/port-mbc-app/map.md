@@ -80,7 +80,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 Every screen of the first-release scope is built: app-foundation, documents-and-media, design-followups, mb-baptisms,
 passport, fonts (each in `docs/work/<feature>/`). Now: release audit (`docs/work/release-audit/report.md`).
 Since then: dashboard-rules (2026-12-10, merged `915014f`): the dashboard's first rules set checked (rules-test
-script `scripts/rules-tests/run.sh`), picture alt text read from the dashboard, reply in `docs/work/dashboard-rules/`. Then prize-qr (on `feat/prize-qr`): MBCP2 completion code, claim a tier, "Prize collected".
+script `scripts/rules-tests/run.sh`), picture alt text read from the dashboard, reply in `docs/work/dashboard-rules/`. Then prize-qr (merged `3b34dce`): MBCP2 completion code, claim a tier, "Prize collected".
 
 ## Tickets
 
