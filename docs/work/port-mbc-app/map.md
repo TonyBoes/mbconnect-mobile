@@ -79,7 +79,7 @@ takes over: one piece of use at a time, verified, and the old one retired only w
 
 Every screen of the first-release scope is built: app-foundation, documents-and-media, design-followups, mb-baptisms,
 passport, fonts (each in `docs/work/<feature>/`). Now: release audit (`docs/work/release-audit/report.md`).
-Since then: dashboard-rules (2026-12-10, on `feat/dashboard-rules`): the dashboard's first rules set checked (rules-test
+Since then: dashboard-rules (2026-12-10, merged `915014f`): the dashboard's first rules set checked (rules-test
 script `scripts/rules-tests/run.sh`), picture alt text read from the dashboard, reply in `docs/work/dashboard-rules/`.
 
 ## Tickets

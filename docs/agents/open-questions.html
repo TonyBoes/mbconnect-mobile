@@ -95,10 +95,6 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
-{id:'Q28',tab:'blocking',title:'Dashboard rules: pass on our reply, and merge the alt-text work',holds:'the dashboard\u2019s next step on its rules set; alt text in the app',
- body:'I checked the dashboard\u2019s first rules set. mbc-app\u2019s 196 rules tests: 184 pass, and the 12 failures are all admin writes the new shape checks refuse on purpose. Every phone-facing test passes, and so do the app\u2019s own 14 emulator tests. The reply answers all 20 of their questions. It is in the repo at docs/work/dashboard-rules/reply-2026-12-10.md. One answer is yours to confirm: item 14 (an attendee can fake a finished hunt, because booth codes are checked on the phone). I wrote that you accept it, by the same reasoning as the short booth codes. I also made the app read out the new picture descriptions (imageAlt, thumbAlt) to screen readers; that work is reviewed and tested on the branch feat/dashboard-rules.',
- rec:'Send the reply to the dashboard agent, and merge feat/dashboard-rules into main.',links:[]},
-
 {id:'Q4',tab:'on-hold',title:'Check the app in Expo Go',holds:'nothing; finds phone-only problems early',
  body:'Things only a phone can show: times in Central Time, Reduce Motion stopping the meeting carousel, large text, leaving the app and coming back; and now a PDF opening (Documents or Maps), a video, an audio talk and the livestream playing, with the silent switch on.',
  rec:'Until Expo Go works, open the web build in any browser for a general look (phone-only behaviour won\u2019t show there). Narrow the window or use the browser\u2019s phone view. When Expo Go works: the address below.',links:[['Open the app in your browser','http://100.83.0.115:8348/']],
@@ -125,6 +121,7 @@ const Q=[
  rec:'Keep them bundled.',links:[]}
 ];
 const DONE=[
+ '2026-12-10 Q28: dashboard reply sent, alt text merged: done',
  '2026-12-10 Q27: merge carousel and app name: yes, merged',
  '2026-12-10 Q21: Firebase App Check: skip for now',
  '2026-12-10 Q19: font weights close enough; recheck on real devices',
