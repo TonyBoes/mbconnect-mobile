@@ -1,5 +1,5 @@
 # 03: Claiming and the completion page work with a screen reader
-Status: ready
+Status: in-progress
 Blocked by: 02
 Spec: ../report.md (accessibility M1, L1-L3)
 

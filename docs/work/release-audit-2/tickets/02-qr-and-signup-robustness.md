@@ -13,11 +13,12 @@ Spec: ../report.md (security M1, L2)
 - The redemption read logs a refused or failed read through the existing diagnostics, with the error code only.
 
 ## Acceptance criteria
-- [ ] Tests: name input stops at 120, email at 254 (both forms)
-- [ ] Tests: a name with a line break and a tab gives one line in the payload with spaces
-- [ ] Test: when QR creation throws, the page renders the short code and the fallback line
-- [ ] Test: a permission-denied read logs its code through diagnostics and still shows nothing extra
-- [ ] `pnpm typecheck && pnpm lint && pnpm test` pass
+- [x] Tests: name input stops at 120, email at 254 (both forms)
+- [x] Tests: a name with a line break and a tab gives one line in the payload with spaces
+- [x] Test: when QR creation throws, the page renders the short code and the fallback line
+- [x] Test: a permission-denied read logs its code through diagnostics and still shows nothing extra
+- [x] `pnpm typecheck && pnpm lint && pnpm test` pass
 ## Test seam
 Domain and component tests.
 ## Notes
+- Verified 038cf64: 83 targeted, full verify green, emulator 18/18. Note: a missing prize record logs one permission-denied warning per completion-page visit (the rule refuses a get of a missing doc).
