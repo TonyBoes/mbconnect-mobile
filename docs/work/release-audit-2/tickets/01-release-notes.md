@@ -1,5 +1,5 @@
 # 01: Release notes cover the prize QR (deploy order, checks, rollback)
-Status: ready
+Status: done
 Blocked by: none
 Spec: ../report.md (launch H1, H2, M1, M2, L1, L2)
 
@@ -13,7 +13,8 @@ recalled; the desk keeps both prefixes and the rules are not reverted while 27.x
 decision (Q24) with the stuck-outbox risk it leaves; the app name is now mbConnect.
 
 ## Acceptance criteria
-- [ ] Each item above is in `docs/RELEASE.md`, in plain words for the owner
+- [x] Each item above is in `docs/RELEASE.md`, in plain words for the owner
 ## Test seam
 Read-through.
 ## Notes
+- Written by the coordinator (docs only).
