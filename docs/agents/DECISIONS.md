@@ -170,3 +170,9 @@ One entry per decision a future session would otherwise re-argue or get wrong. N
 - Font weights close enough; recheck on real devices.
 - Decided by: owner
 - Reversible: yes
+
+## 2026-12-10: No Firebase App Check for now
+- It needs the native React Native Firebase library and development builds; the only exposure is scripted baptism totals.
+- Instead of: App Check (App Attest / Play Integrity).
+- Decided by: owner
+- Reversible: yes

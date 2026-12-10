@@ -4,19 +4,17 @@ Updated: 2026-12-09 morning. True when written; check branches and tickets befor
 
 ## Current work
 
-- Main (`4d0a567`) has every screen of mbc-app: foundation, documents and media, design follow-ups, MB Baptisms, Passport, bundled Roboto. Features merged 2026-12-09.
-- Release audit done (`docs/work/release-audit/report.md`). Release fixes merged to main 2026-12-10 (`157266b`). Owner answered Q19, Q22-Q25 and Q21 parts 2-3 on 2026-12-10; building Q23 (carousel) and Q25 (name mbConnect) on `feature/owner-answers`. Q21 now only App Check. The web build serves the working tree.
+- Main (`dfe67d6`) has every screen of mbc-app plus the release-audit fixes and the owner's answers (carousel stops with a screen reader, name mbConnect). Release audit: `docs/work/release-audit/report.md`. Release notes for the owner: `docs/RELEASE.md`.
 - Distribution is the owner's (manual, local). Release note for him, not a question: raise `flags/current` to 270000 only after 27.0.0 is live in both stores.
-- The web build runs for the owner at http://100.83.0.115:8348/ (watch mode, serves the working tree); emulators seeded on 8349/8351, meeting mode on. Agents reuse them; never pkill.
+- The web build runs for the owner at http://100.83.0.115:8348/ (watch mode, serves the working tree on main); emulators seeded on 8349/8351, meeting mode on. Agents reuse them; never pkill.
 - Wayfinding: `docs/work/port-mbc-app/map.md`
 
 ## Next action
 
-- Ready to merge (Q27): `feature/owner-answers` (819 tests; review 0 findings). Then nothing unblocked but Q21.
+- Nothing unblocked. Waiting on the owner's on-device checks (Q4, on hold) and his feedback.
 
 ## Waiting on the owner
 
-- Upcoming: Q21 Firebase App Check (recommend skip for 27.0.0).
 
 Mirrored on the open questions page: https://claude.ai/artifact/2mCipZrVQR5fQV4SdnQv62 (update both).
 
