@@ -12,11 +12,12 @@ Spec: ../report.md (performance M1, M2, L1)
   (`flags/current.appMode`), since the passport runs only then.
 
 ## Acceptance criteria
-- [ ] Controller test: blocked head A (later due) and B behind it (earlier due): one timer for A's due time, no
+- [x] Controller test: blocked head A (later due) and B behind it (earlier due): one timer for A's due time, no
       zero-delay re-arming, nothing sent before A's time
-- [ ] Test: the QR for a given matrix renders the same dark cells as before (compare against a module-by-module
+- [x] Test: the QR for a given matrix renders the same dark cells as before (compare against a module-by-module
       expectation) with far fewer views (assert the count for a known matrix)
-- [ ] `pnpm typecheck && pnpm lint && pnpm test` pass, plus the emulator suites
+- [x] `pnpm typecheck && pnpm lint && pnpm test` pass, plus the emulator suites
 ## Test seam
 Controller and component tests.
 ## Notes
+- Verified 1d12ab1: 43 targeted, full verify 893 pass, emulator 18/18, rules tests 196/196. Review: 0 must-fix.
