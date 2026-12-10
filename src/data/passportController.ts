@@ -87,16 +87,17 @@ export function createPassportController(deps: { source: PassportSource; store: 
     if (retryTimer) clearTimeout(retryTimer);
     retryTimer = null;
   }
-  /** While the app is in the foreground, one timer for the failed item whose backoff ends first, so a retry needs no other trigger. */
+  /** While the app is in the foreground, one timer for the item that blocks the queue: the first one still in its backoff (later items wait behind it, whatever their own times), so a retry needs no other trigger and the timer never fires with nothing to send. */
   function scheduleRetry() {
     clearRetry();
     if (!active) return;
-    const dues = current.state.outbox.filter((i) => i.lastAttemptAt !== null).map((i) => i.lastAttemptAt! + backoffMs(i.attempts));
-    if (dues.length === 0) return;
+    const at = now();
+    const blocker = current.state.outbox.find((i) => i.lastAttemptAt !== null && at - i.lastAttemptAt < backoffMs(i.attempts));
+    if (!blocker) return;
     retryTimer = setTimeout(() => {
       retryTimer = null;
       void flush('timer');
-    }, Math.max(0, Math.min(...dues) - now()));
+    }, blocker.lastAttemptAt! + backoffMs(blocker.attempts) - at);
   }
   async function sendDue(): Promise<void> {
     do {

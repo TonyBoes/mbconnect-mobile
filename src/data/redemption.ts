@@ -1,5 +1,6 @@
 import { doc, getDoc, type Firestore } from 'firebase/firestore';
 
+import { reportFirestoreError } from './diagnostics';
 import { withTimeout } from './withTimeout';
 
 /**
@@ -13,7 +14,9 @@ export async function readRedemption(db: Firestore, runId: string): Promise<{ ti
     const tier = snap.data().tier;
     return { tier: typeof tier === 'string' && tier ? tier : null };
   } catch (e) {
-    if ((e as { code?: string }).code === 'permission-denied') return null;
+    const code = (e as { code?: string }).code;
+    reportFirestoreError('redemption', { code }, 'read'); // the code only: the message names the document
+    if (code === 'permission-denied') return null;
     throw e;
   }
 }

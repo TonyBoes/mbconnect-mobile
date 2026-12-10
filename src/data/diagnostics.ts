@@ -38,7 +38,7 @@ if (__DEV__) {
  * shows as a red toast. Every listener reports its failure here instead. Unreachable is expected offline and stays
  * quiet; anything else (permission-denied, a missing index) is a real fault and shows as a warning.
  */
-export function reportFirestoreError(label: string, e: { code?: string; message?: string }): void {
+export function reportFirestoreError(label: string, e: { code?: string; message?: string }, kind: 'listener' | 'read' = 'listener'): void {
   if (e.code === 'unavailable') return;
-  console.warn(`Firestore listener "${label}" failed:`, `${e.code ?? 'unknown'}${e.message ? ` (${e.message})` : ''}`);
+  console.warn(`Firestore ${kind} "${label}" failed:`, `${e.code ?? 'unknown'}${e.message ? ` (${e.message})` : ''}`);
 }

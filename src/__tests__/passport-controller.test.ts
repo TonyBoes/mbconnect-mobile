@@ -215,6 +215,29 @@ describe('passport controller: retry timer', () => {
     expect(t.log.attempts).toBe(before + 1);
   });
 
+  it('waits for the blocked head, not for a later item whose time is already past', async () => {
+    jest.useFakeTimers();
+    const base = started().outbox[0];
+    const t0 = Date.parse('2026-10-26T15:00:00Z');
+    const a = { ...base, docId: 'A', attempts: 3, lastAttemptAt: t0 }; // backoff 20 s: due at t0 + 20 s
+    const b = { ...base, docId: 'B', attempts: 1, lastAttemptAt: t0 - 100_000 }; // due long ago, but stuck behind A
+    const armed = jest.spyOn(globalThis, 'setTimeout');
+    const t = setup({ saved: { ...started(), outbox: [a, b] } });
+    await t.controller.start();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(jest.getTimerCount()).toBe(1);
+    expect(armed.mock.calls.map((c) => c[1])).toEqual([20_000]); // one timer, for A's due time, never a zero-delay one
+    // Nothing is sent and no zero-delay timer fires while A waits.
+    t.t.now += 19_999;
+    await jest.advanceTimersByTimeAsync(19_999);
+    expect(t.log.attempts).toBe(0);
+    expect(t.log.signIns).toBe(0);
+    expect(jest.getTimerCount()).toBe(1);
+    t.t.now += 1;
+    await jest.advanceTimersByTimeAsync(1);
+    expect(t.log.written).toEqual(['A', 'B']);
+  });
+
   it('stops retrying while paused and sends again after resume', async () => {
     jest.useFakeTimers();
     const t = setup({ saved: started(), writeFails: () => transient });

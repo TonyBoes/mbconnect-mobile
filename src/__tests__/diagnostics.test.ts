@@ -42,4 +42,10 @@ describe('Firestore errors', () => {
     reportFirestoreError('news.recent', { code: 'permission-denied', message: 'nope' });
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('news.recent'), expect.stringContaining('permission-denied'));
   });
+
+  it('words a one-time read as a read, not a listener', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    reportFirestoreError('redemption', { code: 'timeout' }, 'read');
+    expect(warn).toHaveBeenCalledWith('Firestore read "redemption" failed:', 'timeout');
+  });
 });

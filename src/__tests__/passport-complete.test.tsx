@@ -1,3 +1,4 @@
+import { AccessibilityInfo } from 'react-native';
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
@@ -114,5 +115,43 @@ describe('completion page', () => {
       await setup(run(hunt(), ['b1']), { readRedemption });
       expect(readRedemption).not.toHaveBeenCalled();
     });
+  });
+
+  it('puts screen-reader focus on the title, which is a header, on arrival', async () => {
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
+    focus.mockClear();
+    await setup(run(hunt(), ['b1', 'b2']));
+    expect(screen.getByRole('header', { name: "You've completed the hunt!" })).toBeTruthy();
+    expect(focus).toHaveBeenCalledTimes(1);
+    expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
+    focus.mockRestore();
+  });
+
+  it('announces "Prize collected" once when the read shows it', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    announce.mockClear(); // the jest-expo setup already mocks it, so calls from earlier tests are still on it
+    const readRedemption = jest.fn(async () => ({ tier: null }));
+    await setup(run(hunt(), ['b1', 'b2']), { readRedemption });
+    expect(await screen.findByText('Prize collected')).toBeTruthy();
+    expect(screen.getAllByText('Prize collected')).toHaveLength(1);
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Prize collected');
+    announce.mockRestore();
+  });
+
+  it('renders without sendAccessibilityEvent or announceForAccessibility (react-native-web has neither)', async () => {
+    const a = AccessibilityInfo as unknown as Record<string, unknown>;
+    const saved = { send: a.sendAccessibilityEvent, announce: a.announceForAccessibility };
+    a.sendAccessibilityEvent = undefined;
+    a.announceForAccessibility = undefined;
+    try {
+      await setup(run(hunt(), ['b1', 'b2']), { readRedemption: async () => ({ tier: null }) });
+      expect(screen.getByText("You've completed the hunt!")).toBeTruthy();
+      expect(screen.getByText('Code: DF5FAF')).toBeTruthy();
+      expect(await screen.findByText('Prize collected')).toBeTruthy();
+    } finally {
+      a.sendAccessibilityEvent = saved.send;
+      a.announceForAccessibility = saved.announce;
+    }
   });
 });
