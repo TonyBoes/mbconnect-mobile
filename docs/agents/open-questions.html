@@ -95,6 +95,10 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
+{id:'Q27',tab:'blocking',title:'Merge the carousel and app-name changes into main?',holds:'main matching your answers to Q23 and Q25',
+ body:'On feature/owner-answers: the sponsor carousel stops moving by itself while VoiceOver or TalkBack is on (people can still swipe; Reduce Motion still stops it too), and the app is named mbConnect under the icon and in the browser tab. 819 tests pass; review found nothing to fix. The screen-reader part is checked by tests only; real VoiceOver/TalkBack joins the on-device list (Q4).',
+ rec:'Yes, merge.',links:[['App in your browser (this branch)','http://100.83.0.115:8348/']]},
+
 {id:'Q21',tab:'upcoming',title:'Firebase App Check: worth it for 27.0.0?',holds:'nothing now; only protects the public baptism totals from scripted inflation',
  body:'App Check makes Firebase accept requests only from your real app on a real phone (Apple App Attest on iOS, Google Play Integrity on Android). No Firebase charge for App Check itself as far as I can find; the limits are Apple’s and Google’s quotas (Play Integrity: 10,000 checks a day on the standard tier, raisable). The cost is work: the app uses the Firebase JS SDK, which can’t do App Attest or Play Integrity on phones, so it would mean switching to the native React Native Firebase library, which needs development builds (no Expo Go) and native setup on your Mac, plus turning it on in the Firebase console. Without it, the risk is someone scripting fake baptism counts.',
  opts:['A) Skip for 27.0.0; the dashboard can spot and correct odd totals','B) Add it after launch, with the native Firebase library','C) Add it before 27.0.0'],
