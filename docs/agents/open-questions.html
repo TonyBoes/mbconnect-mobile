@@ -95,6 +95,10 @@ const intros={
  'on-hold':'You told me to leave these for later. Listed so they are not forgotten.'
 };
 const Q=[
+{id:'Q30',tab:'blocking',title:'Release audit, round 2: merge the fixes',holds:'27.0.0 being ready',
+ body:'I re-audited everything since the first audit (security, accessibility, performance, launch). Nothing critical. Fixed on branch fix/release-audit-2, all tested and reviewed: (1) the release notes now say the dashboard\u2019s rules and its Prize Desk must be live before 27.0.0, and list a hand check of the prize flow after release; (2) sign-up caps a name at 120 characters and an email at 254, because the database refuses longer ones and those hunt uploads would silently be lost; (3) screen readers now hear when a claim fails or succeeds; (4) a background retry loop that could drain the battery is fixed, and the QR draws faster; (5) a crash on the web build\u2019s completion page, found while checking these fixes, is fixed. Report: docs/work/release-audit-2/report.md.',
+ rec:'Merge fix/release-audit-2, and read the new \u201cWhat must be live first\u201d section in docs/RELEASE.md.',links:[]},
+
 {id:'Q4',tab:'on-hold',title:'Check the app in Expo Go',holds:'nothing; finds phone-only problems early',
  body:'Things only a phone can show: times in Central Time, Reduce Motion stopping the meeting carousel, large text, leaving the app and coming back; and now a PDF opening (Documents or Maps), a video, an audio talk and the livestream playing, with the silent switch on.',
  rec:'Until Expo Go works, open the web build in any browser for a general look (phone-only behaviour won\u2019t show there). Narrow the window or use the browser\u2019s phone view. When Expo Go works: the address below.',links:[['Open the app in your browser','http://100.83.0.115:8348/']],

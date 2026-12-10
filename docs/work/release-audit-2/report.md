@@ -41,3 +41,26 @@ MBCP2, claim a tier, stop scans after finish, strict outbox order, "Prize collec
 ## Limits
 These checks read the code. They don't replace a test with VoiceOver or TalkBack users, a device run, or a
 penetration test.
+
+## Fixed (branch `fix/release-audit-2`)
+- 01 Release notes: deploy order (rules md5 `7daf86d8…` and the Prize Desk first), prize-flow checks after release,
+  rollback with 26.x and 27.x both in use, the stuck-queue risk, the new name.
+- 02 Name capped at 120 and email at 254 at sign-up; control characters cleaned in the code; a QR that can't be drawn
+  falls back to the short code; a refused prize-record read is logged (code only).
+- 03 A failed claim shows "Couldn't claim your prize. Try again."; focus goes to the completion title; "Prize
+  collected" is announced once; a finished hunt's booth page says "Your hunt has ended."
+- 04 The retry timer waits for the item blocking the queue (no busy loop); the QR draws one view per run of dark cells,
+  memoised.
+- 05 Found by the web screenshot after 03: the focus call crashed the completion page on web
+  (`sendAccessibilityEvent` doesn't exist there). Guarded; on web the title is focused directly.
+- Review of the branch: 0 must-fix; one bookkeeping should-fix, done.
+
+## Open
+- On a device (Q4): screen-reader focus and the "Prize collected" announcement, QR scanning at the desk.
+- Noted, not changed: the code shows name, email and church to anyone who scans it (intended design); a missing
+  prize record logs one "permission-denied" warning per visit to the completion page (the rule refuses a read of a
+  missing record).
+
+## Recommendation
+Ready for 27.0.0 once this branch is merged and the dashboard's rules and Prize Desk are live first (see
+`docs/RELEASE.md`). The on-device checks in Q4 remain the main gap.
