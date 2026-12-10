@@ -26,13 +26,13 @@ Read the new keys in the data sources that pick fields one by one (most drop unk
 them on the domain types. `hunts.badgeImageAlt` is not needed: the app does not show `badgeImage`.
 
 ## Acceptance criteria
-- [ ] Unit tests: for each "stands on its own" place, a document with a description renders the picture
+- [x] Unit tests: for each "stands on its own" place, a document with a description renders the picture
       with that accessibility label and image role; without one, the rendered output is unchanged from
       today (same label or none)
-- [ ] Unit test: a description of only spaces is treated as absent
-- [ ] Source/parse tests: each collection above carries the alt key through to the domain object, and a
+- [x] Unit test: a description of only spaces is treated as absent
+- [x] Source/parse tests: each collection above carries the alt key through to the domain object, and a
       document without it still parses
-- [ ] `pnpm typecheck && pnpm lint && pnpm test` pass
+- [x] `pnpm typecheck && pnpm lint && pnpm test` pass
 
 ## Test seam
 Component tests with React Native Testing Library on the screens and cards above; parse tests on the sources.
@@ -43,3 +43,4 @@ media card thumbnail (card holds only buttons, so the picture stands alone; only
 booth page, completion page. Photo/BoothImage set accessible + role image when described.
 Inside labelled pressables, unchanged: home news cards, news list rows, booth grid, menu tiles, hunt cards. Meeting speakers/events are bundled data, out of scope.
 Booths and hunts, alerts already spread whole docs, so the keys carried through; only the types needed the field. Tests: picture-alt.test.tsx, picture-alt-sources.test.ts.
+Verified 0eeca86: 23 targeted tests, full verify 842 pass, emulator suites 14/14. Review (both lenses): 0 must-fix, 0 should-fix, 3 cosmetic notes, left.
