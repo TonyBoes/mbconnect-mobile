@@ -1,4 +1,4 @@
-// Usage: node scripts/check-dialog-focus.mjs [baseUrl]. Needs the web build (port 8348). No emulators needed.
+// Usage: node scripts/check-dialog-focus.mjs [baseUrl]. Needs the web build (port 8348) and the emulators in meeting mode (`flags/current.appMode`), since the passport runs only then.
 // Opens the Not recognised dialog on the Passport scan screen and checks, in Chromium: focus moves into the dialog,
 // Tab and Shift+Tab stay inside it, and focus returns to the Submit button that opened it. Exits 1 on failure.
 import { chromium } from 'playwright-core';

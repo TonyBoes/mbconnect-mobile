@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Image, Text as RNText, View } from 'react-native';
 
 import { altText } from '../domain/altText';
@@ -57,6 +57,16 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
   useEffect(() => {
     if (isCollected) AccessibilityInfo.announceForAccessibility('Prize collected');
   }, [isCollected]);
+  // Built once per change of record, not on every render. A code too long for a QR (the library throws) must not take
+  // the page down: the short code still works at the desk.
+  const { payload, qrFailed } = useMemo(() => {
+    const text = completionPayload(state, huntId);
+    let failed = false;
+    if (text) {
+      try { qrMatrix(text); } catch { failed = true; }
+    }
+    return { payload: text, qrFailed: failed };
+  }, [state, huntId]);
   if (!loaded) return <Text c="textSecondary">Loading…</Text>;
   if (!view || !complete) {
     return (
@@ -71,12 +81,6 @@ export function CompletionPage({ huntId, state, loaded, onRedirect, onBackToHunt
   // The tier latched when the run finished (the one the QR carries), not the one today's booth list would give.
   const tier = tiers.find((t) => t.name === state.hunts[huntId]?.tier) ?? null;
   const code = completionCode(state, huntId);
-  const payload = completionPayload(state, huntId);
-  // A code too long for a QR (the library throws) must not take the page down: the short code still works at the desk.
-  let qrFailed = false;
-  if (payload) {
-    try { qrMatrix(payload); } catch { qrFailed = true; }
-  }
   return (
     <Card style={{ gap: spacing.m, alignItems: 'center' }}>
       {hunt.image && !imageFailed ? (
