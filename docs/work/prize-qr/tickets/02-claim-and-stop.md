@@ -26,3 +26,4 @@ Domain unit tests; component tests on the hunt screen, booth page and scan dialo
 - `enqueue` now moves a replaced item to the end (spec 7); the every-booth test's expected outbox order changed to put the run last.
 - After a claim the hunt banner reads "Your hunt is finished." instead of "You've visited every booth!".
 - No screenshots taken (appMode untouched).
+- Verified 8423c25: 122 targeted, full verify 872 pass, emulator 14/14. Claim-finished banner reads "Your hunt is finished."

@@ -1,5 +1,5 @@
 # 03: The completion page shows "Prize collected"
-Status: ready
+Status: in-progress
 Blocked by: 01
 Spec: ../spec.md (behaviour 8)
 
