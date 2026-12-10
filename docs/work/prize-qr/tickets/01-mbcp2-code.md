@@ -1,5 +1,5 @@
 # 01: The completion code carries the booth list and church (MBCP2)
-Status: ready
+Status: in-progress
 Blocked by: none
 Spec: ../spec.md (behaviours 1-4); format: ../handoff-2026-12-10.md §1
 
